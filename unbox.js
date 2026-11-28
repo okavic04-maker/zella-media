@@ -67,9 +67,9 @@
     + '.zub-end .d{font-size:13px;opacity:.8;margin-bottom:18px}'
     + '.zub-end a{display:block;margin:8px auto;max-width:280px;padding:13px;border-radius:14px;background:#fff;color:#000;font-weight:700;text-decoration:none}'
     + '.zub-end a+a{background:transparent;color:#fff;border:1px solid #fff}'
-    + '#zub-pp{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:8px 12px 8px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;direction:ltr;font-family:inherit}'
+    + '#zub-pp{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:8px 8px 8px 12px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;direction:rtl;font-family:inherit}'
     + '#zub-pp video{width:44px;height:60px;object-fit:cover;border-radius:8px;flex:none;pointer-events:none}'
-    + '#zub-pp span{flex:1;text-align:left;font-size:14px;font-weight:700;color:#111}'
+    + '#zub-pp span{flex:1;text-align:right;font-size:14px;font-weight:700;color:#111}'
     + '#zub-pp small{display:block;font-size:11px;font-weight:500;color:#6b7280}'
     + '#zub-pp i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}';
   function addCss() {
@@ -159,7 +159,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'zub-pp'; b.dataset.s = slug;
     b.innerHTML = '<video src="' + CDN + v.f + '-card.mp4" poster="' + CDN + v.f + '-card.jpg" muted autoplay loop playsinline preload="metadata"></video>'
-      + '<span>Watch the real unboxing<small>See the bottle before you order</small></span><i>▶</i>';
+      + '<span>شوف البرفيوم الحقيقي<small>فيديو فتح العلبة قبل ما تطلب</small></span><i>▶</i>' // 2026-11-28 owner: Arabic, RTL;
     var at = bw || (getComputedStyle(h1.parentElement).display.indexOf('flex') > -1 ? h1.parentElement : h1); // under the buy buttons (else under the name row)
     at.insertAdjacentElement('afterend', b);
     muteplay(b);
