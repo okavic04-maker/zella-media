@@ -112,7 +112,7 @@
     'بارفان دي مارلي': 'parfums de marly', 'بارفانز دي مارلي': 'parfums de marly', 'بارفيوم دي مارلي': 'parfums de marly', 'ليتون': 'layton', 'لايتون': 'layton', 'بيجاسوس': 'pegasus', 'هيرود': 'herod',
     'التير': 'althair', 'الثير': 'althair', 'سيدلي': 'sedley', 'كارلايل': 'carlisle', 'دونا': 'donna', 'اومو': 'uomo',
     'اكوا': 'acqua', 'اكوا دي جيو': 'acqua di gio', 'جيو': 'gio', 'بروفوندو': 'profondo', 'بروفومو': 'profumo',
-    'سكاندال': 'scandal', 'لو بو': 'le beau', 'لا بيل': 'la belle', 'اولمبيا': 'olympea', 'جنتلمان': 'gentleman', 'جنتل مان': 'gentleman',
+    'سكاندال': 'scandal', 'لو بو': 'le beau', 'لا بيل': 'la belle', 'لابيل': 'la belle', 'اولمبيا': 'olympea', 'جنتلمان': 'gentleman', 'جنتل مان': 'gentleman',
     'ابراهيم القرشي': 'ibraheem alqurashi', 'القرشي': 'alqurashi', 'قرشي': 'alqurashi', 'تورينو': 'torino',
     'بيلي ايليش': 'billie eilish', 'بيلي': 'billie', 'ايليش': 'eilish', 'مرسيدس': 'mercedes', 'بنز': 'benz', 'واي': 'ysl y',
     'سوبريم': 'supreme', 'بوكيه': 'bouquet', 'اكسترايت': 'extrait', 'اكستريت': 'extrait', 'باكارا': 'baccarat',
@@ -335,12 +335,20 @@
      always in this order: Men, Women, both, Original, Mini, then the rest (bundles). Order inside a section stays by relevance. */
   var GROUPS = [['MEN', 'رجالي'], ['WOMEN', 'حريمي'], ['UNISEX', 'للجنسين'], ['ORIGINAL', 'أوريجينال'], ['MINI', 'ميني'], ['', 'عروض وباكدجات']];
   function gIndex(b) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === (b || '')) return i; return GROUPS.length - 1; }
+  // order inside a section (owner 2026-11-28): names holding the typed words in that order first («la belle» -> La Belle…),
+  // then the close ones (La Vie Est Belle); in each of the two, available before sold out
+  var PHRASE = '';
+  function ordered(part) {
+    var ex = function (p) { return !!PHRASE && (' ' + p.n + ' ').indexOf(' ' + PHRASE + ' ') > -1; };
+    var pick = function (e, a) { return part.filter(function (p) { return ex(p) === e && !!p.qty === a; }); };
+    return pick(true, true).concat(pick(true, false), pick(false, true), pick(false, false));
+  }
   function rows(list) {
     var gs = {}; list.forEach(function (p) { gs[gIndex(p.badge)] = 1; });
-    if (Object.keys(gs).length < 2) return rowsFlat(list);
+    if (Object.keys(gs).length < 2) return rowsFlat(ordered(list));
     var out = '';
     GROUPS.forEach(function (g, i) {
-      var part = list.filter(function (p) { return gIndex(p.badge) === i && p.qty; }).concat(list.filter(function (p) { return gIndex(p.badge) === i && !p.qty; }));   // available first
+      var part = ordered(list.filter(function (p) { return gIndex(p.badge) === i; }));
       if (part.length) out += '<div class="zss-g"><span>' + g[1] + '</span></div>' + rowsFlat(part);
     });
     return out;
@@ -359,6 +367,7 @@
 
   // text above the results (no "did you mean": results simply come out corrected)
   function panelHTML(raw, list) {
+    PHRASE = filters(raw).words.join(' ');
     var ft = filterTitle(raw);
     if (list.relaxed) return '<div class="zss-t">مفيش برفيوم متاح لحد ' + list.relaxed + ' ج.م دلوقتي، ودي أقرب أسعار 👇</div>' + rows(list);
     return (ft ? '<div class="zss-t">برفيومات ' + ft + ' 👇</div>' : '') + rows(list);
