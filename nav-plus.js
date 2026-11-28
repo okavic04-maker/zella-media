@@ -1,4 +1,4 @@
-/* nav-plus.js — bottom menu: cart count badge, slimmer bar, header cart count orange, current page in turquoise */
+/* nav-plus.js — bottom menu: cart count badge, slimmer bar, header cart count orange, current page in turquoise; while the customer scrolls with the moving add-to-cart bar showing, the menu folds away; 500 ms after the scroll stops it comes back */
 (function () {
   if (window.__zNavPlus) return; window.__zNavPlus = 1;
   var css = document.createElement('style'); css.id = 'znp-css';
@@ -12,6 +12,9 @@
     '.znp-b.znp-pop{animation:znpPop .45s ease}' +
     '@keyframes znpPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}' +
     'header button>div.absolute.rounded-full[class*="F44336"]{background:#f97316!important}' +
+    '#tabs{max-height:90px;transition:max-height .28s ease,padding .28s ease,opacity .2s ease}' +
+    'html.znp-bar #tabs{max-height:0;padding-top:0!important;padding-bottom:0!important;opacity:0;overflow:hidden;pointer-events:none}' +
+    '@media (prefers-reduced-motion:reduce){#tabs{transition:none}}' +
     '@media (prefers-reduced-motion:reduce){.znp-b.znp-pop{animation:none}}';
   document.head.appendChild(css);
 
@@ -39,5 +42,11 @@
       last = n;
     }
   }
+  var stopT, H = document.documentElement;
+  function hasBar() { return !!document.querySelector('section.fixed.inset-x-5>div.zck-mbar-show'); }
+  document.addEventListener('scroll', function () {
+    H.classList.toggle('znp-bar', hasBar());
+    clearTimeout(stopT); stopT = setTimeout(function () { H.classList.remove('znp-bar'); }, 500);
+  }, { passive: true });
   tick(); setInterval(tick, 500);
 })();
