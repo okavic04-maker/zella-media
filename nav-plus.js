@@ -1,4 +1,4 @@
-/* nav-plus.js — bottom menu: cart count badge, slimmer bar, header cart count orange, current page in turquoise; while the customer scrolls with the moving add-to-cart bar showing, the menu folds away; 500 ms after the scroll stops it comes back */
+/* nav-plus.js — bottom menu: cart count badge, slimmer bar, header cart count orange, current page in turquoise; while the customer scrolls with the moving add-to-cart bar showing, the menu folds away; 500 ms after the scroll stops it comes back (collections pages: same while scrolling); footer colon fix; Clarity mbar_add / nav_* */
 (function () {
   if (window.__zNavPlus) return; window.__zNavPlus = 1;
   var css = document.createElement('style'); css.id = 'znp-css';
@@ -45,8 +45,23 @@
   var stopT, H = document.documentElement;
   function hasBar() { return !!document.querySelector('section.fixed.inset-x-5>div.zck-mbar-show'); }
   document.addEventListener('scroll', function () {
-    H.classList.toggle('znp-bar', hasBar());
+    H.classList.toggle('znp-bar', hasBar() || /^\/collections\/./.test(location.pathname));   // collections: menu folds while scrolling too
     clearTimeout(stopT); stopT = setTimeout(function () { H.classList.remove('znp-bar'); }, 500);
   }, { passive: true });
-  tick(); setInterval(tick, 500);
+  // footer «Address: / Phone: / WhatsApp:» — the Almarai colon looks stuck to the value («Address :9»): colon in a system font
+  function colons() {
+    [].forEach.call(document.querySelectorAll('footer p[dir="ltr"] > span:first-child:not([data-znp])'), function (sp) {
+      var t = sp.textContent; if (!/^\s*(Address|Phone|WhatsApp|العنوان|الهاتف|واتساب)\s*:\s*$/.test(t)) return;
+      sp.dataset.znp = 1; sp.innerHTML = t.replace(/\s*:\s*$/, '') + '<span style="font-family:system-ui,Arial,sans-serif">:</span>&nbsp;';
+    });
+  }
+  // Clarity: moving-bar add, bottom-menu taps
+  document.addEventListener('click', function (e) {
+    var c = window.clarity; if (typeof c !== 'function' || !e.target.closest) return;
+    if (e.target.closest('.zck-mbar button')) c('event', 'mbar_add');
+    var t = e.target.closest('#tabs > a, #tabs > button'); if (!t) return;
+    var h = t.getAttribute('href');
+    c('event', h === '/' ? 'nav_home' : h === '/collections' ? 'nav_collections' : t.tagName === 'BUTTON' ? (count() ? 'nav_cart_full' : 'nav_cart') : 'nav_other');
+  }, true);
+  tick(); colons(); setInterval(colons, 1000); setInterval(tick, 500);
 })();
