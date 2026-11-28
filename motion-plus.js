@@ -1,9 +1,10 @@
 /* Zella — motion-plus (2026-11-28, owner «انشر»). Three small motions the owner asked for (ideas 4, 1, 3).
    Same rules as the other motion files: each runs once, transform/opacity only, off under prefers-reduced-motion,
    nothing stays hidden if a motion doesn't run (content is visible by default; the motion class only plays an entry).
-   4) /checkout: delivery card above the fields «التوصيل المتوقع <day d – day d month>» (same dates as the product page:
-      next working day to 3 working days, Friday off, Cairo date) + «الشحن X ج.م · الدفع عند الاستلام» read from the
-      theme summary; a small truck drives along a dashed line once. Inserted from a MutationObserver (before the paint).
+   4) /checkout (2026-11-28 v2, owner): order-journey card «الطلب ← التأكيد ← الشحن ← التسليم» (truck drives once when seen),
+      personal headline («فاضل خطوة واحدة على طلبك» -> «تمام يا <name>، طلبك هيوصل <gov>» -> «جاهز يا <name>!…») + date line;
+      free shipping = orange truck + «الشحن علينا 🎁». A progress strip above the sticky «إتمام الطلب» moves a small truck one
+      step per valid field («فاضل 4 خانات» -> «جاهز ✓»). Inserted from a MutationObserver (before the paint).
    1) /thanks: a turquoise circle whose ✓ draws itself, then the theme lines, our WhatsApp line and phone note come in one
       after another, then a card «التوصيل المتوقع <dates>».
    3) Search dropdown #zdd (smart-search.js): rows that were not in the previous list slide in one after another
@@ -17,18 +18,37 @@
 
   var css = document.createElement('style'); css.id = 'zmp-css';
   css.textContent =
-    /* 4 checkout card */
-    '#zmp-d{direction:rtl;margin:0 0 14px;border:1px solid #99f6e4;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:16px;padding:12px 14px;font-family:Almarai,sans-serif}' +
-    '#zmp-d .r1{display:flex;align-items:center;gap:10px}' +
-    '#zmp-d .r1 i{width:38px;height:38px;border-radius:50%;background:#14b8a6;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}' +
-    '#zmp-d small{display:block;font-size:12px;color:#64748b}#zmp-d b{display:block;font-size:15px;color:#0f172a;margin-top:1px}#zmp-d p{margin:2px 0 0;font-size:13px;color:#475569;line-height:1.4}' +
-    '#zmp-d .rd{position:relative;height:24px;margin:10px 4px 0}' +
-    '#zmp-d .rd:before{content:"";position:absolute;left:0;right:0;top:15px;border-top:2px dashed #5eead4}' +
-    '#zmp-d .rd span{position:absolute;top:0;right:0;color:#0f766e;line-height:0}' +
-    '#zmp-d.go .rd span{animation:zmpDrive 1.6s ease-in-out 1 forwards}' +
-    '@keyframes zmpDrive{from{right:0}to{right:calc(100% - 24px)}}' +
-    '#zmp-d .rd em{position:absolute;top:9px;left:-2px;width:12px;height:12px;border-radius:50%;background:#f97316;box-shadow:0 0 0 4px #ffedd5}' +
-    '#zmp-d.zdone .rd span{right:calc(100% - 24px)}' +
+    /* 4 checkout card (2026-11-28, owner: ideas 1 + 2) — the truck moves WITH the customer: it starts at «طلبك» (pulsing
+       «انت هنا») and goes one step for each valid field (name, phone, governorate, address) up to «في الطريق»; «عندك»
+       comes after the order. The headline talks to them: «فاضل خطوة واحدة على طلبك» -> «تمام يا <name>، طلبك هيوصل <gov>»
+       -> «جاهز يا <name>! دوس إتمام الطلب». Date line under it. Free shipping: orange truck + «الشحن علينا 🎁». */
+    '#zmp-d{direction:rtl;margin:0 0 14px;border:1px solid #99f6e4;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:16px;padding:12px 14px 10px;font-family:Almarai,sans-serif}' +
+    '#zmp-d .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
+    '#zmp-d .hd b{display:block;font-size:14px;color:#0f172a;font-weight:800;line-height:1.4}#zmp-d .hd small{display:block;font-size:12px;color:#0f766e;font-weight:700;margin-top:2px}' +
+    '#zmp-d .hd b.zch{animation:zmpTxt .35s ease}@keyframes zmpTxt{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}' +
+    '#zmp-d .fr{display:none;font-size:12px;font-weight:800;color:#c2410c;background:#ffedd5;border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}' +
+    '#zmp-d.zfree .fr{display:inline-block;animation:zmpChip .5s cubic-bezier(.3,1.6,.5,1) both}' +
+    '@keyframes zmpChip{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}' +
+    '#zmp-d .tr{position:relative;height:30px;margin:10px 0 0}' +
+    '#zmp-d .tr:before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;border-top:2px dashed #5eead4}' +
+    '#zmp-d .tr span{position:absolute;top:0;right:calc(12.5% - 11px);color:#0f766e;line-height:0;z-index:1}' +
+    '#zmp-d.go .tr span{animation:zmpDrive 2.1s ease-in-out .2s 1 both}@keyframes zmpDrive{from{right:calc(12.5% - 11px)}to{right:calc(87.5% - 11px)}}' +
+    '#zmp-d.zdone .tr span{animation:none;right:calc(87.5% - 11px)}' +
+    '#zmp-d.zfree .tr span{color:#f97316}' +
+    '#zmp-d .tr em{position:absolute;top:16px;width:12px;height:12px;margin-right:-6px;border-radius:50%;background:#fff;border:2px solid #5eead4;box-sizing:border-box;transition:background .3s,border-color .3s}' +
+    '#zmp-d .tr em:nth-of-type(1){right:12.5%}#zmp-d .tr em:nth-of-type(2){right:37.5%}#zmp-d .tr em:nth-of-type(3){right:62.5%}#zmp-d .tr em:nth-of-type(4){right:87.5%}' +
+    '#zmp-d.go .tr em{animation:zmpDot .3s ease both}#zmp-d.go .tr em:nth-of-type(1){animation-delay:.2s}#zmp-d.go .tr em:nth-of-type(2){animation-delay:.9s}#zmp-d.go .tr em:nth-of-type(3){animation-delay:1.6s}#zmp-d.go .tr em:nth-of-type(4){animation-delay:2.25s}' +
+    '@keyframes zmpDot{to{background:#14b8a6;border-color:#14b8a6}}#zmp-d.zfree.go .tr em:nth-of-type(4){animation-name:zmpDotO}@keyframes zmpDotO{to{background:#f97316;border-color:#f97316}}' +
+    '#zmp-d.zdone .tr em{animation:none;background:#14b8a6;border-color:#14b8a6}' +
+    '#zmp-d .lb{display:flex;margin-top:3px}#zmp-d .lb span{flex:1;text-align:center;font-size:11px;color:#475569;line-height:1.3}#zmp-d .lb span:last-child{color:#0f766e;font-weight:700}' +
+    /* progress strip on the sticky order button (that is where the eyes are while filling the form) */
+    '#zmp-p{direction:rtl;display:flex;align-items:center;gap:10px;align-self:stretch;width:auto;margin:0 4px 8px;font-family:Almarai,sans-serif}' +
+    '#zmp-p .pt{position:relative;flex:1;height:22px}' +
+    '#zmp-p .pt:before{content:"";position:absolute;left:0;right:0;top:16px;height:3px;border-radius:3px;background:#cbd5e1}' +
+    '#zmp-p .pt i{position:absolute;right:0;top:16px;height:3px;border-radius:3px;background:#14b8a6;width:0;transition:width .7s cubic-bezier(.4,0,.2,1)}' +
+    '#zmp-p .pt span{position:absolute;top:0;right:-4px;color:#0f766e;line-height:0;transition:right .7s cubic-bezier(.4,0,.2,1)}' +
+    '#zmp-p b{font-size:12px;font-weight:800;color:#0f766e;white-space:nowrap;min-width:78px;text-align:left}' +
+    '#zmp-p.zok b{color:#15803d}' +
     /* 1 thank-you */
     '#zmp-ok{display:flex;justify-content:center;margin:0 0 6px}' +
     '#zmp-ok svg{width:76px;height:76px}' +
@@ -46,7 +66,7 @@
     /* 3 search rows */
     '#zdd a.zss-r.zmp-r{animation:zmpRow .28s ease both;animation-delay:var(--d)}' +
     '@keyframes zmpRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
-    '@media (prefers-reduced-motion:reduce){#zmp-d .rd span,html.zmp-ty .zmp-in,html.zmp-ty #zmp-ok *,#zdd a.zss-r.zmp-r{animation:none!important}#zmp-d .rd span{right:calc(100% - 24px)}}';
+    '@media (prefers-reduced-motion:reduce){#zmp-d .tr span,#zmp-d .tr em,#zmp-d .fr,#zmp-d .hd b,#zmp-p *,html.zmp-ty .zmp-in,html.zmp-ty #zmp-ok *,#zdd a.zss-r.zmp-r{animation:none!important}#zmp-d .tr span{transition:none!important}}';
   document.head.appendChild(css);
 
   function cairoNow() {   // Cairo date; formatToParts, not en-CA text: WebView 110 (Instagram on older phones) gave «undefined NaN»
@@ -61,19 +81,54 @@
   function dd(label) { var dts = document.querySelectorAll('dt'); for (var i = 0; i < dts.length; i++) if (dts[i].textContent.trim() === label && dts[i].nextElementSibling) { if (/مجاني/.test(dts[i].nextElementSibling.textContent)) return 0; var n = parseFloat(dts[i].nextElementSibling.textContent.replace(/[^\d.]/g, '')); if (!isNaN(n)) return n; } return null; }
 
   // 4) checkout delivery card
+  var CK = {
+    full_name: function (v) { return v.trim().length >= 3; },
+    phone: function (v) { return /^01[0125]\d{8}$/.test(v.replace(/[\s-]/g, '')); },
+    government: function (v) { return !!v; },
+    address: function (v) { return v.trim().length >= 8; }
+  };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function checkout() {
     var sec = document.querySelector('section.contact-info-heading'), host = sec && sec.parentElement;
     if (!host) return;
     var d = document.getElementById('zmp-d');
     if (!d) {
       d = document.createElement('div'); d.id = 'zmp-d';
-      d.innerHTML = '<div class="r1"><i>' + TRUCK + '</i><div><small>التوصيل المتوقع</small><b>' + dates() + '</b><p></p></div></div><div class="rd"><span>' + TRUCK + '</span><em></em></div>';
+      d.innerHTML = '<div class="hd"><div><b></b><small>' + dates() + '</small></div><span class="fr">الشحن علينا 🎁</span></div>' +
+        '<div class="tr"><span>' + TRUCK + '</span><em></em><em></em><em></em><em></em></div>' +
+        '<div class="lb"><span>الطلب</span><span>التأكيد</span><span>الشحن</span><span>التسليم</span></div>';
       host.insertBefore(d, host.firstChild);
-      if (RM) d.classList.add('zdone'); else seen(d, function () { setTimeout(function () { d.classList.add('go'); }, 250); });
+      if (RM) d.classList.add('zdone'); else seen(d, function () { d.classList.add('go'); setTimeout(function () { d.classList.add('zdone'); }, 3200); });
     } else if (d.parentElement !== host) host.insertBefore(d, host.firstChild);
-    var sh = dd('تكلفة الشحن'), p = d.querySelector('p');
-    var t = sh === null ? 'الدفع عند الاستلام' : (sh === 0 ? 'الشحن مجاني على طلبك' : 'الشحن ' + sh + ' ج.م') + ' · الدفع عند الاستلام';
-    if (p.textContent !== t) p.textContent = t;
+    var val = function (n) { var e = document.querySelector('[name="' + n + '"]'); return e ? (e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text.trim() : '') : e.value) : ''; };
+    var ok = 0; ['full_name', 'phone', 'address'].forEach(function (k) { if (CK[k](val(k))) ok++; });
+    if (ok && CK.government(val('government'))) ok++;   // the theme preselects a governorate: count it once they start
+    var nm = CK.full_name(val('full_name')) ? val('full_name').trim().split(/\s+/)[0].slice(0, 14) : '';
+    var gov = CK.government(val('government')) ? val('government').slice(0, 16) : '';
+    var line = ok === 4 ? (nm ? 'جاهز يا ' + esc(nm) + '! دوس «إتمام الطلب»' : 'جاهز! دوس «إتمام الطلب»')
+      : nm ? 'تمام يا ' + esc(nm) + '، طلبك هيوصل' + (gov ? ' ' + esc(gov) : 'ك')
+      : 'فاضل خطوة واحدة على طلبك';
+    var b = d.querySelector('.hd b');
+    if (b.innerHTML !== line) { b.innerHTML = line; if (!RM && b.dataset.zs) { b.classList.remove('zch'); void b.offsetWidth; b.classList.add('zch'); } b.dataset.zs = 1; }
+    // progress strip above the sticky order button: the small truck moves one step per valid field
+    var cb = document.querySelector('.checkout_button'), btn = cb && cb.querySelector('button');
+    if (btn) {
+      var pr = document.getElementById('zmp-p');
+      if (!pr || pr.parentElement !== btn.parentElement) {
+        if (pr) pr.remove();
+        pr = document.createElement('div'); pr.id = 'zmp-p';
+        pr.innerHTML = '<div class="pt"><i></i><span>' + TRUCK + '</span></div><b></b>';
+        btn.parentElement.insertBefore(pr, btn);
+      }
+      var left = 4 - ok, w = ok * 25;
+      var txt = left === 0 ? 'جاهز ✓' : left === 1 ? 'فاضل خانة' : left === 2 ? 'فاضل خانتين' : 'فاضل ' + left + ' خانات';
+      var pb = pr.querySelector('b'); if (pb.textContent !== txt) pb.textContent = txt;
+      var pi = pr.querySelector('i'); if (pi.style.width !== w + '%') pi.style.width = w + '%';
+      var ps = pr.querySelector('span'), pw = 'calc(' + w + '% - 4px)'; if (ps.style.right !== pw) ps.style.right = pw;
+      pr.classList.toggle('zok', left === 0);
+    }
+    var free = dd('تكلفة الشحن') === 0;
+    if (d.classList.contains('zfree') !== free) d.classList.toggle('zfree', free);
   }
 
   // 1) thank-you page
@@ -130,5 +185,6 @@
   }
   var q = false;
   new MutationObserver(function () { run(); if (!q) { q = true; requestAnimationFrame(function () { q = false; run(); }); } }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('input', run, true); document.addEventListener('change', run, true);
   run();
 })();
