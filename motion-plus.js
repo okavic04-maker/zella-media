@@ -148,7 +148,7 @@
     }
     if (!document.getElementById('zmp-te')) {   // 2026-11-28: journey card like checkout, truck stops at «التأكيد»
       var te = document.createElement('div'); te.id = 'zmp-te';
-      te.innerHTML = '<div id="zmp-tj"><div class="hd"><div><b>طلبك وصلنا ✓</b><small>هنكلمك نأكد الطلب · التوصيل المتوقع ' + dates() + '</small></div></div>' +
+      te.innerHTML = '<div id="zmp-tj"><div class="hd"><div><b>طلبك وصلنا ✓</b><small>هنكلمك نأكد الطلب</small><small>التوصيل المتوقع ' + dates() + '</small></div></div>' +
         '<div class="tr"><span>' + TRUCK + '</span><em></em><em></em><em></em><em></em></div>' +
         '<div class="lb"><span>الطلب</span><span>التأكيد</span><span>الشحن</span><span>التسليم</span></div></div>';
       box.appendChild(te);
