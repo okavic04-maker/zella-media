@@ -59,6 +59,7 @@
     '@keyframes zmpDraw{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}' +
     'html.zmp-ty .zmp-in{animation:zmpUp .5s ease both;animation-delay:var(--d)}' +
     '@keyframes zmpUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
+    '#zck-thx{display:none!important}' +   /* 2026-11-29 owner: «هنكلمك نأكد الطلب» is already in the journey card */
     '#zmp-tj{max-width:420px;margin:14px auto 0;text-align:right}' +
     '#zmp-tj.go .tr span{animation-name:zmpDrive2;animation-duration:1s}@keyframes zmpDrive2{from{right:calc(12.5% - 11px)}to{right:calc(37.5% - 11px)}}#zmp-tj.zdone .tr span{right:calc(37.5% - 11px)}' +
     '#zmp-tj .tr em:nth-of-type(n+3){animation:none!important;background:#fff!important;border-color:#5eead4!important}' +
