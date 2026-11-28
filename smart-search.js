@@ -306,6 +306,11 @@
     '#zss .zss-fix{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#555;margin-bottom:6px}' +
     '#zss .zss-fix b{color:#111;text-decoration:underline;cursor:pointer;direction:ltr;unicode-bidi:isolate}' +
     '#zss .zss-t{font-size:12px;color:#888;margin:6px 0 2px}' +
+    '#zss .zss-out{display:inline-block;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;white-space:nowrap}' +
+    '#zss a.zss-x .zsb-pic img{filter:grayscale(1);opacity:.55}#zss a.zss-x .zss-n{color:#64748b}' +
+    '#zss .zss-g{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-size:12px;font-weight:800;color:#0f766e;direction:rtl}' +
+    '#zss .zss-g:before,#zss .zss-g:after{content:"";flex:1;height:1px;background:#e2e8f0}' +
+    '#zss .zss-g:first-child{margin-top:4px}#zss .zss-g + a.zss-r{border-top:0}' +
     '#zss a.zss-r{display:flex;align-items:center;gap:10px;direction:ltr;text-align:left;padding:8px 0;border-top:1px solid #f1f1f1;color:#111;text-decoration:none;font-size:13px}' +
     '#zss .zss-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '#zss .zss-p{flex:none;font-size:12px;color:#555;direction:rtl}' +
@@ -326,11 +331,27 @@
   function pill(b) { return b ? '<span class="zsb-b zsb-' + b + '">' + b + '</span>' : ''; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function price(p) { return p.price ? Math.round(p.price) + ' ج.م' : ''; }
+  /* 2026-11-28 (owner): when results come from more than one collection, show them in sections with a thin titled divider,
+     always in this order: Men, Women, both, Original, Mini, then the rest (bundles). Order inside a section stays by relevance. */
+  var GROUPS = [['MEN', 'رجالي'], ['WOMEN', 'حريمي'], ['UNISEX', 'للجنسين'], ['ORIGINAL', 'أوريجينال'], ['MINI', 'ميني'], ['', 'عروض وباكدجات']];
+  function gIndex(b) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === (b || '')) return i; return GROUPS.length - 1; }
   function rows(list) {
+    var gs = {}; list.forEach(function (p) { gs[gIndex(p.badge)] = 1; });
+    if (Object.keys(gs).length < 2) return rowsFlat(list);
+    var out = '';
+    GROUPS.forEach(function (g, i) {
+      var part = list.filter(function (p) { return gIndex(p.badge) === i && p.qty; }).concat(list.filter(function (p) { return gIndex(p.badge) === i && !p.qty; }));   // available first
+      if (part.length) out += '<div class="zss-g"><span>' + g[1] + '</span></div>' + rowsFlat(part);
+    });
+    return out;
+  }
+  /* sold out (owner 2026-11-28: no plain «خلص»): quiet grey pill + pale picture */
+  var OUT = 'نفد المخزون';
+  function rowsFlat(list) {
     return list.map(function (p) {
-      return '<a class="zss-r" href="/products/' + encodeURIComponent(p.slug) + '"><span class="zsb-pic"><img alt="" src="' + esc(p.thumb) + '">' +
+      return '<a class="zss-r' + (p.qty ? '' : ' zss-x') + '" href="/products/' + encodeURIComponent(p.slug) + '"><span class="zsb-pic"><img alt="" src="' + esc(p.thumb) + '">' +
         pill(p.badge) + '</span><span class="zss-n">' + esc(p.name) + '</span><span class="zss-p">' +
-        (p.qty ? price(p) : '<span style="color:#999">خلص</span>') + '</span></a>';
+        (p.qty ? price(p) : '<span class="zss-out">' + OUT + '</span>') + '</span></a>';
     }).join('');
   }
 
