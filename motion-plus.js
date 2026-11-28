@@ -22,25 +22,25 @@
        «انت هنا») and goes one step for each valid field (name, phone, governorate, address) up to «في الطريق»; «عندك»
        comes after the order. The headline talks to them: «فاضل خطوة واحدة على طلبك» -> «تمام يا <name>، طلبك هيوصل <gov>»
        -> «جاهز يا <name>! دوس إتمام الطلب». Date line under it. Free shipping: orange truck + «الشحن علينا 🎁». */
-    '#zmp-d{direction:rtl;margin:0 0 14px;border:1px solid #99f6e4;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:16px;padding:12px 14px 10px;font-family:Almarai,sans-serif}' +
-    '#zmp-d .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
-    '#zmp-d .hd b{display:block;font-size:14px;color:#0f172a;font-weight:800;line-height:1.4}#zmp-d .hd small{display:block;font-size:12px;color:#0f766e;font-weight:700;margin-top:2px}' +
-    '#zmp-d .hd b.zch{animation:zmpTxt .35s ease}@keyframes zmpTxt{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}' +
-    '#zmp-d .fr{display:none;font-size:12px;font-weight:800;color:#c2410c;background:#ffedd5;border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}' +
-    '#zmp-d.zfree .fr{display:inline-block;animation:zmpChip .5s cubic-bezier(.3,1.6,.5,1) both}' +
+    ':is(#zmp-d,#zmp-tj){direction:rtl;margin:0 0 14px;border:1px solid #99f6e4;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:16px;padding:12px 14px 10px;font-family:Almarai,sans-serif}' +
+    ':is(#zmp-d,#zmp-tj) .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
+    ':is(#zmp-d,#zmp-tj) .hd b{display:block;font-size:14px;color:#0f172a;font-weight:800;line-height:1.4}:is(#zmp-d,#zmp-tj) .hd small{display:block;font-size:12px;color:#0f766e;font-weight:700;margin-top:2px}' +
+    ':is(#zmp-d,#zmp-tj) .hd b.zch{animation:zmpTxt .35s ease}@keyframes zmpTxt{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}' +
+    ':is(#zmp-d,#zmp-tj) .fr{display:none;font-size:12px;font-weight:800;color:#c2410c;background:#ffedd5;border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}' +
+    ':is(#zmp-d,#zmp-tj).zfree .fr{display:inline-block;animation:zmpChip .5s cubic-bezier(.3,1.6,.5,1) both}' +
     '@keyframes zmpChip{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}' +
-    '#zmp-d .tr{position:relative;height:30px;margin:10px 0 0}' +
-    '#zmp-d .tr:before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;border-top:2px dashed #5eead4}' +
-    '#zmp-d .tr span{position:absolute;top:0;right:calc(12.5% - 11px);color:#0f766e;line-height:0;z-index:1}' +
-    '#zmp-d.go .tr span{animation:zmpDrive 2.1s ease-in-out .2s 1 both}@keyframes zmpDrive{from{right:calc(12.5% - 11px)}to{right:calc(87.5% - 11px)}}' +
-    '#zmp-d.zdone .tr span{animation:none;right:calc(87.5% - 11px)}' +
-    '#zmp-d.zfree .tr span{color:#f97316}' +
-    '#zmp-d .tr em{position:absolute;top:16px;width:12px;height:12px;margin-right:-6px;border-radius:50%;background:#fff;border:2px solid #5eead4;box-sizing:border-box;transition:background .3s,border-color .3s}' +
-    '#zmp-d .tr em:nth-of-type(1){right:12.5%}#zmp-d .tr em:nth-of-type(2){right:37.5%}#zmp-d .tr em:nth-of-type(3){right:62.5%}#zmp-d .tr em:nth-of-type(4){right:87.5%}' +
-    '#zmp-d.go .tr em{animation:zmpDot .3s ease both}#zmp-d.go .tr em:nth-of-type(1){animation-delay:.2s}#zmp-d.go .tr em:nth-of-type(2){animation-delay:.9s}#zmp-d.go .tr em:nth-of-type(3){animation-delay:1.6s}#zmp-d.go .tr em:nth-of-type(4){animation-delay:2.25s}' +
-    '@keyframes zmpDot{to{background:#14b8a6;border-color:#14b8a6}}#zmp-d.zfree.go .tr em:nth-of-type(4){animation-name:zmpDotO}@keyframes zmpDotO{to{background:#f97316;border-color:#f97316}}' +
-    '#zmp-d.zdone .tr em{animation:none;background:#14b8a6;border-color:#14b8a6}' +
-    '#zmp-d .lb{display:flex;margin-top:3px}#zmp-d .lb span{flex:1;text-align:center;font-size:11px;color:#475569;line-height:1.3}#zmp-d .lb span:last-child{color:#0f766e;font-weight:700}' +
+    ':is(#zmp-d,#zmp-tj) .tr{position:relative;height:30px;margin:10px 0 0}' +
+    ':is(#zmp-d,#zmp-tj) .tr:before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;border-top:2px dashed #5eead4}' +
+    ':is(#zmp-d,#zmp-tj) .tr span{position:absolute;top:0;right:calc(12.5% - 11px);color:#0f766e;line-height:0;z-index:1}' +
+    ':is(#zmp-d,#zmp-tj).go .tr span{animation:zmpDrive 2.1s ease-in-out .2s 1 both}@keyframes zmpDrive{from{right:calc(12.5% - 11px)}to{right:calc(87.5% - 11px)}}' +
+    ':is(#zmp-d,#zmp-tj).zdone .tr span{animation:none;right:calc(87.5% - 11px)}' +
+    ':is(#zmp-d,#zmp-tj).zfree .tr span{color:#f97316}' +
+    ':is(#zmp-d,#zmp-tj) .tr em{position:absolute;top:16px;width:12px;height:12px;margin-right:-6px;border-radius:50%;background:#fff;border:2px solid #5eead4;box-sizing:border-box;transition:background .3s,border-color .3s}' +
+    ':is(#zmp-d,#zmp-tj) .tr em:nth-of-type(1){right:12.5%}:is(#zmp-d,#zmp-tj) .tr em:nth-of-type(2){right:37.5%}:is(#zmp-d,#zmp-tj) .tr em:nth-of-type(3){right:62.5%}:is(#zmp-d,#zmp-tj) .tr em:nth-of-type(4){right:87.5%}' +
+    ':is(#zmp-d,#zmp-tj).go .tr em{animation:zmpDot .3s ease both}:is(#zmp-d,#zmp-tj).go .tr em:nth-of-type(1){animation-delay:.2s}:is(#zmp-d,#zmp-tj).go .tr em:nth-of-type(2){animation-delay:.9s}:is(#zmp-d,#zmp-tj).go .tr em:nth-of-type(3){animation-delay:1.6s}:is(#zmp-d,#zmp-tj).go .tr em:nth-of-type(4){animation-delay:2.25s}' +
+    '@keyframes zmpDot{to{background:#14b8a6;border-color:#14b8a6}}:is(#zmp-d,#zmp-tj).zfree.go .tr em:nth-of-type(4){animation-name:zmpDotO}@keyframes zmpDotO{to{background:#f97316;border-color:#f97316}}' +
+    ':is(#zmp-d,#zmp-tj).zdone .tr em{animation:none;background:#14b8a6;border-color:#14b8a6}' +
+    ':is(#zmp-d,#zmp-tj) .lb{display:flex;margin-top:3px}:is(#zmp-d,#zmp-tj) .lb span{flex:1;text-align:center;font-size:11px;color:#475569;line-height:1.3}:is(#zmp-d,#zmp-tj) .lb span:last-child{color:#0f766e;font-weight:700}' +
     /* progress strip on the sticky order button (that is where the eyes are while filling the form) */
     '#zmp-p{direction:rtl;display:flex;align-items:center;gap:10px;align-self:stretch;width:auto;margin:0 4px 8px;font-family:Almarai,sans-serif}' +
     '#zmp-p .pt{position:relative;flex:1;height:22px}' +
@@ -59,7 +59,11 @@
     '@keyframes zmpDraw{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}' +
     'html.zmp-ty .zmp-in{animation:zmpUp .5s ease both;animation-delay:var(--d)}' +
     '@keyframes zmpUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
-    '#zmp-te{direction:rtl;display:flex;align-items:center;gap:10px;max-width:420px;margin:14px auto 0;padding:12px 14px;border:1px solid #99f6e4;border-radius:16px;background:linear-gradient(180deg,#f0fdfa,#fff);font-family:Almarai,sans-serif;line-height:1.4;text-align:right}' +
+    '#zmp-tj{max-width:420px;margin:14px auto 0;text-align:right}' +
+    '#zmp-tj.go .tr span{animation-name:zmpDrive2;animation-duration:1s}@keyframes zmpDrive2{from{right:calc(12.5% - 11px)}to{right:calc(37.5% - 11px)}}#zmp-tj.zdone .tr span{right:calc(37.5% - 11px)}' +
+    '#zmp-tj .tr em:nth-of-type(n+3){animation:none!important;background:#fff!important;border-color:#5eead4!important}' +
+    '#zmp-tj .tr em:nth-of-type(2){animation-delay:1s}#zmp-tj .lb span:last-child{color:#475569;font-weight:400}#zmp-tj .lb span:nth-child(2){color:#0f766e;font-weight:700}' +
+    '#zmp-te{display:block!important;padding:0!important;border:0!important;background:none!important;max-width:420px;margin:0 auto}#zmp-te.zold{direction:rtl;display:flex;align-items:center;gap:10px;max-width:420px;margin:14px auto 0;padding:12px 14px;border:1px solid #99f6e4;border-radius:16px;background:linear-gradient(180deg,#f0fdfa,#fff);font-family:Almarai,sans-serif;line-height:1.4;text-align:right}' +
     '#zmp-te i{width:38px;height:38px;border-radius:50%;background:#14b8a6;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}' +
     '#zmp-te small{display:block;font-size:12px;color:#64748b}#zmp-te b{display:block;font-size:15px;color:#0f172a}' +
     'html.zmp-ty.zmp-done .zmp-in,html.zmp-ty.zmp-done #zmp-ok *{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}' +
@@ -142,10 +146,14 @@
       if (!RM) document.documentElement.classList.add('zmp-ty');
       setTimeout(function () { document.documentElement.classList.add('zmp-done'); }, 4000);   // safety
     }
-    if (!document.getElementById('zmp-te')) {
+    if (!document.getElementById('zmp-te')) {   // 2026-11-28: journey card like checkout, truck stops at «التأكيد»
       var te = document.createElement('div'); te.id = 'zmp-te';
-      te.innerHTML = '<i>' + TRUCK + '</i><span><small>التوصيل المتوقع</small><b>' + dates() + '</b></span>';
+      te.innerHTML = '<div id="zmp-tj"><div class="hd"><div><b>طلبك وصلنا ✓</b><small>هنكلمك نأكد الطلب · التوصيل المتوقع ' + dates() + '</small></div></div>' +
+        '<div class="tr"><span>' + TRUCK + '</span><em></em><em></em><em></em><em></em></div>' +
+        '<div class="lb"><span>الطلب</span><span>التأكيد</span><span>الشحن</span><span>التسليم</span></div></div>';
       box.appendChild(te);
+      var tj = te.firstChild;
+      if (RM) tj.classList.add('zdone'); else seen(tj, function () { setTimeout(function () { tj.classList.add('go'); setTimeout(function () { tj.classList.add('zdone'); }, 2200); }, 1200); });
     }
     var te2 = document.getElementById('zmp-te'); if (te2.nextElementSibling) box.appendChild(te2);   // stays last (wa-help / checkout-clear add lines later)
     // wa-help.js / checkout-clear.js add their lines a little later: each line's delay is set from its final place,
