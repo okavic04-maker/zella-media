@@ -4,7 +4,7 @@
    4) /checkout (2026-11-28 v2, owner): order-journey card «الطلب ← التأكيد ← الشحن ← التسليم» (truck drives once when seen),
       personal headline («فاضل خطوة واحدة على طلبك» -> «تمام يا <name>، طلبك هيوصل <gov>» -> «جاهز يا <name>!…») + date line;
       free shipping = orange truck + «الشحن علينا 🎁». A progress strip above the sticky «إتمام الطلب» moves a small truck one
-      step per valid field («فاضل 4 خانات» -> «جاهز ✓»). Inserted from a MutationObserver (before the paint).
+      step per valid field (line + truck only, no text: owner). Inserted from a MutationObserver (before the paint).
    1) /thanks: a turquoise circle whose ✓ draws itself, then the theme lines, our WhatsApp line and phone note come in one
       after another, then a card «التوصيل المتوقع <dates>».
    3) Search dropdown #zdd (smart-search.js): rows that were not in the previous list slide in one after another
@@ -117,12 +117,11 @@
       if (!pr || pr.parentElement !== btn.parentElement) {
         if (pr) pr.remove();
         pr = document.createElement('div'); pr.id = 'zmp-p';
-        pr.innerHTML = '<div class="pt"><i></i><span>' + TRUCK + '</span></div><b></b>';
+        pr.innerHTML = '<div class="pt"><i></i><span>' + TRUCK + '</span></div>';
         btn.parentElement.insertBefore(pr, btn);
       }
       var left = 4 - ok, w = ok * 25;
-      var txt = left === 0 ? 'جاهز ✓' : left === 1 ? 'فاضل خانة' : left === 2 ? 'فاضل خانتين' : 'فاضل ' + left + ' خانات';
-      var pb = pr.querySelector('b'); if (pb.textContent !== txt) pb.textContent = txt;
+      // (2026-11-28, owner: no «فاضل N خانات» text, the line + truck say it)
       var pi = pr.querySelector('i'); if (pi.style.width !== w + '%') pi.style.width = w + '%';
       var ps = pr.querySelector('span'), pw = 'calc(' + w + '% - 4px)'; if (ps.style.right !== pw) ps.style.right = pw;
       pr.classList.toggle('zok', left === 0);
