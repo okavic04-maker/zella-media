@@ -21,8 +21,11 @@
     { f: 'libre-intense', n: 'Libre EDP Intense', s: 'lIntense', g: 'w', b: ['4mokrrwith999'] },
     { f: 'versace-eros', n: 'Versace Eros EDP', s: 'VersaceErosEaudeParfum', g: 'm', b: ['bundle-2plus1-orchid-bleu-eros', 'bundle2-999111', '4mokrrwith999'] },
     { f: 'bvlgari-man-in-black', n: 'Bvlgari Man in Black', s: 'bvg', g: 'm', b: ['bundle23-1000'] },
-    { f: 'sauvage-elixir', n: 'Sauvage Elixir', s: 'sauvel', g: 'm', b: ['bundle23-1000'] }
+    { f: 'sauvage-elixir', n: 'Sauvage Elixir', s: 'sauvel', g: 'm', b: ['bundle23-1000'] },
+    // h = product page only (not in the homepage row); c = its own CDN folder (2026-11-29: from the product description video)
+    { f: 'hug-scent', n: 'Hug Scent', s: 'hugscent', g: 'm', h: 1, c: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@dc1ce6fd9137ff1b5ab6fd1ebc616f096bc603b0/unbox/' }
   ];
+  function cdn(v) { return v.c || CDN; }
   // b = bundle pages that also show this video (all the bundle's videos play one after another)
   function onPage(x, slug) { return x.s === slug || (x.b && x.b.indexOf(slug) > -1); }
   var filter = '', list = VIDS; // list = the videos the viewer goes through (after the For Him / For Her filter)
@@ -67,9 +70,9 @@
     + '.zub-end .d{font-size:13px;opacity:.8;margin-bottom:18px}'
     + '.zub-end a{display:block;margin:8px auto;max-width:280px;padding:13px;border-radius:14px;background:#fff;color:#000;font-weight:700;text-decoration:none}'
     + '.zub-end a+a{background:transparent;color:#fff;border:1px solid #fff}'
-    + '#zub-pp{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:8px 8px 8px 12px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;direction:rtl;font-family:inherit}'
+    + '#zub-pp{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:8px 12px 8px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;direction:ltr;font-family:inherit}'
     + '#zub-pp video{width:44px;height:60px;object-fit:cover;border-radius:8px;flex:none;pointer-events:none}'
-    + '#zub-pp span{flex:1;text-align:right;font-size:14px;font-weight:700;color:#111}'
+    + '#zub-pp span{flex:1;text-align:left;font-size:14px;font-weight:700;color:#111}'
     + '#zub-pp small{display:block;font-size:11px;font-weight:500;color:#6b7280}'
     + '#zub-pp i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}';
   function addCss() {
@@ -127,14 +130,14 @@
     if (!anchor) return;
     addCss();
     loadInfo();
-    list = VIDS.filter(function (v) { return !filter || v.g === filter; });
+    list = VIDS.filter(function (v) { return !v.h && (!filter || v.g === filter); });
     var el = document.createElement('div');
     el.id = 'zub';
     el.innerHTML = '<div class="t">Unboxing</div><div class="s">See the real bottle before you order</div>'
       + '<div class="tabs">' + [['', 'All'], ['m', 'For Him'], ['w', 'For Her']].map(function (x) { return '<b data-zubf="' + x[0] + '"' + (filter === x[0] ? ' class="on"' : '') + '>' + x[1] + '</b>'; }).join('') + '</div>'
       + '<div class="row">'
       + list.map(function (v, i) {
-        return '<button type="button" data-zub="' + i + '"><video data-src="' + CDN + v.f + '-card.mp4" poster="' + CDN + v.f + '-card.jpg" muted loop playsinline preload="none"></video>'
+        return '<button type="button" data-zub="' + i + '"><video data-src="' + cdn(v) + v.f + '-card.mp4" poster="' + cdn(v) + v.f + '-card.jpg" muted loop playsinline preload="none"></video>'
           + '<span class="p"></span><span class="n">' + v.n + '</span>' + cardInfo(v) + '</button>';
       }).join('') + '</div>';
     anchor.parentElement.insertBefore(el, anchor.nextSibling);
@@ -158,8 +161,8 @@
     loadInfo();
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'zub-pp'; b.dataset.s = slug;
-    b.innerHTML = '<video src="' + CDN + v.f + '-card.mp4" poster="' + CDN + v.f + '-card.jpg" muted autoplay loop playsinline preload="metadata"></video>'
-      + '<span>شوف البرفيوم الحقيقي<small>فيديو فتح العلبة قبل ما تطلب</small></span><i>▶</i>' // 2026-11-28 owner: Arabic, RTL;
+    b.innerHTML = '<video src="' + cdn(v) + v.f + '-card.mp4" poster="' + cdn(v) + v.f + '-card.jpg" muted autoplay loop playsinline preload="metadata"></video>'
+      + '<span>Watch the real unboxing<small>See the bottle before you order</small></span><i>▶</i>';
     var at = bw || (getComputedStyle(h1.parentElement).display.indexOf('flex') > -1 ? h1.parentElement : h1); // under the buy buttons (else under the name row)
     at.insertAdjacentElement('afterend', b);
     muteplay(b);
@@ -200,7 +203,7 @@
     view.dataset.i = i;
     view.innerHTML = '<div class="zub-bar">' + list.map(function (x, k) { return '<s><i' + (k < i ? ' style="width:100%"' : '') + '></i></s>'; }).join('') + '</div>'
       + '<button type="button" class="zub-x" aria-label="Close">×</button>'
-      + '<video src="' + CDN + v.f + '.mp4" poster="' + CDN + v.f + '-card.jpg" playsinline preload="auto"></video>'
+      + '<video src="' + cdn(v) + v.f + '.mp4" poster="' + cdn(v) + v.f + '-card.jpg" playsinline preload="auto"></video>'
       + '<b class="zub-a">‹</b><b class="zub-a r">›</b>'
       + '<div class="zub-offer">🎁 2nd piece 50% OFF · Buy 2 get 1 FREE</div>'
       + '<div class="zub-foot"><a href="/products/' + v.s + '">View</a>'
@@ -264,7 +267,7 @@
     var pp = e.target.closest && e.target.closest('#zub-pp');
     if (pp) { list = VIDS.filter(function (x) { return onPage(x, pp.dataset.s); }); show(0); return; }
     var b = e.target.closest && e.target.closest('[data-zub]');
-    if (b) { list = VIDS.filter(function (v) { return !filter || v.g === filter; }); show(+b.getAttribute('data-zub')); return; }
+    if (b) { list = VIDS.filter(function (v) { return !v.h && (!filter || v.g === filter); }); show(+b.getAttribute('data-zub')); return; }
     if (!view || !view.contains(e.target)) return;
     var i = +view.dataset.i;
     if (e.target.closest('.zub-foot a, .zub-end a')) { close(); return; }
