@@ -1,4 +1,4 @@
-/* nav-plus.js — bottom menu: cart count badge, slimmer bar, current page in turquoise */
+/* nav-plus.js — bottom menu: cart count badge, slimmer bar, header cart count orange, current page in turquoise */
 (function () {
   if (window.__zNavPlus) return; window.__zNavPlus = 1;
   var css = document.createElement('style'); css.id = 'znp-css';
@@ -11,6 +11,7 @@
     '.znp-b{position:absolute;top:-2px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f97316;color:#fff;font:700 11px/18px Almarai,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
     '.znp-b.znp-pop{animation:znpPop .45s ease}' +
     '@keyframes znpPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}' +
+    'header button>div.absolute.rounded-full[class*="F44336"]{background:#f97316!important}' +
     '@media (prefers-reduced-motion:reduce){.znp-b.znp-pop{animation:none}}';
   document.head.appendChild(css);
 
