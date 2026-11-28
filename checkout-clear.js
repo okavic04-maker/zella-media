@@ -2,7 +2,7 @@
    1) The theme summary above "إتمام الطلب" (items, products, shipping, total) opens by itself once, so the jump from the
       product price is never a surprise.
    2) Shorter page: the free-shipping bar is hidden on checkout (the side cart still shows it); the big
-      coupon ("إضافة خصم" / coupon input) is hidden (owner's call, 2026-11-21).
+      coupon ("إضافة خصم" / coupon input) was hidden 2026-11-21, shown again 2026-11-28 (owner).
    3) "اختر وسيلة الدفع" (a title that looked like a button, dead clicks in Clarity) becomes a plain
       "طريقة الدفع" title + "مختارة تلقائياً ✓" under cash on delivery.
    4) Phone help while typing (bogo.js already converts Arabic digits and shows "✓ رقم صحيح"): spaces/+20 removed, a hint until the number
@@ -158,13 +158,9 @@
       var w = sp.parentElement && sp.parentElement.parentElement;
       if (w && w.querySelector('[style*="width"]') && !w.classList.contains('zck-hide')) w.classList.add('zck-hide');
     });
-    // coupon: owner wants it gone (button on mobile, input field on desktop)
-    [].forEach.call(document.querySelectorAll('button'), function (b) {
-      if (b.textContent.trim() === 'إضافة خصم' && !b.classList.contains('zck-hide')) b.classList.add('zck-hide');
-    });
-    [].forEach.call(document.querySelectorAll('input[name$="coupon-input"]'), function (i) {
-      var f = i.closest('form') || i.parentElement.parentElement;
-      if (f && !f.classList.contains('zck-hide') && !f.querySelector('input[name="phone"]')) f.classList.add('zck-hide');
+    // coupon: shown again (owner 2026-11-28 wants customers to enter discount codes; it was hidden since 2026-11-21)
+    [].forEach.call(document.querySelectorAll('.zck-hide'), function (e) {
+      if (/إضافة خصم/.test(e.textContent) || e.querySelector('input[name$="coupon-input"]')) e.classList.remove('zck-hide');
     });
 
     // 3) payment title
