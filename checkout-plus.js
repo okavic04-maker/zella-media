@@ -58,7 +58,22 @@
     setTimeout(function () { zt.classList.add('in'); }, 2500);   // safety: never stays hidden
   }
 
-  function run() { if (!/^\/checkout/.test(location.pathname)) return; checks(); trust(); }
+  /* 2026-11-28 (owner): the theme's «هذا الحقل مطلوب» / «يجب ان يحتوي علي الاقل…» under a field -> a polite message
+     for that field. React may redraw the text, so this runs on every mutation (before the paint, via rAF). */
+  var MSG = {
+    full_name: 'من فضلك اكتب اسمك بالكامل',
+    phone: 'من فضلك اكتب رقم موبايل صحيح من 11 رقم يبدأ بـ 01',
+    government: 'من فضلك اختار المحافظة',
+    address: 'من فضلك اكتب العنوان بالتفصيل: المنطقة، الشارع، ورقم العمارة'
+  };
+  function msgs() {
+    [].forEach.call(document.querySelectorAll('p.text-red-600'), function (p) {
+      var f = p.parentElement && p.parentElement.querySelector('input[name],select[name],textarea[name]');
+      var m = f && MSG[f.name];
+      if (m && p.textContent !== m && /مطلوب|يجب|ارقام|أرقام|صحيح/.test(p.textContent)) p.textContent = m;
+    });
+  }
+  function run() { if (!/^\/checkout/.test(location.pathname)) return; checks(); trust(); msgs(); }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('input', run, true);
