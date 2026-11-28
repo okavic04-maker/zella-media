@@ -15,6 +15,8 @@
     '#tabs{max-height:90px;transition:max-height .28s ease,padding .28s ease,opacity .2s ease}' +
     'html.znp-bar #tabs{max-height:0;padding-top:0!important;padding-bottom:0!important;opacity:0;overflow:hidden;pointer-events:none}' +
     '@media (prefers-reduced-motion:reduce){#tabs{transition:none}}' +
+    /* product page (phones): «اضغط هنا للشراء» + «أضف للسلة» side by side so both sit above the menu */
+    '@media(max-width:767px){.p_details_container .mt-5.flex.flex-col:has(>button+button){flex-direction:row;gap:8px;align-items:stretch}.p_details_container .mt-5.flex.flex-col:has(>button+button)>button{margin:0!important;min-width:0}.p_details_container .mt-5.flex.flex-col:has(>button+button)>button:first-child{flex:1.4 1 0;white-space:nowrap}.p_details_container .mt-5.flex.flex-col:has(>button+button)>button:nth-child(2){flex:1 1 0}}' +
     '@media (prefers-reduced-motion:reduce){.znp-b.znp-pop{animation:none}}';
   document.head.appendChild(css);
 
@@ -63,5 +65,15 @@
     var h = t.getAttribute('href');
     c('event', h === '/' ? 'nav_home' : h === '/collections' ? 'nav_collections' : t.tagName === 'BUTTON' ? (count() ? 'nav_cart_full' : 'nav_cart') : 'nav_other');
   }, true);
+  // emoji at the END (owner rule): short Arabic labels on product pages that start with an emoji («🎁 هدية» on bundle pages)
+  function emojiEnd() {
+    if (!/^\/products\//.test(location.pathname)) return;
+    var w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var m = n.nodeValue.match(/^(\s*)(\p{Extended_Pictographic}️?)\s+([؀-ۿ][^]{0,40})$/u);
+      if (m && n.parentElement && !n.parentElement.closest('#zella-marquee')) n.nodeValue = m[1] + m[3].replace(/\s+$/, '') + ' ' + m[2];
+    }
+  }
+  setInterval(emojiEnd, 1000);
   tick(); colons(); setInterval(colons, 1000); setInterval(tick, 500);
 })();
