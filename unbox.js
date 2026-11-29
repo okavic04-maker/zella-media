@@ -23,6 +23,7 @@
     { f: 'bvlgari-man-in-black', n: 'Bvlgari Man in Black', s: 'bvg', g: 'm', b: ['bundle23-1000'] },
     { f: 'sauvage-elixir', n: 'Sauvage Elixir', s: 'sauvel', g: 'm', b: ['bundle23-1000'] },
     // h = product page only (not in the homepage row); c = its own CDN folder (2026-11-29: from the product description video)
+    { f: 'intensely', n: 'Stronger With You Intensely', s: 'intensely', g: 'm', c: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@26cb21c009dba859d9f083056ea2e1de003370cd/unbox/' },   // 2026-11-29 owner: home row too
     { f: 'hug-scent', n: 'Hug Scent', s: 'hugscent', g: 'm', h: 1, c: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@dc1ce6fd9137ff1b5ab6fd1ebc616f096bc603b0/unbox/' }
   ];
   function cdn(v) { return v.c || CDN; }
