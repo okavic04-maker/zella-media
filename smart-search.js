@@ -554,12 +554,14 @@
   // ---------- sold-out product page ----------
   // notes index (owner 2026-11-26): code/notes.json on zella-media main = {n: {id: name}, p: {slug: "top|heart|base" ids}};
   // refreshed by the daily notes task; kept 6 h in localStorage. Without it (or for a perfume without notes) the price rule is used.
-  var NOTES_URL = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@main/notes.json', NKEY = 'zss-notes-v1', notesP = null;
+  var NOTES_URL = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@main/notes.json', NKEY = 'zss-notes-v2', notesP = null;
   function getNotes() {
     if (notesP) return notesP;
-    try { var c = JSON.parse(localStorage.getItem(NKEY) || 'null'); if (c && c.t > Date.now() - TTL && c.d && c.d.p) return (notesP = Promise.resolve(c.d)); } catch (e) { }
-    notesP = fetch(NOTES_URL).then(function (r) { return r.json(); }).then(function (d) {
-      try { localStorage.setItem(NKEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { }
+    // 2026-11-29: once a day with ?d=<date> (browsers kept a days-old copy of @main/notes.json)
+    var day = new Date().toISOString().slice(0, 10);
+    try { var c = JSON.parse(localStorage.getItem(NKEY) || 'null'); if (c && c.day === day && c.d && c.d.p) return (notesP = Promise.resolve(c.d)); } catch (e) { }
+    notesP = fetch(NOTES_URL + '?d=' + day).then(function (r) { return r.json(); }).then(function (d) {
+      try { localStorage.setItem(NKEY, JSON.stringify({ day: day, d: d })); } catch (e) { }
       return d;
     }).catch(function () { return null; });
     return notesP;
