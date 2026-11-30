@@ -178,6 +178,7 @@
     '.checkout_button button.checkout_buy_now{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;height:54px;box-shadow:0 6px 16px rgba(13,148,136,.35);font-size:16px!important;font-weight:800!important}' +
     '.checkout_button button.checkout_buy_now:before{content:"←";order:9;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;margin-inline-start:8px;font-weight:800}';
   ZF_CSS += '.checkout_button .zc-trust{display:none!important}';   // (2026-11-30, owner «شيل دي») no trust line under the order button
+  ZF_CSS += '.zck-dhide{display:none!important}li.checkout_cart_item p:has(>.zck-dsave){flex-wrap:wrap}.zck-dsave{flex-basis:100%;color:#ea580c;font-weight:700;margin-top:2px;white-space:nowrap}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
   // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
   var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
@@ -245,11 +246,24 @@
       if (cnt.innerHTML !== h) cnt.innerHTML = h;
       cnt.dataset.zh = cnt.innerHTML;
     }
+    // item rows (owner 2026-11-30): the theme's «(-ج.م375)» showed as «(375 ج.م -)» in RTL -> our «وفّرت 375 ج.م»;
+    // Latin names cut at the end, not the start («...age Eau de Parfum»)
+    [].forEach.call(document.querySelectorAll('li.checkout_cart_item'), function (li) {
+      var nmP = li.querySelector('p.truncate'); if (nmP && !nmP.dir && /^[A-Za-z0-9]/.test(nmP.textContent.trim())) { nmP.dir = 'ltr'; nmP.style.textAlign = 'right'; }
+      [].forEach.call(li.querySelectorAll('span[dir="ltr"]'), function (sp) {
+        if (!/^\(-/.test(sp.textContent.trim())) return;
+        sp.classList.add('zck-dhide');
+        var v = +sp.textContent.replace(/[^\d]/g, '') || 0, own = sp.parentNode.querySelector('.zck-dsave'), tx = 'وفّرت ' + v + ' ج.م';
+        if (!own) { own = document.createElement('span'); own.className = 'zck-dsave'; sp.parentNode.insertBefore(own, sp); }
+        if (own.textContent !== tx) own.textContent = tx;
+      });
+    });
     // product name in the closed summary row («+ N كمان» when more items)
     var col = tg && tg.querySelector('span.min-w-0.text-start'), lis = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item');
     var nm0 = lis[0] && lis[0].querySelector('p.truncate');
     if (col && nm0) {
       var ne = col.querySelector('.zsm-n'), more = lis.length > 1 ? '+ ' + (lis.length - 1) + ' كمان' : '';
+      if (ne && !ne.querySelector('.zsm-t')) { ne.remove(); ne = null; }
       if (!ne) { ne = document.createElement('span'); ne.className = 'zsm-n'; ne.innerHTML = '<span class="zsm-t" dir="ltr"></span><span class="zsm-m"></span>'; col.insertBefore(ne, col.children[1] || null); }
       var t1 = ne.firstChild, t2 = ne.lastChild, nm = nm0.textContent.trim();   // the count never gets cut by the ellipsis
       if (t1.textContent !== nm) t1.textContent = nm; if (t2.textContent !== more) t2.textContent = more;
