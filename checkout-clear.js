@@ -146,7 +146,7 @@
     '.zckf-w>input,.zckf-w>select{height:58px!important;padding-top:22px!important;padding-bottom:6px!important;padding-inline-start:58px!important;border-radius:16px!important;border:1.5px solid #e5e7eb!important;background-color:#f8fafb!important;font-size:15px!important;font-weight:700;transition:border-color .2s,box-shadow .2s,background-color .2s}' +
     '.zckf-w>input{padding-inline-end:42px!important;text-overflow:ellipsis}#shipping-address{font-size:14px!important}' +
     '.zckf-hasta>input{position:absolute!important;inset:0;opacity:0!important;pointer-events:none}' +
-    '.zckf-ta{display:block;width:100%;height:58px;min-height:58px;resize:none;overflow:hidden;padding:24px 58px 8px 42px;border-radius:16px;border:1.5px solid #e5e7eb;background:#f8fafb;font:700 14px/1.45 Almarai,sans-serif;color:#111827;outline:none;transition:border-color .2s,box-shadow .2s,background-color .2s}' +
+    '.zckf-ta{display:block;width:100%;text-align:start;height:58px;min-height:58px;resize:none;overflow:hidden;padding:24px 58px 8px 42px;border-radius:16px;border:1.5px solid #e5e7eb;background:#f8fafb;font:700 14px/1.45 Almarai,sans-serif;color:#111827;outline:none;transition:border-color .2s,box-shadow .2s,background-color .2s}' +
     '.zckf-ta::placeholder{font-weight:400;font-size:13px;color:#9aa3b2}' +
     '.zckf-ta:focus{background:#fff;border-color:#14b8a6;box-shadow:0 0 0 4px rgba(20,184,166,.13)}' +
     '.zckf-w.zckf-ok>.zckf-ta{border-color:#99e2d9}' +
@@ -167,7 +167,6 @@
     'button.checkout_mobile_total_toggle>span:last-child>*:not(:first-child){font-size:11px!important;white-space:nowrap}' +
     '.zckt-free{color:#0d9488;font-weight:700}' +
     '.zckt-save{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;background:#fff1e6;color:#ea580c;font-size:11px;font-weight:700}' +
-    '.checkout_button button[data-zamt]::after{content:attr(data-zamt);font-size:13px;font-weight:700;opacity:.9;margin-inline-start:2px}' +
     '.zc-trust{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:0!important;margin-top:8px!important;padding:0!important}' +
     '.zc-trust>span{display:inline-flex!important;align-items:center;margin:0!important;padding:0 8px!important;background:none!important;font-size:11.5px!important;font-weight:700;line-height:1.3!important;white-space:nowrap;color:#0f766e!important}' +
     '.zc-trust>span+span{border-right:1px solid #cbd5e1}';
@@ -175,7 +174,7 @@
   ZF_CSS += '.checkout_mobile_bottom_summary{display:flex!important;flex-direction:column}.checkout_mobile_bottom_summary>div.flex.justify-end{order:2;justify-content:flex-start!important;border-top:1px dashed #e5e7eb;padding-top:8px;margin-top:6px}.checkout_mobile_bottom_summary>div.mt-4{order:3}' +
     'button.checkout_mobile_total_toggle>span:first-child>span.relative{width:64px!important;height:56px!important}button.checkout_mobile_total_toggle>span:first-child>span.relative>span{width:56px!important;height:56px!important;border-radius:12px!important}' +
     'button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child{font-size:15px!important}' +
-    '.zsm-n{display:block;font-size:12.5px;font-weight:700;color:#0f172a;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;margin-top:2px}' +
+    '.zsm-n{display:flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:700;color:#0f172a;max-width:170px;margin-top:2px;white-space:nowrap}.zsm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}.zsm-m{flex:none;color:#0d9488;font-size:11.5px}.zsm-m:empty{display:none}' +
     '.checkout_button button.checkout_buy_now{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;height:54px;box-shadow:0 6px 16px rgba(13,148,136,.35);font-size:16px!important;font-weight:800!important}' +
     '.checkout_button button.checkout_buy_now:before{content:"←";order:9;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;margin-inline-start:8px;font-weight:800}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
@@ -197,10 +196,11 @@
     var w = i.parentElement, ta = w.querySelector('textarea.zckf-ta');
     if (!ta) {
       ta = document.createElement('textarea'); ta.className = 'zckf-ta'; ta.rows = 1; ta.placeholder = i.placeholder;
-      ta.setAttribute('aria-label', 'العنوان'); ta.setAttribute('dir', 'rtl');
+      ta.setAttribute('aria-label', 'العنوان'); ta.setAttribute('dir', 'auto'); ta.setAttribute('enterkeyhint', 'done');
       w.classList.add('zckf-hasta'); w.insertBefore(ta, i.nextSibling);
       var fit = function () { ta.style.height = 'auto'; ta.style.height = Math.max(58, Math.min(ta.scrollHeight + 2, 104)) + 'px'; };
       ta.addEventListener('input', function () { setNative(i, ta.value); fit(); });
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } });   // Enter = done, no new line
       ta.addEventListener('blur', function () { i.dispatchEvent(new Event('blur', { bubbles: true })); i.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
       i.addEventListener('input', function () { if (ta.value !== i.value) { ta.value = i.value; fit(); } });   // autofill
       i.addEventListener('focus', function () { ta.focus(); });
@@ -248,14 +248,15 @@
     var col = tg && tg.querySelector('span.min-w-0.text-start'), lis = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item');
     var nm0 = lis[0] && lis[0].querySelector('p.truncate');
     if (col && nm0) {
-      var nn = nm0.textContent.trim() + (lis.length > 1 ? ' + ' + (lis.length - 1) + ' كمان' : ''), ne = col.querySelector('.zsm-n');
-      if (!ne) { ne = document.createElement('span'); ne.className = 'zsm-n'; col.insertBefore(ne, col.children[1] || null); }
-      if (ne.textContent !== nn) ne.textContent = nn;
+      var ne = col.querySelector('.zsm-n'), more = lis.length > 1 ? '+ ' + (lis.length - 1) + ' كمان' : '';
+      if (!ne) { ne = document.createElement('span'); ne.className = 'zsm-n'; ne.innerHTML = '<span class="zsm-t" dir="ltr"></span><span class="zsm-m"></span>'; col.insertBefore(ne, col.children[1] || null); }
+      var t1 = ne.firstChild, t2 = ne.lastChild, nm = nm0.textContent.trim();   // the count never gets cut by the ellipsis
+      if (t1.textContent !== nm) t1.textContent = nm; if (t2.textContent !== more) t2.textContent = more;
     }
     // total on the order button
     var b = [].find.call(document.querySelectorAll('.checkout_button button'), function (x) { return /إتمام الطلب/.test(x.textContent); });
     // shown by CSS ::after so the button text stays exactly «إتمام الطلب» (bogo.js / checkout-plus.js look for it)
-    if (b && total) { var tx = '– ' + total + ' ج.م'; if (b.dataset.zamt !== tx) b.dataset.zamt = tx; }
+    if (b && b.dataset.zamt) delete b.dataset.zamt;   // (2026-11-30, owner) button says «إتمام الطلب» only
     // trust pills
     var M = [['مش هتدفع', 'الدفع عند الاستلام ✓'], ['استبدال', 'استبدال 48 ساعة ✓'], ['التوصيل', 'توصيل 2–3 أيام ✓']];
     [].forEach.call(document.querySelectorAll('.zc-trust>span'), function (sp) {
