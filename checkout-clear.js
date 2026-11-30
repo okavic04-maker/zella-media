@@ -171,6 +171,13 @@
     '.zc-trust{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:0!important;margin-top:8px!important;padding:0!important}' +
     '.zc-trust>span{display:inline-flex!important;align-items:center;margin:0!important;padding:0 8px!important;background:none!important;font-size:11.5px!important;font-weight:700;line-height:1.3!important;white-space:nowrap;color:#0f766e!important}' +
     '.zc-trust>span+span{border-right:1px solid #cbd5e1}';
+  // (2026-11-30, owner) coupon below the total row, bigger picture + product name in the closed summary, turquoise order button with an orange arrow
+  ZF_CSS += '.checkout_mobile_bottom_summary{display:flex!important;flex-direction:column}.checkout_mobile_bottom_summary>div.flex.justify-end{order:2;justify-content:flex-start!important;border-top:1px dashed #e5e7eb;padding-top:8px;margin-top:6px}.checkout_mobile_bottom_summary>div.mt-4{order:3}' +
+    'button.checkout_mobile_total_toggle>span:first-child>span.relative{width:64px!important;height:56px!important}button.checkout_mobile_total_toggle>span:first-child>span.relative>span{width:56px!important;height:56px!important;border-radius:12px!important}' +
+    'button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child{font-size:15px!important}' +
+    '.zsm-n{display:block;font-size:12.5px;font-weight:700;color:#0f172a;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;margin-top:2px}' +
+    '.checkout_button button.checkout_buy_now{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;height:54px;box-shadow:0 6px 16px rgba(13,148,136,.35);font-size:16px!important;font-weight:800!important}' +
+    '.checkout_button button.checkout_buy_now:before{content:"←";order:9;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;margin-inline-start:8px;font-weight:800}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
   // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
   var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
@@ -236,6 +243,14 @@
       var h = pcs + (sh ? ' · ' + sh : '');   // savings: checkout-bundles.js already shows «وفّرت مع العرض» under the price
       if (cnt.innerHTML !== h) cnt.innerHTML = h;
       cnt.dataset.zh = cnt.innerHTML;
+    }
+    // product name in the closed summary row («+ N كمان» when more items)
+    var col = tg && tg.querySelector('span.min-w-0.text-start'), lis = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item');
+    var nm0 = lis[0] && lis[0].querySelector('p.truncate');
+    if (col && nm0) {
+      var nn = nm0.textContent.trim() + (lis.length > 1 ? ' + ' + (lis.length - 1) + ' كمان' : ''), ne = col.querySelector('.zsm-n');
+      if (!ne) { ne = document.createElement('span'); ne.className = 'zsm-n'; col.insertBefore(ne, col.children[1] || null); }
+      if (ne.textContent !== nn) ne.textContent = nn;
     }
     // total on the order button
     var b = [].find.call(document.querySelectorAll('.checkout_button button'), function (x) { return /إتمام الطلب/.test(x.textContent); });
