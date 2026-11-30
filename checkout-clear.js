@@ -177,6 +177,7 @@
     '.zsm-n{display:flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:700;color:#0f172a;max-width:170px;margin-top:2px;white-space:nowrap}.zsm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}.zsm-m{flex:none;color:#0d9488;font-size:11.5px}.zsm-m:empty{display:none}' +
     '.checkout_button button.checkout_buy_now{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;height:54px;box-shadow:0 6px 16px rgba(13,148,136,.35);font-size:16px!important;font-weight:800!important}' +
     '.checkout_button button.checkout_buy_now:before{content:"←";order:9;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;margin-inline-start:8px;font-weight:800}';
+  ZF_CSS += '.checkout_button .zc-trust{display:none!important}';   // (2026-11-30, owner «شيل دي») no trust line under the order button
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
   // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
   var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
