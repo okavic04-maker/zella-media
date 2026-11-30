@@ -172,13 +172,23 @@
     '.zc-trust>span+span{border-right:1px solid #cbd5e1}';
   // (2026-11-30, owner) coupon below the total row, bigger picture + product name in the closed summary, turquoise order button with an orange arrow
   ZF_CSS += '.checkout_mobile_bottom_summary{display:flex!important;flex-direction:column}.checkout_mobile_bottom_summary>div.flex.justify-end{order:2;justify-content:flex-start!important;border-top:1px dashed #e5e7eb;padding-top:8px;margin-top:6px}.checkout_mobile_bottom_summary>div.mt-4{order:3}' +
-    'button.checkout_mobile_total_toggle>span:first-child>span.relative{width:64px!important;height:56px!important}button.checkout_mobile_total_toggle>span:first-child>span.relative>span{width:56px!important;height:56px!important;border-radius:12px!important}' +
-    'button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child{font-size:15px!important}' +
     '.zsm-n{display:flex;align-items:baseline;gap:4px;font-size:12.5px;font-weight:700;color:#0f172a;max-width:170px;margin-top:2px;white-space:nowrap}.zsm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}.zsm-m{flex:none;color:#0d9488;font-size:11.5px}.zsm-m:empty{display:none}' +
     '.checkout_button button.checkout_buy_now{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;height:54px;box-shadow:0 6px 16px rgba(13,148,136,.35);font-size:16px!important;font-weight:800!important}' +
     '.checkout_button button.checkout_buy_now:before{content:"←";order:9;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f97316;color:#fff;font-size:15px;margin-inline-start:8px;font-weight:800}';
   ZF_CSS += '.checkout_button .zc-trust{display:none!important}';   // (2026-11-30, owner «شيل دي») no trust line under the order button
   ZF_CSS += '.zck-dhide{display:none!important}li.checkout_cart_item p:has(>.zck-dsave){flex-wrap:wrap}.zck-dsave{flex-basis:100%;color:#ea580c;font-weight:700;margin-top:2px;white-space:nowrap}';
+  // (2026-11-30, owner: «الجزء دا محتاج تطوير») closed summary row v2 = stacked pictures + count badge, «إجمالي طلبك»,
+  // «قطعتين · شحن مجاني», total + orange «وفّرت X ج.م» pill, and a clear «عرض المنتجات ⌄» line (no truncated product name)
+  ZF_CSS += 'button.checkout_mobile_total_toggle{flex-wrap:wrap!important;row-gap:8px}button.checkout_mobile_total_toggle .zsm-n{display:none!important}' +
+    'button.checkout_mobile_total_toggle>span:first-child{gap:12px!important}button.checkout_mobile_total_toggle>span:first-child>span.relative{width:68px!important;height:56px!important}' +
+    'button.checkout_mobile_total_toggle>span:first-child>span.relative>span:not(.zsm-c){width:52px!important;height:52px!important;border-radius:12px!important}' +
+    '.zsm-c{position:absolute;bottom:-4px;right:-2px;z-index:40;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0f172a;color:#fff;font:800 11px/20px Almarai,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}' +
+    'button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child{font-size:0!important}button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child:after{content:"إجمالي طلبك";font-size:15px;font-weight:800;color:#0f172a}' +
+    'button.checkout_mobile_total_toggle>span.flex-col svg{display:none!important}' +
+    'button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]{margin-top:4px;padding:2px 8px;border-radius:10px;background:#fff1e6;color:#ea580c!important;font-size:0!important;font-weight:800!important}' +
+    'button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]>*{display:none!important}button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings][data-zs]:after{content:attr(data-zs);font-size:11px}' +
+    '.zsm-d{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px dashed #e5e7eb;padding-top:8px;font-size:12px;font-weight:700;color:#0d9488}' +
+    '.zsm-d i{font-style:normal;display:inline-block;transition:transform .2s}button.checkout_mobile_total_toggle[aria-expanded=true] .zsm-d i{transform:rotate(180deg)}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
   // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
   var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
@@ -258,6 +268,12 @@
         if (own.textContent !== tx) own.textContent = tx;
       });
     });
+    if (tg) {
+      var cntN = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item').length, stk = tg.querySelector('span.relative'), cb = stk && stk.querySelector('.zsm-c');
+      if (stk && cntN) { if (!cb) { cb = document.createElement('span'); cb.className = 'zsm-c'; stk.appendChild(cb); } if (cb.textContent !== String(cntN)) cb.textContent = cntN; }
+      var svd = tg.querySelector('[data-invoice=checkout-mobile-total-savings]'); if (svd) { var sn = 'وفّرت ' + (svd.textContent.replace(/[^\d]/g, '') || 0) + ' ج.م'; if (svd.dataset.zs !== sn) svd.dataset.zs = sn; }
+      if (!tg.querySelector('.zsm-d')) { var dl2 = document.createElement('span'); dl2.className = 'zsm-d'; dl2.innerHTML = 'عرض المنتجات <i>⌄</i>'; tg.appendChild(dl2); }
+    }
     // product name in the closed summary row («+ N كمان» when more items)
     var col = tg && tg.querySelector('span.min-w-0.text-start'), lis = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item');
     var nm0 = lis[0] && lis[0].querySelector('p.truncate');
