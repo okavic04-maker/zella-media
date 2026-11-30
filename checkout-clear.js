@@ -159,7 +159,7 @@
     '#checkout-mobile-add-discount-button svg{width:13px;height:13px}' +
     '.zckt-free{color:#0d9488;font-weight:700}' +
     '.zckt-save{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;background:#fff1e6;color:#ea580c;font-size:11px;font-weight:700}' +
-    '.zckt-amt{font-size:13px;font-weight:700;opacity:.9;margin-inline-start:6px}' +
+    '.checkout_button button[data-zamt]::after{content:attr(data-zamt);font-size:13px;font-weight:700;opacity:.9;margin-inline-start:2px}' +
     '.zc-trust{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:6px!important;margin-top:6px!important;padding:0!important}' +
     '.zc-trust>span{display:inline-flex!important;align-items:center;margin:0!important;padding:3px 7px!important;border-radius:10px;background:#f3f4f6;font-size:10.5px!important;line-height:1.3!important;white-space:nowrap;color:#4b5563}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان بالتفصيل']];
@@ -204,11 +204,8 @@
     }
     // total on the order button
     var b = [].find.call(document.querySelectorAll('.checkout_button button'), function (x) { return /إتمام الطلب/.test(x.textContent); });
-    if (b && total) {
-      var a = b.querySelector('.zckt-amt');
-      if (!a) { a = document.createElement('span'); a.className = 'zckt-amt'; b.appendChild(a); }
-      var tx = '– ' + total + ' ج.م'; if (a.textContent !== tx) a.textContent = tx;
-    }
+    // shown by CSS ::after so the button text stays exactly «إتمام الطلب» (bogo.js / checkout-plus.js look for it)
+    if (b && total) { var tx = '– ' + total + ' ج.م'; if (b.dataset.zamt !== tx) b.dataset.zamt = tx; }
     // trust pills
     var M = [['مش هتدفع', 'الدفع عند الاستلام 💵'], ['استبدال', 'استبدال 48 ساعة 📦'], ['التوصيل', 'توصيل 2–3 أيام 🚚']];
     [].forEach.call(document.querySelectorAll('.zc-trust>span'), function (sp) {
