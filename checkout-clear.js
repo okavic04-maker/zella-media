@@ -401,6 +401,20 @@
   }
 
   function thanks() {
+    // (2026-11-30, owner) theme text: fixed thank-you line, the «خدمة العملاء سوف تتواصل…» line hidden (the journey card says
+    // «هتوصلك رسالة واتساب نأكد بيها الطلب»), «الذهاب للرئيسية» in the turquoise look of the order button
+    if (!document.getElementById('zck-thx-css')) {
+      var tc = document.createElement('style'); tc.id = 'zck-thx-css';
+      tc.textContent = '.zck-thx-hide{display:none!important}a.zck-home{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;border-radius:16px!important;padding:12px 28px!important;font-weight:800!important;box-shadow:0 6px 16px rgba(13,148,136,.3)!important}';
+      document.head.appendChild(tc);
+    }
+    [].forEach.call(document.querySelectorAll('p'), function (x) {
+      var t = x.textContent;
+      if (/شكرا جدا لأختيارك/.test(t)) { var st = x.querySelector('strong') || x; if (st.textContent !== 'شكراً إنك اخترت زيلا ستور') st.textContent = 'شكراً إنك اخترت زيلا ستور'; }
+      if (/خدمة العملاء سوف تتواصل/.test(t)) x.classList.add('zck-thx-hide');
+    });
+    var hb = [].find.call(document.querySelectorAll('a'), function (x) { return x.textContent.trim() === 'الذهاب للرئيسية'; });
+    if (hb) hb.classList.add('zck-home');
     if (document.getElementById('zck-thx')) return;
     var el = [].find.call(document.querySelectorAll('p'), function (x) { return /خدمة العملاء سوف تتواصل/.test(x.innerText); });
     if (!el) return;
