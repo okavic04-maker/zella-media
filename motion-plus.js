@@ -25,6 +25,13 @@
     ':is(#zmp-d,#zmp-tj){direction:rtl;margin:0 0 14px;border:1px solid #99f6e4;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:16px;padding:12px 14px 10px;font-family:Almarai,sans-serif}' +
     ':is(#zmp-d,#zmp-tj) .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
     ':is(#zmp-d,#zmp-tj) .hd b{display:block;font-size:14px;color:#0f172a;font-weight:800;line-height:1.4}:is(#zmp-d,#zmp-tj) .hd small{display:block;font-size:12px;color:#0f766e;font-weight:700;margin-top:2px}' +
+    '#zmp-d{padding:8px 12px 6px}#zmp-d .hd b{font-size:13px}#zmp-d .tr{margin-top:6px!important;height:16px!important}#zmp-d .tr em{width:8px!important;height:8px!important}#zmp-d .tr span svg{width:18px!important;height:14px!important}#zmp-d .lb,#zmp-tj .lb{margin-top:14px!important}#zmp-d .lb span{font-size:10px!important}' +
+    ':is(#zmp-d,#zmp-tj) .lb .zmp-dt{display:block;text-decoration:none;font-style:normal;font-size:11px;font-weight:800;color:#0f172a;line-height:1.35}:is(#zmp-d,#zmp-tj) .lb span:last-child .zmp-dt{color:#ea580c}' +
+    ':is(#zmp-d,#zmp-tj) .lb .zmp-mx{display:block;text-decoration:none;font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:#f97316;border-radius:6px;width:max-content;margin:0 auto 2px;padding:0 5px;line-height:15px}' +
+    ':is(#zmp-d,#zmp-tj) .lb span{display:flex;flex-direction:column;justify-content:flex-end}' +
+    '.zmp-cal{display:flex;align-items:center;gap:9px;margin-top:6px}.zmp-cal i{display:flex;flex-direction:column;width:38px;border-radius:9px;overflow:hidden;box-shadow:0 2px 6px rgba(15,118,110,.18);background:#fff;font-style:normal;text-align:center;flex:none}' +
+    '.zmp-cal i em{display:block;background:#f97316;color:#fff;font:700 9px/15px Almarai,sans-serif;font-style:normal}.zmp-cal i strong{display:block;font:800 17px/22px Almarai,sans-serif;color:#0f172a}' +
+    '.zmp-cal>span{display:flex;flex-direction:column;line-height:1.35}.zmp-cal u{text-decoration:none;font-size:11px;color:#64748b;font-weight:700}.zmp-cal b{display:inline!important;font-size:14px!important;color:#0f766e!important;font-weight:800}' +
     ':is(#zmp-d,#zmp-tj) .hd b.zch{animation:zmpTxt .35s ease}@keyframes zmpTxt{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}' +
     ':is(#zmp-d,#zmp-tj) .fr{display:none;font-size:12px;font-weight:800;color:#c2410c;background:#ffedd5;border-radius:999px;padding:3px 10px;white-space:nowrap;flex:none}' +
     ':is(#zmp-d,#zmp-tj).zfree .fr{display:inline-block;animation:zmpChip .5s cubic-bezier(.3,1.6,.5,1) both}' +
@@ -80,6 +87,13 @@
   }
   function addWork(d, n) { var x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); if (x.getDay() !== 5) n--; } return x; }   // Friday off
   function dates() { var t = cairoNow(), a = addWork(t, 1), b = addWork(t, 3); return DAYS[a.getDay()] + ' ' + a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + MON[a.getMonth()] : '') + ' – ' + DAYS[b.getDay()] + ' ' + b.getDate() + ' ' + MON[b.getMonth()]; }
+  // (2026-11-30, owner) one elegant line with the last day only: «يوصلك في موعد أقصاه الخميس 3 ديسمبر»
+  //     (later the same day, owner «طوره تاني») = a small calendar page (month in orange, day number) + «يوصلك في موعد أقصاه / يوم <day>»
+  function lastDay() { var b = addWork(cairoNow(), 3); return '<span class="zmp-cal"><i><em>' + MON[b.getMonth()] + '</em><strong>' + b.getDate() + '</strong></i><span><u>يوصلك في موعد أقصاه</u><b>يوم ' + DAYS[b.getDay()] + '</b></span></span>'; }
+  // (2026-11-30, owner picked idea 2) the date sits under each station: النهارده / النهارده / <ship day> / <delivery day> (orange)
+  function stLabels() { var t = cairoNow(), a = addWork(t, 1), b = addWork(t, 3), D = function (x) { return DAYS[x.getDay()] + ' ' + x.getDate(); },
+      rel = function (t, x) { var n = Math.round((x - t) / 864e5); return n === 1 ? 'بكرة' : n === 2 ? 'بعد بكرة' : 'يوم ' + DAYS[x.getDay()]; };   // owner: «التلات 1» read badly
+    return [['النهارده', 'الطلب'], ['النهارده', 'التأكيد'], [rel(t, a), 'الشحن'], [D(b), 'لحد باب البيت', 'بحد أقصى']].map(function (x) { return '<span>' + (x[2] ? '<ins class="zmp-mx">' + x[2] + '</ins>' : '') + '<ins class="zmp-dt">' + x[0] + '</ins>' + x[1] + '</span>'; }).join(''); }
   function seen(el, fn) {   // once on screen (tick: IntersectionObserver never fires in a hidden tab)
     var t = setInterval(function () { if (!el.isConnected) return clearInterval(t); var r = el.getBoundingClientRect(); if (r.top < innerHeight - 40 && r.bottom > 0) { clearInterval(t); fn(); } }, 250);
   }
@@ -99,9 +113,9 @@
     var d = document.getElementById('zmp-d');
     if (!d) {
       d = document.createElement('div'); d.id = 'zmp-d';
-      d.innerHTML = '<div class="hd"><div><b></b><small>' + dates() + '</small></div><span class="fr">الشحن علينا 🎁</span></div>' +
+      d.innerHTML = '<div class="hd"><div><b></b></div><span class="fr">الشحن علينا 🎁</span></div>' +
         '<div class="tr"><span>' + TRUCK + '</span><em></em><em></em><em></em><em></em></div>' +
-        '<div class="lb"><span>الطلب</span><span>التأكيد</span><span>الشحن</span><span>التسليم</span></div>';
+        '<div class="lb">' + stLabels() + '</div>';
       host.insertBefore(d, host.firstChild);
       if (RM) d.classList.add('zdone'); else seen(d, function () { d.classList.add('go'); setTimeout(function () { d.classList.add('zdone'); }, 3200); });
     } else if (d.parentElement !== host) host.insertBefore(d, host.firstChild);
@@ -149,9 +163,9 @@
     }
     if (!document.getElementById('zmp-te')) {   // 2026-11-28: journey card like checkout, truck stops at «التأكيد»
       var te = document.createElement('div'); te.id = 'zmp-te';
-      te.innerHTML = '<div id="zmp-tj"><div class="hd"><div><b>طلبك وصلنا ✓</b><small>هنكلمك نأكد الطلب</small><small>التوصيل المتوقع ' + dates() + '</small></div></div>' +
+      te.innerHTML = '<div id="zmp-tj"><div class="hd"><div><b>طلبك وصلنا ✓</b><small>هنكلمك نأكد الطلب</small></div></div>' +
         '<div class="tr"><span>' + TRUCK + '</span><em></em><em></em><em></em><em></em></div>' +
-        '<div class="lb"><span>الطلب</span><span>التأكيد</span><span>الشحن</span><span>التسليم</span></div></div>';
+        '<div class="lb">' + stLabels() + '</div></div>';
       box.appendChild(te);
       var tj = te.firstChild;
       if (RM) tj.classList.add('zdone'); else seen(tj, function () { setTimeout(function () { tj.classList.add('go'); setTimeout(function () { tj.classList.add('zdone'); }, 2200); }, 1200); });
