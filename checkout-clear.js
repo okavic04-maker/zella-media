@@ -142,14 +142,84 @@
     });
   }
 
+  var ZF_CSS = '.zckf-w{position:relative}.zck-lbl{display:none!important}' +
+    '.zckf-w>input,.zckf-w>select{height:58px!important;padding-top:22px!important;padding-bottom:6px!important;padding-inline-start:58px!important;border-radius:16px!important;border:1.5px solid #e5e7eb!important;background-color:#f8fafb!important;font-size:15px!important;font-weight:700;transition:border-color .2s,box-shadow .2s,background-color .2s}' +
+    '.zckf-w>input::placeholder{font-weight:400;font-size:13px;color:#9aa3b2}' +
+    '.zckf-w>input:focus,.zckf-w>select:focus{background-color:#fff!important;border-color:#14b8a6!important;box-shadow:0 0 0 4px rgba(20,184,166,.13)!important}' +
+    '.zckf-l{position:absolute;top:8px;right:58px;font:700 11px/1 Almarai,sans-serif;color:#6b7280;pointer-events:none;transition:color .2s}' +
+    '.zckf-w:focus-within .zckf-l{color:#0d9488}' +
+    '.zckf-w>div.pointer-events-none{right:10px!important;padding:0!important}' +
+    '.zckf-w>div.pointer-events-none>svg{box-sizing:content-box;width:18px;height:18px;padding:9px;border-radius:50%;background:#e6f7f5;color:#14b8a6;transition:background .25s,color .25s,transform .25s}' +
+    '.zckf-w.zckf-ok>div.pointer-events-none>svg{background:#14b8a6;color:#fff;transform:scale(1.05)}' +
+    '.zckf-w.zckf-ok>div.pointer-events-none>svg *{stroke:#fff}' +
+    '.zckf-w.zckf-ok>input,.zckf-w.zckf-ok>select{border-color:#99e2d9!important}' +
+    '.zckf-w{margin-top:10px!important}' +
+    '.checkout_mobile_bottom_summary{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:10px 12px!important;margin-top:16px!important}' +
+    '#checkout-mobile-add-discount-button{border:0!important;background:none!important;padding:2px 0!important;font-size:12px!important;color:#0d9488!important;text-decoration:underline;text-underline-offset:3px}' +
+    '#checkout-mobile-add-discount-button svg{width:13px;height:13px}' +
+    '.zckt-free{color:#0d9488;font-weight:700}' +
+    '.zckt-save{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;background:#fff1e6;color:#ea580c;font-size:11px;font-weight:700}' +
+    '.zckt-amt{font-size:13px;font-weight:700;opacity:.9;margin-inline-start:6px}' +
+    '.zc-trust{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:6px!important;margin-top:6px!important;padding:0!important}' +
+    '.zc-trust>span{display:inline-flex!important;align-items:center;margin:0!important;padding:3px 7px!important;border-radius:10px;background:#f3f4f6;font-size:10.5px!important;line-height:1.3!important;white-space:nowrap;color:#4b5563}';
+  var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان بالتفصيل']];
+  function zNum(x) { return +String(x || '').replace(/[^\d.]/g, '') || 0; }
+  function zOk() {
+    ZF.forEach(function (f) {
+      var i = document.getElementById(f[0]); if (!i || !i.parentElement.classList.contains('zckf-w')) return;
+      var v = (i.value || '').trim();
+      var ok = f[0] === 'shipping-tel' ? /^01\d{9}$/.test(cleanPhone(v)) : f[0] === 'shipping-name' ? v.length >= 3 : f[0] === 'shipping-address' ? v.length >= 6 : !!v;
+      i.parentElement.classList.toggle('zckf-ok', ok);
+    });
+  }
+  function zForm() {
+    if (!document.getElementById('zckf-css')) {
+      var s = document.createElement('style'); s.id = 'zckf-css'; s.textContent = ZF_CSS; document.head.appendChild(s);
+      document.addEventListener('input', zOk, true); document.addEventListener('change', zOk, true);
+    }
+    ZF.forEach(function (f) {
+      var i = document.getElementById(f[0]); if (!i) return;
+      var w = i.parentElement; if (!w.classList.contains('relative')) return;
+      w.classList.add('zckf-w');
+      if (!w.querySelector('.zckf-l')) { var l = document.createElement('span'); l.className = 'zckf-l'; l.textContent = f[1]; w.appendChild(l); }
+    });
+    zOk();
+    // total row: pieces + shipping (+ savings)
+    var tg = document.querySelector('button.checkout_mobile_total_toggle'), ship = null, save = 0, total = 0;
+    [].forEach.call(document.querySelectorAll('dt'), function (d) {
+      var t = d.textContent.trim(), v = d.nextElementSibling ? d.nextElementSibling.textContent : '';
+      if (/الشحن/.test(t)) ship = /مجان/.test(v) ? 0 : zNum(v);
+      if (/خصم|وفر/.test(t)) save = Math.max(save, zNum(v));
+      if (/^الاجمالي$/.test(t)) total = zNum(v);
+    });
+    var cnt = tg && tg.querySelector('.text-xs.text-gray-500');
+    if (cnt) {
+      if (!cnt.dataset.zh || cnt.innerHTML !== cnt.dataset.zh) cnt.dataset.zq = zNum(cnt.textContent) || cnt.dataset.zq || 1;
+      var q = +cnt.dataset.zq;
+      var pcs = q === 1 ? 'قطعة واحدة' : q === 2 ? 'قطعتين' : q + ' قطع';
+      var sh = ship === 0 ? '<span class="zckt-free">الشحن مجاني 🎁</span>' : ship ? 'الشحن ' + ship + ' ج.م' : '';
+      var h = pcs + (sh ? ' · ' + sh : '') + (save ? '<br><span class="zckt-save">وفّرت ' + save + ' ج.م 🎉</span>' : '');
+      if (cnt.innerHTML !== h) cnt.innerHTML = h;
+      cnt.dataset.zh = cnt.innerHTML;
+    }
+    // total on the order button
+    var b = [].find.call(document.querySelectorAll('.checkout_button button'), function (x) { return /إتمام الطلب/.test(x.textContent); });
+    if (b && total) {
+      var a = b.querySelector('.zckt-amt');
+      if (!a) { a = document.createElement('span'); a.className = 'zckt-amt'; b.appendChild(a); }
+      var tx = '– ' + total + ' ج.م'; if (a.textContent !== tx) a.textContent = tx;
+    }
+    // trust pills
+    var M = [['مش هتدفع', 'الدفع عند الاستلام 💵'], ['استبدال', 'استبدال 48 ساعة 📦'], ['التوصيل', 'توصيل 2–3 أيام 🚚']];
+    [].forEach.call(document.querySelectorAll('.zc-trust>span'), function (sp) {
+      M.forEach(function (m) { if (sp.textContent.indexOf(m[0]) === 0 && sp.textContent !== m[1]) sp.textContent = m[1]; });
+    });
+  }
+
   function checkout() {
     // 1) total: open the theme's own summary above the order button once (items, products, shipping, total),
     //    instead of our own box (owner, 2026-11-21). If the customer closes it, it stays closed.
-    var tg = document.querySelector('button.checkout_mobile_total_toggle');
-    if (tg && !tg.dataset.zck && tg.offsetParent) {
-      tg.dataset.zck = '1';
-      if (tg.getAttribute('aria-expanded') === 'false') tg.click();
-    }
+    //    (2026-11-30 owner: no more auto-open, the summary stays closed like the theme's default)
 
     // 2) shorter page: free-shipping bar off, coupon as a small link
     //    (2026-11-28: also the theme's «مبروك! لقد حصلت على شحن مجاني!» box, more common since free shipping is 1500)
@@ -210,6 +280,11 @@
       var dl = document.createElement('span'); dl.className = 'zck-del'; dl.textContent = 'التوصيل خلال 2–3 أيام عمل 🚚';
       zt.appendChild(dl);
     }
+
+    // 5b) (2026-11-30, owner) fields look: name inside the field at the top, icon in a round chip that turns
+    //     turquoise when the field is right; total row says pieces + shipping (+ savings); total on the order
+    //     button; trust lines = one row of 3 small pills.
+    zForm();
 
     // 6) back button sheet
     trapBack();
