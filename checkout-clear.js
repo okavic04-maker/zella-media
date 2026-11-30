@@ -162,7 +162,9 @@
     '.checkout_button button[data-zamt]::after{content:attr(data-zamt);font-size:13px;font-weight:700;opacity:.9;margin-inline-start:2px}' +
     '.zc-trust{display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:6px!important;margin-top:6px!important;padding:0!important}' +
     '.zc-trust>span{display:inline-flex!important;align-items:center;margin:0!important;padding:3px 7px!important;border-radius:10px;background:#f3f4f6;font-size:10.5px!important;line-height:1.3!important;white-space:nowrap;color:#4b5563}';
-  var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان بالتفصيل']];
+  var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
+  // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
+  var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
   function zNum(x) { return +String(x || '').replace(/[^\d.]/g, '') || 0; }
   function zOk() {
     ZF.forEach(function (f) {
@@ -181,6 +183,7 @@
       var i = document.getElementById(f[0]); if (!i) return;
       var w = i.parentElement; if (!w.classList.contains('relative')) return;
       w.classList.add('zckf-w');
+      if (!w.querySelector('div.pointer-events-none')) { var ic = document.createElement('div'); ic.className = 'pointer-events-none absolute inset-y-0 flex items-center'; ic.innerHTML = ZF_HOUSE; w.appendChild(ic); }
       if (!w.querySelector('.zckf-l')) { var l = document.createElement('span'); l.className = 'zckf-l'; l.textContent = f[1]; w.appendChild(l); }
     });
     zOk();
