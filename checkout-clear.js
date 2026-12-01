@@ -41,6 +41,7 @@
     '.zck-coupon svg{display:none}' +
     '#zck-ph{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}' +
     '#zck-ph.ok{color:#15803d}' +
+    '#zck-nh{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}#zck-nh:empty{display:none}' +
     '.zck-gift:after{content:" 🎁"}' +
     // 2026-12-01 (owner «صلّح 1 و2»): phones: the theme's grey «ملخص طلبك» bar at the top repeated our «إجمالي طلبك» card -> hidden;
     // the 80 px sticky logo header -> 52 px and scrolls away; open summary shows one toggle only (no «عرض المنتجات» line)
@@ -107,6 +108,20 @@
     else if (!/^0/.test(v)) { hint.textContent = 'الرقم لازم يبدأ بـ 01'; hint.className = ''; }
     else if (v.length < 11) { var left = 11 - v.length; hint.textContent = left === 1 ? 'فاضل رقم واحد' : left === 2 ? 'فاضل رقمين' : 'فاضل ' + left + ' أرقام'; hint.className = ''; }
     else { hint.textContent = 'الرقم المصري 11 رقم بيبدأ بـ 010 أو 011 أو 012 أو 015'; hint.className = ''; }
+  }
+  // 2026-12-01: a name with digits (phone typed in the name field) got a ✓: no ✓, and a hint under the field
+  function nameOk(v) { v = String(v || '').trim(); return v.length >= 3 && !/[0-9٠-٩]/.test(v); }
+  function bindName() {
+    var inp = document.getElementById('shipping-name');
+    if (!inp || inp.dataset.zckn) return;
+    inp.dataset.zckn = '1';
+    function hint() {
+      var h = document.getElementById('zck-nh'), w = inp.closest('.zckf-w') || inp.parentElement;
+      if (!h) { h = document.createElement('small'); h.id = 'zck-nh'; w.insertAdjacentElement('afterend', h); }
+      var t = /[0-9٠-٩]/.test(inp.value) ? 'اكتب اسمك بس، الرقم في الخانة اللي تحت' : '';
+      if (h.textContent !== t) h.textContent = t;
+    }
+    inp.addEventListener('input', hint); inp.addEventListener('blur', hint); hint();
   }
   function bindPhone() {
     var inp = document.querySelector('input[name="phone"]');
@@ -205,7 +220,7 @@
     ZF.forEach(function (f) {
       var i = document.getElementById(f[0]); if (!i || !i.parentElement.classList.contains('zckf-w')) return;
       var v = (i.value || '').trim();
-      var ok = f[0] === 'shipping-tel' ? /^01\d{9}$/.test(cleanPhone(v)) : f[0] === 'shipping-name' ? v.length >= 3 : f[0] === 'shipping-address' ? v.length >= 6 : !!v;
+      var ok = f[0] === 'shipping-tel' ? /^01\d{9}$/.test(cleanPhone(v)) : f[0] === 'shipping-name' ? nameOk(v) : f[0] === 'shipping-address' ? v.length >= 6 : !!v;
       i.parentElement.classList.toggle('zckf-ok', ok);
     });
   }
@@ -358,7 +373,7 @@
       });
 
     // 4) phone
-    bindPhone();
+    bindPhone(); bindName();
 
     // 5) trust lines under the order button: checkout-bundles.js already writes .zc-trust (cash on delivery +
     //    exchange); add the delivery time as a third line in the same style.
@@ -405,6 +420,23 @@
           if (!a || !form.contains(a) || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('zck-typing');
         }, 150);
       });
+      // 2026-12-01: the phone's Back key closes the keyboard but the field keeps focus, so the order button stayed unstuck
+      // until a scroll. The visual viewport grows back when the keyboard closes: blur the field then (only after the keyboard
+      // was really seen open, so a URL-bar resize right after the focus does nothing).
+      var vv = window.visualViewport;
+      if (vv) {
+        var maxH = vv.height, kb = 0;
+        vv.addEventListener('resize', function () {
+          if (vv.height > maxH) maxH = vv.height;
+          if (!document.body.classList.contains('zck-typing')) { kb = 0; return; }
+          if (vv.height < maxH - 150) { kb = 1; return; }
+          if (kb && vv.height > maxH - 80) {
+            kb = 0; var a = document.activeElement;
+            if (a && form.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
+            document.body.classList.remove('zck-typing');
+          }
+        });
+      }
     }
   }
 
