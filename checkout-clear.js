@@ -42,6 +42,13 @@
     '#zck-ph{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}' +
     '#zck-ph.ok{color:#15803d}' +
     '.zck-gift:after{content:" 🎁"}' +
+    // 2026-12-01 (owner «صلّح 1 و2»): phones: the theme's grey «ملخص طلبك» bar at the top repeated our «إجمالي طلبك» card -> hidden;
+    // the 80 px sticky logo header -> 52 px and scrolls away; open summary shows one toggle only (no «عرض المنتجات» line)
+    '@media (max-width:1023px){#checkout-order-summary{display:none!important}' +
+    'header.sticky:has(>.checkout_header){position:static!important}' +
+    '.checkout_header{padding-top:8px!important;padding-bottom:8px!important}' +
+    '.checkout_header a>div,.checkout_header img{height:36px!important}' +
+    'button.checkout_mobile_total_toggle[aria-expanded="true"] .zsm-d{display:none!important}}' +
     // 2026-11-27: while our hint («فاضل 6 أرقام» …) shows, the theme's own «يجب ان يحتوي علي الاقل علي 11 ارقام» is hidden (one message only)
     '#zck-ph:not(:empty)~p.text-red-600{display:none}' +
     '#zck-back{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.45);display:flex;align-items:flex-end}' +
