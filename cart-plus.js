@@ -167,7 +167,15 @@
   }
   document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('overflow-y-auto')) compact(); }, true);
 
-  function tick() { try { tags(); shipText(); empty(); compact(); } catch (e) {} }
+  // 2026-12-01 (owner rule: emoji at the END): in the offer bar a long line wrapped and the 🎁 went down alone to the start of
+  // the next line. The space before an emoji becomes a no-break space, so the emoji stays with the word before it.
+  function emojiGlue() {
+    var bar = document.getElementById('zella-bogo-bar'); if (!bar) return;
+    var w = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode())) { var v = t.nodeValue, n = v.replace(/ (?=\p{Extended_Pictographic})/gu, ' '); if (n !== v) t.nodeValue = n; }
+  }
+
+  function tick() { try { tags(); shipText(); empty(); compact(); emojiGlue(); } catch (e) {} }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; tick(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   tick();
