@@ -102,7 +102,7 @@
 
   // 4) checkout delivery card
   var CK = {
-    full_name: function (v) { return v.trim().length >= 3; },
+    full_name: function (v) { return v.trim().length >= 3 && !/[0-9٠-٩]/.test(v); },   // 2026-12-01: no digits in a name
     phone: function (v) { return /^01[0125]\d{8}$/.test(v.replace(/[\s-]/g, '')); },
     government: function (v) { return !!v; },
     address: function (v) { return v.trim().length >= 8; }
