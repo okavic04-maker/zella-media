@@ -85,7 +85,50 @@
     host.appendChild(a);
   }
 
-  function tick() { try { tags(); shipText(); empty(); } catch (e) {} }
+  // 2026-12-01 (owner: «حل احترافي» for the 3rd piece cut under the fold): compact rows on phones (picture 72px, name 2 lines,
+  // the «الاجمالي» line only when qty > 1, smaller steppers) + a pill «↓ N منتجات كمان» while pieces are hidden below the fold
+  var CC = document.createElement('style'); CC.id = 'zcap-compact';
+  CC.textContent = '@media (max-width:767px){' +
+    '[data-cart="item"]{padding-top:12px!important;padding-bottom:12px!important}' +
+    '[data-cart="item-image-wrapper"]{width:72px!important;height:72px!important}' +
+    '[data-cart="item-body"]{margin-inline-start:12px!important}' +
+    '[data-cart="item-name"]{font-size:14px!important;line-height:1.35!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
+    '[data-cart="item-price"]{font-size:14px!important}' +
+    '[data-cart="item"].zcap-q1 [data-cart="item-total-wrapper"]{display:none!important}' +
+    '[data-cart="item-footer"]{gap:6px!important;margin-top:6px}' +
+    '[data-cart="item-increase"],[data-cart="item-decrease"]{padding:3px!important}' +
+    '[data-cart="item-increase"] svg,[data-cart="item-decrease"] svg{width:16px;height:16px}' +
+    '[data-cart="item-quantity"]{width:32px!important}' +
+    '#zcap-more{position:sticky;bottom:-22px;z-index:3;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;margin-top:-58px;height:58px;padding-bottom:6px;background:linear-gradient(rgba(255,255,255,0),#fff 72%)}' +
+    '#zcap-more button{pointer-events:auto;border:0;border-radius:999px;background:#0f766e;color:#fff;font:700 12px/1 Almarai,sans-serif;padding:8px 14px;box-shadow:0 4px 14px rgba(15,118,110,.35)}' +
+    '#zcap-more.off{display:none}}';
+  document.head.appendChild(CC);
+  function compact() {
+    var items = document.querySelectorAll('[data-cart="item"]');
+    [].forEach.call(items, function (li) {
+      var q = li.querySelector('[data-cart="item-quantity"]'), one = q && +q.textContent.trim() === 1;
+      li.classList.toggle('zcap-q1', !!one);
+    });
+    var list = document.querySelector('[data-cart="items-list"]'), sc = list && list.closest('.overflow-y-auto');
+    var pill = document.getElementById('zcap-more');
+    if (!list || !sc || innerWidth > 767) { if (pill) pill.classList.add('off'); return; }
+    if (!pill) {
+      pill = document.createElement('div'); pill.id = 'zcap-more'; pill.innerHTML = '<button type="button"></button>';
+      pill.firstChild.addEventListener('click', function () {
+        var r = sc.getBoundingClientRect(), next = [].find.call(document.querySelectorAll('[data-cart="item"]'), function (li) { return li.getBoundingClientRect().bottom > r.bottom + 4; });
+        if (next) sc.scrollBy({ top: next.getBoundingClientRect().bottom - r.bottom + 12, behavior: 'smooth' });
+        var c = window.clarity; if (typeof c === 'function') c('event', 'cart_more');
+      });
+    }
+    if (pill.parentElement !== list.parentElement || pill.previousElementSibling !== list) list.insertAdjacentElement('afterend', pill);
+    // a piece counts as hidden when at least 40% of it is under the fold (a few px under it is still readable)
+    var box = sc.getBoundingClientRect(), hid = [].filter.call(items, function (li) { var r = li.getBoundingClientRect(); return r.bottom - box.bottom > r.height * 0.4; }).length;
+    pill.classList.toggle('off', !hid);
+    if (hid) { var t = '↓ ' + (hid === 1 ? 'منتج كمان' : hid === 2 ? 'منتجين كمان' : hid + ' منتجات كمان'); if (pill.firstChild.textContent !== t) pill.firstChild.textContent = t; }
+  }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('overflow-y-auto')) compact(); }, true);
+
+  function tick() { try { tags(); shipText(); empty(); compact(); } catch (e) {} }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; tick(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   tick();
