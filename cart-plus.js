@@ -86,7 +86,7 @@
   }
 
   // 2026-12-01 (owner: «حل احترافي» for the 3rd piece cut under the fold): compact rows on phones (picture 72px, name 2 lines,
-  // the «الاجمالي» line only when qty > 1, smaller steppers) + a pill «↓ N منتجات كمان» while pieces are hidden below the fold
+  // the «الاجمالي» line only when qty > 1, smaller steppers) + picture strip and a round arrow for pieces hidden below the fold (see below)
   var CC = document.createElement('style'); CC.id = 'zcap-compact';
   CC.textContent = '@media (max-width:767px){' +
     '[data-cart="item"]{padding-top:12px!important;padding-bottom:12px!important}' +
@@ -99,9 +99,19 @@
     '[data-cart="item-increase"],[data-cart="item-decrease"]{padding:3px!important}' +
     '[data-cart="item-increase"] svg,[data-cart="item-decrease"] svg{width:16px;height:16px}' +
     '[data-cart="item-quantity"]{width:32px!important}' +
-    '#zcap-more{position:sticky;bottom:-22px;z-index:3;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;margin-top:-58px;height:58px;padding-bottom:6px;background:linear-gradient(rgba(255,255,255,0),#fff 72%)}' +
-    '#zcap-more button{pointer-events:auto;border:0;border-radius:999px;background:#0f766e;color:#fff;font:700 12px/1 Almarai,sans-serif;padding:8px 14px;box-shadow:0 4px 14px rgba(15,118,110,.35)}' +
-    '#zcap-more.off{display:none}}';
+    // owner picked ideas 2 + 3 of preview/cartmore-ideas.js: a strip of small pictures under the offer bar (free one green,
+    // hidden ones with an orange dot, a tap scrolls to that piece) + a round arrow at the bottom edge while a piece is hidden
+    '#zcap-st{display:flex;gap:8px;align-items:center;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}#zcap-st::-webkit-scrollbar{display:none}' +
+    '#zcap-st .t{font:700 12px Almarai,sans-serif;color:#374151;white-space:nowrap;margin-inline-end:2px}' +
+    '#zcap-st button{position:relative;flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #e5e7eb;padding:0;overflow:hidden;background:#fff}' +
+    '#zcap-st button img{width:100%;height:100%;object-fit:cover}#zcap-st button.fr{border-color:#16a34a}' +
+    '#zcap-st button.hid{border-color:#14b8a6}#zcap-st button.fr,#zcap-st button.fr.hid{border-color:#16a34a;border-width:2px}#zcap-st button.hid:after{content:"";position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%;background:#f97316;box-shadow:0 0 0 2px #fff}' +
+    '#zcap-ar{position:sticky;bottom:-14px;height:0;display:flex;justify-content:center;pointer-events:none;z-index:3}' +
+    '#zcap-ar button{pointer-events:auto;transform:translateY(-46px);width:40px;height:40px;border-radius:50%;border:1.5px solid #99e2d9;background:#fff;color:#0d9488;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;transition:opacity .2s}' +
+    '#zcap-ar button svg{width:20px;height:20px}#zcap-ar.off button{opacity:0;pointer-events:none}' +
+    '#zcap-ar.bnc button{animation:zcapB 1s ease 2}@keyframes zcapB{0%,100%{transform:translateY(-46px)}50%{transform:translateY(-38px)}}' +
+    '@media (prefers-reduced-motion:reduce){#zcap-ar.bnc button{animation:none}}' +
+    '#zcap-st.off{display:none}}';
   document.head.appendChild(CC);
   function compact() {
     var items = document.querySelectorAll('[data-cart="item"]');
@@ -110,21 +120,50 @@
       li.classList.toggle('zcap-q1', !!one);
     });
     var list = document.querySelector('[data-cart="items-list"]'), sc = list && list.closest('.overflow-y-auto');
-    var pill = document.getElementById('zcap-more');
-    if (!list || !sc || innerWidth > 767) { if (pill) pill.classList.add('off'); return; }
-    if (!pill) {
-      pill = document.createElement('div'); pill.id = 'zcap-more'; pill.innerHTML = '<button type="button"></button>';
-      pill.firstChild.addEventListener('click', function () {
-        var r = sc.getBoundingClientRect(), next = [].find.call(document.querySelectorAll('[data-cart="item"]'), function (li) { return li.getBoundingClientRect().bottom > r.bottom + 4; });
-        if (next) sc.scrollBy({ top: next.getBoundingClientRect().bottom - r.bottom + 12, behavior: 'smooth' });
-        var c = window.clarity; if (typeof c === 'function') c('event', 'cart_more');
+    var ar = document.getElementById('zcap-ar'), st = document.getElementById('zcap-st');
+    if (!list || !sc || innerWidth > 767) { if (ar) ar.classList.add('off'); if (st) st.classList.add('off'); return; }
+    var box = sc.getBoundingClientRect();
+    // a piece counts as hidden when at least 40% of it is under the fold (a few px under it is still readable)
+    var hidEls = [].filter.call(items, function (li) { var r = li.getBoundingClientRect(); return r.bottom - box.bottom > r.height * 0.4; });
+    function flash(li) { if (li && li.animate) li.animate([{ background: '#e6f7f5' }, { background: 'rgba(230,247,245,0)' }], { duration: 900 }); }
+    var clar = function (e) { var c = window.clarity; if (typeof c === 'function') c('event', e); };
+    // round arrow at the bottom edge
+    if (!ar) {
+      ar = document.createElement('div'); ar.id = 'zcap-ar'; ar.className = 'bnc';
+      ar.innerHTML = '<button type="button" aria-label="باقي المنتجات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
+      ar.firstChild.addEventListener('click', function () {
+        var b = sc.getBoundingClientRect(), next = [].find.call(document.querySelectorAll('[data-cart="item"]'), function (li) { var r = li.getBoundingClientRect(); return r.bottom - b.bottom > r.height * 0.4; });
+        if (next) { sc.scrollBy({ top: next.getBoundingClientRect().bottom - b.bottom + 16, behavior: 'smooth' }); flash(next); }
+        clar('cart_more');
       });
     }
-    if (pill.parentElement !== list.parentElement || pill.previousElementSibling !== list) list.insertAdjacentElement('afterend', pill);
-    // a piece counts as hidden when at least 40% of it is under the fold (a few px under it is still readable)
-    var box = sc.getBoundingClientRect(), hid = [].filter.call(items, function (li) { var r = li.getBoundingClientRect(); return r.bottom - box.bottom > r.height * 0.4; }).length;
-    pill.classList.toggle('off', !hid);
-    if (hid) { var t = '↓ ' + (hid === 1 ? 'منتج كمان' : hid === 2 ? 'منتجين كمان' : hid + ' منتجات كمان'); if (pill.firstChild.textContent !== t) pill.firstChild.textContent = t; }
+    if (ar.previousElementSibling !== list) list.insertAdjacentElement('afterend', ar);
+    ar.classList.toggle('off', !hidEls.length);
+    // strip of small pictures (2+ pieces)
+    var bar = document.getElementById('zella-bogo-bar');
+    if (!st) st = document.createElement('div'), st.id = 'zcap-st';
+    // after the offer bar; without it, before the list box (the list itself has a negative top margin)
+    if (bar) { if (st.previousElementSibling !== bar) bar.insertAdjacentElement('afterend', st); }
+    else { var lb = list.parentElement; if (st.nextElementSibling !== lb) lb.insertAdjacentElement('beforebegin', st); }
+    st.classList.toggle('off', items.length < 2);
+    var n = [].reduce.call(items, function (s, li) { var q = li.querySelector('[data-cart="item-quantity"]'); return s + (q ? +q.textContent.trim() || 1 : 1); }, 0);
+    var key = [].map.call(items, function (li) { var im = li.querySelector('img'), fr = /مجان/.test((li.querySelector('.zcap-t') || {}).textContent || ''); return (im ? im.src : '') + (fr ? 'f' : '') + (hidEls.indexOf(li) >= 0 ? 'h' : ''); }).join('|') + n;
+    if (st.dataset.k !== key) {
+      st.dataset.k = key;
+      st.innerHTML = '<span class="t">' + (n === 1 ? 'قطعة واحدة' : n === 2 ? 'قطعتين' : n + ' قطع') + '</span>' + [].map.call(items, function (li, i) {
+        var im = li.querySelector('img'), fr = /مجان/.test((li.querySelector('.zcap-t') || {}).textContent || '');
+        return '<button type="button" data-i="' + i + '" class="' + (hidEls.indexOf(li) >= 0 ? 'hid' : '') + (fr ? ' fr' : '') + '"><img src="' + (im ? im.src : '') + '" alt=""></button>';
+      }).join('');
+    }
+    if (!st.dataset.zb) {
+      st.dataset.zb = '1';
+      st.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-i]'); if (!b) return;
+        var li = document.querySelectorAll('[data-cart="item"]')[+b.dataset.i]; if (!li) return;
+        var r = li.getBoundingClientRect(), c = sc.getBoundingClientRect();
+        sc.scrollBy({ top: r.top - c.top - 160, behavior: 'smooth' }); flash(li); clar('cart_strip');
+      });
+    }
   }
   document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('overflow-y-auto')) compact(); }, true);
 
