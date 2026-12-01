@@ -554,6 +554,11 @@
         var amt = tn.parentElement && tn.parentElement.nextElementSibling;
         if (k === '🎁 وفّرت مع العرض') { if (amt) amt.classList.add('zck-gift'); else tn.nodeValue += ' 🎁'; }
       }
+      // bogo.js renames the theme's «إجمالي التوفير» row to «وفّرت مع العرض 🎁» (amount right after it): gift after the amount there too
+      [].forEach.call(document.querySelectorAll('[data-invoice$="total-savings"] span'), function (s) {
+        if (s.children.length || s.textContent.trim() !== 'وفّرت مع العرض 🎁' || !s.nextElementSibling) return;
+        s.textContent = 'وفّرت مع العرض'; s.nextElementSibling.classList.add('zck-gift');
+      });
     } catch (e) { }
   }
   // 2026-12-01: a wrong coupon showed the same formal message twice (theme popup on top + red line under the field):
