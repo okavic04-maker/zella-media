@@ -41,6 +41,7 @@
     '.zck-coupon svg{display:none}' +
     '#zck-ph{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}' +
     '#zck-ph.ok{color:#15803d}' +
+    '.zck-gift:after{content:" 🎁"}' +
     // 2026-11-27: while our hint («فاضل 6 أرقام» …) shows, the theme's own «يجب ان يحتوي علي الاقل علي 11 ارقام» is hidden (one message only)
     '#zck-ph:not(:empty)~p.text-red-600{display:none}' +
     '#zck-back{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.45);display:flex;align-items:flex-end}' +
@@ -97,7 +98,7 @@
     if (!v) { hint.textContent = ''; hint.className = ''; return; }
     if (/^01[0125]\d{8}$/.test(v)) { hint.textContent = ''; hint.className = ''; } // bogo.js already shows "✓ رقم صحيح"
     else if (!/^0/.test(v)) { hint.textContent = 'الرقم لازم يبدأ بـ 01'; hint.className = ''; }
-    else if (v.length < 11) { hint.textContent = 'فاضل ' + (11 - v.length) + ' أرقام'; hint.className = ''; }
+    else if (v.length < 11) { var left = 11 - v.length; hint.textContent = left === 1 ? 'فاضل رقم واحد' : left === 2 ? 'فاضل رقمين' : 'فاضل ' + left + ' أرقام'; hint.className = ''; }
     else { hint.textContent = 'الرقم المصري 11 رقم بيبدأ بـ 010 أو 011 أو 012 أو 015'; hint.className = ''; }
   }
   function bindPhone() {
@@ -542,19 +543,35 @@
 
   // owner's rule: emojis at the END of a sentence. checkout-bundles.js (old zella repo, jsDelivr can't serve a new copy)
   // still writes these two with the emoji first, so they are turned around here (2026-11-27).
-  var EMOJI_END = { '🎁 وفّرت مع العرض': 'وفّرت مع العرض 🎁', '🎁 عرض الباندل': 'عرض الباندل 🎁' };
+  // 2026-12-01: «وفّرت مع العرض» is followed by its amount in the next span, so the 🎁 goes after the amount (.zck-gift:after), not between them
+  var EMOJI_END = { '🎁 وفّرت مع العرض': 'وفّرت مع العرض', '🎁 عرض الباندل': 'عرض الباندل 🎁' };
   function emojiEnd() {
     try {
       var x = document.evaluate("//text()[starts-with(normalize-space(.),'🎁 ')]", document.body, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
-      for (var i = 0; i < x.snapshotLength; i++) { var tn = x.snapshotItem(i), k = tn.nodeValue.trim(); if (EMOJI_END[k]) tn.nodeValue = tn.nodeValue.replace(k, EMOJI_END[k]); }
+      for (var i = 0; i < x.snapshotLength; i++) {
+        var tn = x.snapshotItem(i), k = tn.nodeValue.trim(); if (!EMOJI_END[k]) continue;
+        tn.nodeValue = tn.nodeValue.replace(k, EMOJI_END[k]);
+        var amt = tn.parentElement && tn.parentElement.nextElementSibling;
+        if (k === '🎁 وفّرت مع العرض') { if (amt) amt.classList.add('zck-gift'); else tn.nodeValue += ' 🎁'; }
+      }
     } catch (e) { }
+  }
+  // 2026-12-01: a wrong coupon showed the same formal message twice (theme popup on top + red line under the field):
+  // the popup is hidden, the line under the field says it in our words
+  function couponMsg() {
+    [].forEach.call(document.querySelectorAll('[role="status"]'), function (s) {
+      if (/الكوبون|كوبون/.test(s.textContent)) { var box = s.parentElement || s; if (/خطأ|غير موجود|منتهي|غير صالح|invalid/i.test(s.textContent)) box.style.display = 'none'; }
+    });
+    [].forEach.call(document.querySelectorAll('.checkout_discount_section p.text-red-600'), function (p) {
+      if (/غير موجود|منتهي|غير صالح/.test(p.textContent)) p.textContent = 'الكود ده مش شغال، اتأكد منه وجرّب تاني';
+    });
   }
   function run() {
     var p = location.pathname;
     roundShip();
     emojiEnd();
     movingBar();
-    if (/^\/checkout/.test(p)) checkout();
+    if (/^\/checkout/.test(p)) { checkout(); couponMsg(); }
     else if (/^\/thanks/.test(p)) thanks();
   }
   var t, now = 0;
@@ -672,6 +689,8 @@
     var ch = document.createElement('span'); ch.className = 'zgov-ch'; ch.textContent = 'تغيير'; w.appendChild(ch);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'zgov-btn'; b.setAttribute('aria-label', 'اختار المحافظة'); b.onclick = open; w.appendChild(b);
     function lab() { ch.textContent = sel.value ? 'تغيير' : 'اختار'; } lab(); sel.addEventListener('change', lab);
+    // 2026-12-01: the phone keyboard's «next» key after the phone field lands on the hidden select: open our sheet instead
+    sel.addEventListener('focus', function () { if (box && box.classList.contains('on')) return; sel.blur(); open(); });
   }
   wire(); setInterval(wire, 600);
   window.__zGovOpen = open;
