@@ -739,3 +739,104 @@
   wire(); setInterval(wire, 600);
   window.__zGovOpen = open;
 })();
+
+/* 2026-12-02 (owner «انشر»): /checkout governorate hint: the address names a city of another governorate -> orange box «المنصورة تبع الدقهلية، مش القاهرة» + «خليها الدقهلية» / «لأ، العنوان صح». Never blocks the order. Source preview/govhint-prev.js */
+(function () {
+  if (window.__zGovHint) return; window.__zGovHint = 1;
+  var css = document.createElement('style'); css.id = 'zgh-css';
+  css.textContent =
+    '#zgh{margin:8px 2px 0;padding:10px 12px;border-radius:14px;background:#fff7ed;border:1.5px solid #fed7aa;font:400 13px/1.6 Almarai,sans-serif;color:#9a3412;direction:rtl;animation:zghIn .25s ease}' +
+    '#zgh b{font-weight:700;color:#7c2d12}' +
+    '#zgh .zgh-a{display:flex;gap:8px;margin-top:8px}' +
+    '#zgh button{height:36px;padding:0 14px;border-radius:10px;font:700 13px Almarai,sans-serif}' +
+    '#zgh .zgh-y{border:0;background:#f97316;color:#fff}' +
+    '#zgh .zgh-n{border:1.5px solid #fdba74;background:#fff;color:#9a3412}' +
+    '#zgh-ok{margin:8px 4px 0;font:700 13px Almarai,sans-serif;color:#0d9488}' +
+    '@keyframes zghIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion:reduce){#zgh{animation:none}}';
+  document.head.appendChild(css);
+
+  function nz(s) { return ' ' + String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/(^|\s)ال/g, '$1').replace(/[،,.\-\/\\()]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
+
+  // governorate -> [[shown name, words...], ...]
+  var C = {
+    'القاهرة': [['القاهرة', 'القاهره', 'cairo'], ['مدينة نصر', 'مدينه نصر', 'nasr city'], ['مصر الجديدة', 'مصر الجديده', 'heliopolis'], ['المعادي', 'maadi'], ['التجمع', 'التجمع الخامس', 'tagamoa'], ['القاهرة الجديدة', 'new cairo'], ['الرحاب', 'rehab'], ['مدينتي', 'madinaty'], ['الشروق', 'shorouk'], ['العبور', 'obour'], ['حلوان', 'helwan'], ['المقطم', 'mokattam'], ['عين شمس'], ['المرج'], ['الزيتون'], ['حدائق القبة', 'حدائق القبه'], ['السيدة زينب', 'السيده زينب'], ['الزمالك', 'zamalek'], ['المطرية', 'المطريه'], ['النزهة', 'النزهه'], ['المنيل'], ['دار السلام'], ['البساتين'], ['شبرا مصر'], ['بدر']],
+    'الجيزة': [['الجيزة', 'الجيزه', 'giza'], ['6 أكتوبر', '6 اكتوبر', 'مدينه اكتوبر', 'october'], ['الشيخ زايد', 'زايد', 'zayed'], ['الهرم', 'haram'], ['فيصل', 'faisal'], ['الدقي', 'dokki'], ['المهندسين', 'mohandessin'], ['العجوزة', 'العجوزه', 'agouza'], ['إمبابة', 'امبابه', 'imbaba'], ['بولاق الدكرور'], ['الوراق'], ['حدائق الأهرام', 'حدائق الاهرام'], ['البدرشين'], ['العياط'], ['الحوامدية', 'الحوامديه'], ['أوسيم', 'اوسيم'], ['كرداسة', 'كرداسه']],
+    'الاسكندرية': [['الإسكندرية', 'الاسكندريه', 'اسكندريه', 'alexandria', 'alex'], ['سموحة', 'سموحه', 'smouha'], ['سيدي جابر'], ['ميامي', 'miami'], ['المنتزه', 'montaza'], ['العجمي', 'agami'], ['محرم بك'], ['العصافرة', 'العصافره'], ['سيدي بشر'], ['ستانلي', 'stanley'], ['المندرة', 'المندره'], ['برج العرب'], ['الإبراهيمية', 'الابراهيميه']],
+    'القليوبية': [['بنها', 'banha'], ['شبرا الخيمة', 'شبرا الخيمه'], ['قليوب'], ['الخانكة', 'الخانكه'], ['القناطر الخيرية', 'القناطر'], ['طوخ'], ['الخصوص']],
+    'الدقهلية': [['المنصورة', 'المنصوره', 'منصوره', 'mansoura'], ['ميت غمر'], ['طلخا'], ['السنبلاوين'], ['دكرنس'], ['المنزلة', 'المنزله'], ['بلقاس']],
+    'الغربية': [['طنطا', 'tanta'], ['المحلة الكبرى', 'المحله الكبري', 'المحله', 'mahalla'], ['كفر الزيات'], ['زفتى', 'زفتي'], ['السنطة', 'السنطه']],
+    'الشرقية': [['الزقازيق', 'zagazig'], ['العاشر من رمضان', 'العاشر'], ['بلبيس'], ['منيا القمح'], ['فاقوس'], ['أبو حماد', 'ابو حماد'], ['ههيا']],
+    'المنوفية': [['شبين الكوم'], ['منوف'], ['مدينة السادات', 'مدينه السادات', 'sadat city'], ['أشمون', 'اشمون'], ['قويسنا'], ['الباجور'], ['تلا']],
+    'البحيرة': [['دمنهور'], ['كفر الدوار'], ['إدكو', 'ادكو'], ['رشيد'], ['إيتاي البارود', 'ايتاي البارود'], ['وادي النطرون']],
+    'كفر الشيخ': [['كفر الشيخ'], ['دسوق'], ['بيلا'], ['سيدي سالم']],
+    'دمياط': [['دمياط', 'damietta'], ['دمياط الجديدة', 'دمياط الجديده'], ['رأس البر', 'راس البر'], ['فارسكور']],
+    'الاسماعيلية': [['الإسماعيلية', 'الاسماعيليه', 'ismailia'], ['فايد'], ['القنطرة', 'القنطره']],
+    'بورسعيد': [['بورسعيد', 'بور سعيد', 'port said'], ['بورفؤاد', 'بور فؤاد']],
+    'السويس': [['السويس', 'suez']],
+    'الفيوم': [['الفيوم', 'fayoum'], ['سنورس'], ['إطسا', 'اطسا']],
+    'بني سويف': [['بني سويف', 'beni suef'], ['ببا'], ['الواسطى', 'الواسطي']],
+    'المنيا': [['المنيا', 'minya'], ['ملوي'], ['مغاغة', 'مغاغه'], ['سمالوط'], ['بني مزار'], ['أبو قرقاص', 'ابو قرقاص']],
+    'اسيوط': [['أسيوط', 'اسيوط', 'assiut'], ['ديروط'], ['منفلوط'], ['القوصية', 'القوصيه'], ['أبنوب', 'ابنوب']],
+    'سوهاج': [['سوهاج', 'sohag'], ['طهطا'], ['جرجا'], ['أخميم', 'اخميم'], ['المراغة', 'المراغه']],
+    'قنا': [['قنا', 'qena'], ['نجع حمادي'], ['قوص'], ['دشنا']],
+    'الاقصر': [['الأقصر', 'الاقصر', 'luxor'], ['إسنا', 'اسنا'], ['أرمنت', 'ارمنت']],
+    'اسوان': [['أسوان', 'اسوان', 'aswan'], ['كوم أمبو', 'كوم امبو'], ['إدفو', 'ادفو']],
+    'البحر الاحمر': [['الغردقة', 'الغردقه', 'hurghada'], ['سفاجا'], ['القصير'], ['مرسى علم', 'مرسي علم']],
+    'مطروح': [['مرسى مطروح', 'مرسي مطروح', 'مطروح'], ['الضبعة', 'الضبعه'], ['سيوة', 'سيوه']],
+    'جنوب سيناء': [['شرم الشيخ', 'شرم', 'sharm'], ['دهب', 'dahab'], ['نويبع'], ['الطور']],
+    'الوادي الجديد': [['الخارجة', 'الخارجه'], ['الداخلة', 'الداخله']]
+  };
+  var STOP = /(?:^| )(?:شارع|ش|ميدان|كوبري|طريق|محور|برج|مول|عماره|عمارة) $/;
+  var LIST = [];
+  Object.keys(C).forEach(function (g) { C[g].forEach(function (e) { e.forEach(function (w) { LIST.push({ k: nz(w), name: e[0], gov: g }); }); }); });
+  LIST.sort(function (a, b) { return b.k.length - a.k.length; });
+
+  // cities found in the address: [{name, gov}]
+  function find(addr) {
+    var t = nz(addr), out = [];
+    LIST.forEach(function (x) {
+      var i = t.indexOf(x.k); if (i < 0) return;
+      if (STOP.test(t.slice(0, i + 1))) return;
+      out.push(x); t = t.slice(0, i) + ' # ' + t.slice(i + x.k.length);   // longest first: «شبرا الخيمه» is not read again as a shorter word
+    });
+    return out;
+  }
+  function sel() { return document.querySelector('.zgov-w>select') || [].find.call(document.querySelectorAll('form select'), function (s) { return s.options.length > 10; }); }
+  function chosen(s) { var o = s && s.options[s.selectedIndex]; return o && o.value ? o.text.trim() : ''; }
+  function optFor(s, gov) { var k = nz(gov); return [].find.call(s.options, function (o) { return o.value && nz(o.text) === k; }); }
+  function setSel(s, v) { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', { bubbles: true })); s.dispatchEvent(new Event('input', { bubbles: true })); }
+  function cl(e) { var c = window.clarity; if (typeof c === 'function') c('event', e); }
+
+  var dismissed = '';
+  function check() {
+    var ta = document.querySelector('textarea.zckf-ta'), s = sel(); if (!ta || !s) return;
+    var box = document.getElementById('zgh'), w = ta.closest('.zckf-w') || ta.parentElement;
+    var g = chosen(s), hits = find(ta.value), gk = nz(g);
+    var own = hits.some(function (h) { return nz(h.gov) === gk; });
+    var other = !own && hits.filter(function (h) { return nz(h.gov) !== gk && optFor(s, h.gov); })[0];
+    var key = other ? other.name + '|' + g : '';
+    if (!other || key === dismissed) { if (box) box.remove(); return; }
+    if (box && box.dataset.k === key) return;
+    if (box) box.remove();
+    var ok = document.getElementById('zgh-ok'); if (ok) ok.remove();
+    box = document.createElement('div'); box.id = 'zgh'; box.dataset.k = key;
+    box.innerHTML = g
+      ? '<b>' + other.name + '</b> تبع <b>' + other.gov.replace(/^ال/, 'ال') + '</b>، مش ' + g + '. تغيّر المحافظة؟'
+      : '<b>' + other.name + '</b> تبع <b>' + other.gov + '</b>. نختارها لك؟';
+    box.innerHTML += '<div class="zgh-a"><button type="button" class="zgh-y">خليها ' + optFor(s, other.gov).text.trim() + '</button><button type="button" class="zgh-n">لأ، العنوان صح</button></div>';
+    w.insertAdjacentElement('afterend', box);
+    cl('gov_hint');
+    box.querySelector('.zgh-y').onclick = function () {
+      var o = optFor(s, other.gov); setSel(s, o.value); box.remove(); cl('gov_hint_fix');
+      var m = document.createElement('div'); m.id = 'zgh-ok'; m.textContent = 'تمام، المحافظة بقت ' + o.text.trim() + ' ✓';
+      w.insertAdjacentElement('afterend', m); setTimeout(function () { m.remove(); }, 3000);
+    };
+    box.querySelector('.zgh-n').onclick = function () { dismissed = key; box.remove(); cl('gov_hint_no'); };
+  }
+  var t;
+  document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea.zckf-ta')) { clearTimeout(t); t = setTimeout(check, 700); } }, true);
+  document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') setTimeout(check, 50); }, true);
+  document.addEventListener('blur', function (e) { if (e.target.matches && e.target.matches('textarea.zckf-ta')) check(); }, true);
+  window.__zGovHintFind = find; window.__zGovHintCheck = check;
+})();
