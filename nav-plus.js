@@ -73,5 +73,29 @@
     }
   }
   setInterval(emojiEnd, 1000);
+  // 2026-12-01 (owner «السطر الرمادي»): phones: the grey line under the price (meta_description, 22 products have 4+ lines) pushed
+  // «اضغط هنا للشراء» under the bottom menu. It shows 2 lines (1 when the button still would not fit) + «… المزيد»; a tap opens it.
+  var GL = '.p_details_container p.text-sm[class*="778399"]';
+  var glc = document.createElement('style'); glc.id = 'znp-gl';
+  glc.textContent = '@media (max-width:767px){' + GL + '{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;position:relative}' +
+    GL + '.zgl1{-webkit-line-clamp:1;margin-top:8px!important;margin-bottom:10px!important}' + GL + '.zgl-open{display:block;-webkit-line-clamp:unset}' +
+    GL + '.zgl-more{cursor:pointer}' + GL + '.zgl-more:not(.zgl-open)::after{content:"… المزيد";position:absolute;left:0;bottom:0;padding-right:34px;background:linear-gradient(to right,#fff 62%,rgba(255,255,255,0));color:#0d9488;font-weight:700}}';
+  document.head.appendChild(glc);
+  function greyLine() {
+    if (!/^\/products\//.test(location.pathname) || innerWidth > 767) return;
+    var p = document.querySelector(GL); if (!p) return;
+    if (p.dataset.zglPath !== location.pathname) { p.dataset.zglPath = location.pathname; delete p.dataset.zglFit; p.classList.remove('zgl1', 'zgl-open', 'zgl-more'); }   // React may reuse the node on an in-site move
+    if (p.classList.contains('zgl-open')) return;
+    if (!p.dataset.zgl) {
+      p.dataset.zgl = '1';
+      p.addEventListener('click', function () { if (p.classList.contains('zgl-more')) { p.classList.add('zgl-open'); var c = window.clarity; if (typeof c === 'function') c('event', 'grey_more'); } });
+    }
+    if (!p.dataset.zglFit && scrollY < 5) {
+      var buy = [].find.call(document.querySelectorAll('.p_details_container button'), function (b) { return /اضغط هنا للشراء|اشتري الآن/.test(b.innerText); }), tabs = document.getElementById('tabs');
+      if (buy && tabs && buy.getBoundingClientRect().height) { p.dataset.zglFit = '1'; if (buy.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top - 4) p.classList.add('zgl1'); }
+    }
+    p.classList.toggle('zgl-more', p.scrollHeight > p.clientHeight + 2);
+  }
+  setInterval(greyLine, 400);
   tick(); colons(); setInterval(colons, 1000); setInterval(tick, 500);
 })();
