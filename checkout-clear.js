@@ -569,3 +569,110 @@
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   run();
 })();
+
+/* governorate field -> bottom sheet (search + quick picks Cairo/Giza/Alex + full list); theme <select> stays underneath. Owner «انشر» 2026-12-01 */
+(function () {
+  if (window.__zGov) return; window.__zGov = 1;
+  var css = document.createElement('style'); css.id = 'zgov-css';
+  css.textContent =
+    '.zgov-w>select{background-image:none!important;padding-inline-end:84px!important}' +
+    '.zgov-btn{position:absolute;inset:0;z-index:2;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.zgov-ch{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;padding:5px 11px;border-radius:999px;background:#e6f7f5;color:#0d9488;font:700 12px/1 Almarai,sans-serif}' +
+    '#zgov{position:fixed;inset:0;z-index:2147483000;display:none}' +
+    '#zgov.on{display:block}' +
+    '#zgov .zg-bg{position:absolute;inset:0;background:rgba(17,24,39,.45);opacity:0;transition:opacity .25s}' +
+    '#zgov.in .zg-bg{opacity:1}' +
+    '#zgov .zg-s{position:absolute;left:0;right:0;bottom:0;height:78vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-family:Almarai,sans-serif;direction:rtl;padding-bottom:env(safe-area-inset-bottom)}' +
+    '#zgov.in .zg-s{transform:none}' +
+    '#zgov .zg-h{padding:8px 16px 10px;touch-action:none}' +
+    '#zgov .zg-hd{width:40px;height:4px;border-radius:2px;background:#d1d5db;margin:0 auto 10px}' +
+    '#zgov .zg-t{display:flex;align-items:center;justify-content:space-between}' +
+    '#zgov .zg-t b{font-size:17px;color:#111827}' +
+    '#zgov .zg-x{width:32px;height:32px;border-radius:50%;border:0;background:#f3f4f6;color:#4b5563;font-size:18px;line-height:32px}' +
+    '#zgov .zg-sub{font-size:12px;color:#0d9488;margin-top:4px}' +
+    '#zgov .zg-q{margin-top:10px;width:100%;height:46px;border-radius:14px;border:1.5px solid #e5e7eb;background:#f8fafb;padding:0 14px;font:400 15px Almarai,sans-serif;outline:none}' +
+    '#zgov .zg-q:focus{border-color:#14b8a6;background:#fff;box-shadow:0 0 0 4px rgba(20,184,166,.13)}' +
+    '#zgov .zg-top{display:flex;gap:8px;margin-top:10px}' +
+    '#zgov .zg-top button{flex:1;height:42px;border-radius:12px;border:1.5px solid #99e2d9;background:#f0fbf9;color:#0f766e;font:700 14px Almarai,sans-serif}' +
+    '#zgov .zg-l{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px 16px;border-top:1px solid #f1f5f9}' +
+    '#zgov .zg-r{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;border:0;border-bottom:1px solid #f1f5f9;background:none;font:400 15px Almarai,sans-serif;color:#111827;text-align:right;padding:0 4px}' +
+    '#zgov .zg-r i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1.5px solid #d1d5db;flex:none}' +
+    '#zgov .zg-r.sel{color:#0f766e;font-weight:700}' +
+    '#zgov .zg-r.sel i{border:0;background:#14b8a6 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12l5 5 9-10%27/%3E%3C/svg%3E") center/14px no-repeat}' +
+    '#zgov .zg-top button.sel{background:#14b8a6;border-color:#14b8a6;color:#fff}' +
+    '#zgov .zg-no{padding:22px 4px;text-align:center;color:#6b7280;font-size:14px}' +
+    '@media (prefers-reduced-motion:reduce){#zgov .zg-s,#zgov .zg-bg{transition:none}}';
+  document.head.appendChild(css);
+
+  var TOP = ['القاهرة', 'الجيزة', 'الاسكندرية'];
+  var LAT = { 'القاهرة': 'cairo kahera qahera masr', 'الجيزة': 'giza geza october اكتوبر زايد', 'الاسكندرية': 'alexandria alex eskendria اسكندريه', 'البحيرة': 'beheira behera دمنهور', 'الدقهلية': 'dakahlia mansoura منصوره', 'القليوبية': 'qalyubia kalyoubia بنها شبرا الخيمه', 'الغربية': 'gharbia tanta طنطا المحله', 'كفر الشيخ': 'kafr el sheikh kafrelsheikh', 'المنوفية': 'menofia monufia شبين', 'الشرقية': 'sharqia sharkia الزقازيق zagazig', 'دمياط': 'damietta domyat', 'الاسماعيلية': 'ismailia', 'بورسعيد': 'port said portsaid بور سعيد', 'السويس': 'suez', 'الفيوم': 'fayoum faiyum', 'بني سويف': 'beni suef benisuef', 'المنيا': 'minya menya', 'اسيوط': 'assiut asyut', 'سوهاج': 'sohag', 'قنا': 'qena kena', 'الاقصر': 'luxor', 'اسوان': 'aswan', 'البحر الاحمر': 'red sea hurghada الغردقه', 'مطروح': 'matrouh marsa', 'الساحل الشمالي': 'north coast sahel الساحل', 'جنوب سيناء': 'south sinai sharm شرم', 'الوادي الجديد': 'new valley wadi kharga الخارجه' };
+  function nz(s) { return String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)ال/g, '$1').replace(/\s+/g, ' ').trim(); }
+  function setSel(sel, v) {
+    var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    d.set.call(sel, v); sel.dispatchEvent(new Event('change', { bubbles: true })); sel.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  var box, sel;
+  function opts() { return [].slice.call(sel.options).filter(function (o) { return o.value; }); }
+  function build() {
+    box = document.createElement('div'); box.id = 'zgov';
+    box.innerHTML = '<div class="zg-bg"></div><div class="zg-s" role="dialog" aria-label="اختار المحافظة"><div class="zg-h"><div class="zg-hd"></div>' +
+      '<div class="zg-t"><b>اختار المحافظة</b><button type="button" class="zg-x" aria-label="إغلاق">×</button></div>' +
+      '<div class="zg-sub">بنوصّل لكل المحافظات 🚚</div>' +
+      '<input class="zg-q" type="search" placeholder="اكتب اسم المحافظة…" autocomplete="off" enterkeyhint="search">' +
+      '<div class="zg-top"></div></div><div class="zg-l"></div></div>';
+    document.body.appendChild(box);
+    box.querySelector('.zg-bg').onclick = close; box.querySelector('.zg-x').onclick = close;
+    var q = box.querySelector('.zg-q'); q.oninput = function () { list(q.value); };
+    q.onkeydown = function (e) { if (e.key === 'Enter') { var f = box.querySelector('.zg-l .zg-r'); if (f) f.click(); } };
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) pick(b.dataset.v); });
+    // swipe down on the top part closes
+    var h = box.querySelector('.zg-h'), s = box.querySelector('.zg-s'), y0 = null;
+    h.addEventListener('touchstart', function (e) { if (e.target.closest('input,button')) return; y0 = e.touches[0].clientY; s.style.transition = 'none'; }, { passive: true });
+    h.addEventListener('touchmove', function (e) { if (y0 == null) return; var d = Math.max(0, e.touches[0].clientY - y0); s.style.transform = 'translateY(' + d + 'px)'; }, { passive: true });
+    h.addEventListener('touchend', function (e) { if (y0 == null) return; var d = e.changedTouches[0].clientY - y0; y0 = null; s.style.transition = ''; s.style.transform = ''; if (d > 80) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('on')) close(); });
+  }
+  function row(o) { return '<button type="button" class="zg-r' + (o.value === sel.value ? ' sel' : '') + '" data-v="' + o.value + '"><span>' + o.text + '</span><i></i></button>'; }
+  function list(qs) {
+    var all = opts(), k = nz(qs), out;
+    if (k) {
+      out = all.filter(function (o) { var hay = nz(o.text) + ' ' + nz(LAT[o.text.trim()] || ''); return k.split(' ').every(function (w) { return hay.indexOf(w) >= 0; }); });
+      out.sort(function (a, b) { return (nz(a.text).indexOf(k) === 0 ? 0 : 1) - (nz(b.text).indexOf(k) === 0 ? 0 : 1); });
+    } else out = all.slice().sort(function (a, b) { return nz(a.text).localeCompare(nz(b.text), 'ar'); });
+    box.querySelector('.zg-top').style.display = k ? 'none' : '';
+    box.querySelector('.zg-l').innerHTML = out.length ? out.map(row).join('') : '<div class="zg-no">مش لاقيين «' + qs.replace(/[<>&"]/g, '') + '»، جرّب تكتبها بطريقة تانية</div>';
+  }
+  function open() {
+    if (!box) build();
+    var top = TOP.map(function (t) { return opts().find(function (o) { return o.text.trim() === t; }); }).filter(Boolean);
+    box.querySelector('.zg-top').innerHTML = top.map(function (o) { return '<button type="button" data-v="' + o.value + '"' + (o.value === sel.value ? ' class="sel"' : '') + '>' + o.text + '</button>'; }).join('');
+    box.querySelector('.zg-q').value = ''; list('');
+    box.classList.add('on'); void box.offsetWidth; box.classList.add('in');
+    document.documentElement.style.overflow = 'hidden';
+    var c = box.querySelector('.zg-r.sel'); if (c) c.scrollIntoView({ block: 'center' });
+    if (typeof window.clarity === 'function') window.clarity('event', 'gov_open');
+  }
+  function close() {
+    if (!box) return; box.classList.remove('in'); document.documentElement.style.overflow = '';
+    setTimeout(function () { box.classList.remove('on'); }, 300);
+  }
+  function pick(v) {
+    if (v !== sel.value) setSel(sel, v);
+    if (typeof window.clarity === 'function') window.clarity('event', 'gov_pick');
+    setTimeout(close, 120);
+    var a = document.getElementById('shipping-address');
+    setTimeout(function () { if (a && !(a.value || '').trim()) { var t = document.querySelector('textarea.zckf-ta') || a; t.focus({ preventScroll: false }); } }, 420);
+  }
+  function wire() {
+    if (location.pathname.indexOf('/checkout') !== 0) { if (box && box.classList.contains("on")) close(); return; }
+    sel = document.getElementById('shipping-region'); if (!sel) return;
+    var w = sel.parentElement; if (w.querySelector('.zgov-btn')) return;
+    w.classList.add('zgov-w');
+    var ch = document.createElement('span'); ch.className = 'zgov-ch'; ch.textContent = 'تغيير'; w.appendChild(ch);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zgov-btn'; b.setAttribute('aria-label', 'اختار المحافظة'); b.onclick = open; w.appendChild(b);
+    function lab() { ch.textContent = sel.value ? 'تغيير' : 'اختار'; } lab(); sel.addEventListener('change', lab);
+  }
+  wire(); setInterval(wire, 600);
+  window.__zGovOpen = open;
+})();
