@@ -656,6 +656,8 @@
   // ---------- header dropdown: ours replaces the theme's ----------
   // The theme's list is hidden (it showed plain rows first, closed when the page was touched, and stayed open after a tap).
   css.textContent += 'header :is(div,ul):has(> a[href^="/search"]){display:none!important}' +
+    // 2026-12-02 (owner): the theme's whole result box too, its «لم يتم العثور على نتائج» line showed once our list was closed
+    'header div.absolute.shadow-md.z-20.top-0{display:none!important}' +
     '#zdd{position:fixed;left:10px;right:10px;z-index:9990;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.2);' +
     'overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 12px 0}' +
     '#zdd .zss-t{margin:8px 0 2px}' +
