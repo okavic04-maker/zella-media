@@ -246,7 +246,7 @@
     var f = filters(raw), qw = f.words;
     var onlyFilter = !qw.length && (f.max || f.cheap || f.sex || f.mood);
     if (!qw.length && !onlyFilter) return [];
-    var out = [];
+    var out = [], best = 0;
     list.forEach(function (p) {
       if (p.offer || !passes(p, f)) return;
       if (onlyFilter) { if (p.qty > 0 && p.badge !== 'MINI') out.push([0, p]); return; }
@@ -263,10 +263,17 @@
     } else {
       out.sort(function (a, b) { return b[0] - a[0] || a[1].name.length - b[1].name.length; });
       if (out.length) { var top = out[0][0]; out = out.filter(function (x) { return x[0] >= top * 0.6; }); }   // drop weak extras
+      best = out.length ? out[0][0] : 0;
     }
     // owner 2026-11-26: full sizes first, minis after them (unless "mini" / "ميني" is typed)
     if (!qw.some(function (w) { return /^mini/.test(w); })) out = out.filter(function (x) { return x[1].badge !== 'MINI'; }).concat(out.filter(function (x) { return x[1].badge === 'MINI'; }));
     var res = out.slice(0, n || 6).map(function (x) { return x[1]; });
+    // 2026-12-02 (owner «Scandal»: 3 men versions, only 1 showed): more results that hold every typed word in their name
+    // and are as good as the best one are added, up to 12 («Scandal Pour Homme Intense» yes, «Sandalwood» no)
+    if (n && best) out.slice(n).forEach(function (x) {
+      var nm = ' ' + x[1].n + ' ';
+      if (res.length < 12 && x[0] >= best - 0.1 && qw.every(function (w) { return nm.indexOf(w) > -1; })) res.push(x[1]);
+    });
     if (!res.length && f.max && onlyFilter) {   // nothing available under that price: show the closest prices above it
       res = list.filter(function (p) { return !p.offer && p.qty > 0 && p.badge !== 'MINI' && p.price > f.max && passes(p, { sex: f.sex, mood: f.mood }); })
         .sort(function (a, b) { return a.price - b.price; }).slice(0, n || 6);
