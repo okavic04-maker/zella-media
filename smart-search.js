@@ -321,6 +321,7 @@
     '#zss a.zss-r{display:flex;align-items:center;gap:10px;direction:ltr;text-align:left;padding:8px 0;border-top:1px solid #f1f1f1;color:#111;text-decoration:none;font-size:13px}' +
     '#zss .zss-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '#zss .zss-p{flex:none;font-size:12px;color:#555;direction:rtl}' +
+    '#zss .zss-w{display:block;margin-top:2px;font-size:11px;font-weight:700;color:#0f766e;direction:rtl;text-align:left;unicode-bidi:isolate;overflow:hidden;text-overflow:ellipsis}' +
     '#zss-page{margin:16px;box-shadow:0 1px 10px rgba(0,0,0,.08)}' +
     '#zalt{direction:rtl;margin:14px 0;padding:14px;border-radius:16px;background:#f0fdfa;border:1px solid #99f6e4}' +
     '#zalt .zalt-h{font-weight:700;font-size:15px;color:#134e4a}' +
@@ -361,11 +362,11 @@
     return out;
   }
   /* sold out (owner 2026-11-28: no plain «خلص»): quiet grey pill + pale picture */
-  var OUT = 'نفد المخزون';
+  var OUT = 'نفد المخزون', WHY = {};
   function rowsFlat(list) {
     return list.map(function (p) {
       return '<a class="zss-r' + (p.qty ? '' : ' zss-x') + '" href="/products/' + encodeURIComponent(p.slug) + '"><span class="zsb-pic"><img alt="" src="' + esc(p.thumb) + '">' +
-        pill(p.badge) + '</span><span class="zss-n">' + esc(p.name) + '</span><span class="zss-p">' +
+        pill(p.badge) + '</span><span class="zss-n">' + esc(p.name) + (WHY[p.slug] ? '<span class="zss-w">' + esc(WHY[p.slug]) + '</span>' : '') + '</span><span class="zss-p">' +
         (p.qty ? price(p) : '<span class="zss-out">' + OUT + '</span>') + '</span></a>';
     }).join('');
   }
@@ -374,17 +375,282 @@
 
   // text above the results (no "did you mean": results simply come out corrected)
   function panelHTML(raw, list) {
-    PHRASE = filters(raw).words.join(' ');
+    PHRASE = list.scent || list.missing ? '' : filters(raw).words.join(' ');
+    WHY = list.why || {};
     var ft = filterTitle(raw);
-    if (list.relaxed) return '<div class="zss-t">مفيش برفيوم متاح لحد ' + list.relaxed + ' ج.م دلوقتي، ودي أقرب أسعار 👇</div>' + rows(list);
-    return (ft ? '<div class="zss-t">برفيومات ' + ft + ' 👇</div>' : '') + rows(list);
+    if (list.head) return '<div class="zss-t" dir="rtl" style="text-align:right">' + esc(list.head) + '</div>' + rows(list);
+    if (list.relaxed) return '<div class="zss-t">مفيش برفيومز متاحة لحد ' + list.relaxed + ' ج.م حالياً، ودي أقرب أسعار 👇</div>' + rows(list);
+    return (ft ? '<div class="zss-t">برفيومز ' + ft + ' 👇</div>' : '') + rows(list);
   }
   // words for "عرض جميع النتائج": what was typed, or the corrected words when nothing matches it exactly
   function allQuery(raw, list) {
     var f = filters(raw), q = f.words.join(' ');
-    if (!list.length || !q || filterTitle(raw)) return raw;
+    if (!list.length || !q || filterTitle(raw) || list.head) return raw;
     var exact = list.some(function (p) { return p.n.indexOf(q) > -1; });
     return exact && !isAr(raw) ? raw : correction(q, list[0]) || raw;
+  }
+
+
+  // ---------- 2026-12-02 (owner): search by scent, perfumes we don't stock, gift words ----------
+  // nz(): plain spelling for these word lists (lowercase, Arabic letters unified, «ال/بال/وال» dropped, digits western)
+  function nz(s) {
+    s = String(s || '').toLowerCase();
+    s = s.normalize ? s.normalize('NFD').replace(/[̀-ͯ]/g, '') : s;
+    s = s.replace(/[ً-ٕـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[^a-z0-9؀-ۿ]+/g, ' ');
+    return ' ' + s.split(' ').filter(Boolean).map(function (w) { return w.length > 4 ? w.replace(/^(?:وبال|بال|وال|فال|ال)/, '') : w; }).join(' ') + ' ';
+  }
+  // scent words -> note ids of notes.json (Fragrantica ids). [words, label, ids, weight of a heavy note against "fresh"]
+  var SCENTS = [
+    ['فانيليا|فانيلا|فانيلي|vanilla|vanille', 'فانيليا', [74]],
+    ['عود|oud|agarwood', 'عود', [114, 697, 760, 777]],
+    ['مسك|misk|musk', 'مسك', [4, 25]],
+    ['عنبر|امبر|amber|ambergris', 'عنبر', [54, 524, 691, 562, 563, 1457]],
+    ['ورد|ورده|روز|rose|roses', 'ورد', [105, 1340, 872]],
+    ['ياسمين|jasmine', 'ياسمين', [14, 738, 772]],
+    ['لافندر|لافندير|خزامي|lavender', 'لافندر', [1]],
+    ['قهوه|كوفي|كافيه|كابتشينو|coffee|cafe', 'قهوة', [139, 246]],
+    ['شوكولاته|شيكولاته|شوكلت|كاكاو|chocolate|cacao|cocoa', 'شوكولاتة', [135, 136]],
+    ['تبغ|توباكو|دخان|tobacco|smoke|smoky', 'تبغ', [96, 735, 346]],
+    ['بخور|لبان|incense|bakhoor|bukhoor', 'بخور', [68, 95, 98]],
+    ['جلد|جلود|ليذر|ليزر|leather', 'جلد', [156, 196, 1211, 766]],
+    ['خشبي|خشب|اخشاب|وودي|woody|wood|woods', 'خشبي', [41, 33, 315, 2, 36, 343, 348, 691, 39, 31, 43, 266, 1595, 1437, 503], 0, 'بنوتات خشبية'],
+    ['بحري|بحريه|اكوا|اكواتيك|aquatic|marine|ocean', 'بحري', [324, 370, 409, 423], 0, 'بنوتات بحرية'],
+    ['حمضيات|حمضي|ليمون|برتقال|سيتروس|citrus|lemon|orange', 'حمضيات', [77, 76, 78, 80, 82, 83, 313, 85, 286, 788, 1904, 79, 75], 0, 'فيها حمضيات'],
+    ['فريش|منعش|منعشه|صيفي|للصيف|سبور|سبورت|سبورتي|fresh|summer|sport|sporty', 'فريش ومنعش', [77, 76, 78, 80, 82, 83, 313, 324, 370, 409, 160, 318, 106, 126, 1176, 85, 788, 423, 17, 3], 1, 'فريش ومنعشة'],
+    ['سهره|للسهره|شتوي|شتا|شتاء|للشتا|للشتاء|تقيل|تقيله|ليلي|winter|night|evening', 'للسهرة والشتا', [114, 54, 96, 156, 68, 55, 74, 73, 65, 15, 69, 34], 0, 'للسهرة والشتا'],
+    ['حلو|مسكر|سكري|سويت|جورماند|sweet|gourmand', 'حلو', [74, 183, 200, 181, 236, 237, 198, 1051, 434, 1606, 521, 454, 1285, 73, 135, 139], 0, 'بنوتات حلوة'],
+    ['زهري|زهور|ورود|فلورال|floral|flowers|flower', 'زهري', [14, 105, 16, 11, 155, 154, 19, 109, 24, 166, 94, 323, 314, 147, 157, 151, 1340, 10], 0, 'بنوتات زهرية'],
+    ['حار|توابل|بهارات|سبايسي|spicy|spice|spices', 'توابل', [65, 63, 91, 158, 55, 62, 59, 61, 321, 213, 1070, 1598], 0, 'فيها توابل'],
+    ['فواكه|فاكهه|فاكهي|فروتي|fruity|fruit|fruits', 'فواكه', [132, 182, 146, 170, 117, 174, 169, 184, 261, 175, 194, 320, 319, 726, 179, 193, 161, 171, 176, 297], 0, 'فيها فواكه'],
+    ['شرقي|اورينتال|oriental', 'شرقي', [54, 114, 68, 55, 65, 15, 69, 483], 0, 'بطابع شرقي'],
+    ['بودري|بودره|سوسن|ايريس|iris|powdery', 'بودري', [11, 101, 116], 0, 'بنوتات بودري'],
+    ['عسل|honey', 'عسل', [181, 53]],
+    ['كراميل|caramel', 'كراميل', [183, 1606, 434]],
+    ['كرز|cherry', 'كرز', [176, 297, 298]],
+    ['تفاح|apple', 'تفاح', [146, 144, 285, 1813]],
+    ['جوز هند|coconut', 'جوز الهند', [138, 1098]],
+    ['زعفران|saffron', 'زعفران', [55]],
+    ['قرفه|cinnamon', 'قرفة', [65, 868]],
+    ['نعناع|منت|mint', 'نعناع', [160]],
+    ['اناناس|pineapple', 'أناناس', [170]],
+    ['هيل|حبهان|cardamom', 'هيل', [63]],
+    ['باتشولي|patchouli', 'باتشولي', [34]],
+    ['تونكا|tonka', 'تونكا', [73]]
+  ].map(function (g) { return { re: new RegExp(' (?:و|ب|وب)?(?:' + g[0] + ') ', 'g'), w: g[0], label: g[1], ids: g[2], fresh: !!g[3], ph: g[4] || 'فيها ' + g[1] }; });
+  var HEAVY = [114, 156, 96, 68, 95, 735];
+  // words around a scent word that mean nothing for the search («عايز برفيوم فيه ريحة فانيليا»)
+  var GLUE = / (?:فيه|فيها|في|ب|و|او|ريحه|ريحته|ريحتها|بريحه|نوتات|نوته|مكونات|زي|عايز|عاوز|حاجه|برفيوم|برفان|برفانات|برفيومات|عطر|عطور|perfume|perfumes|fragrance|with|and|or|notes|note|smell|scent|of|اللي|ليه|يكون|يبقي|كده|نوع|حلوه|جامد|جامده|قوي|قويه|ثابت) /g;
+  var PRICE = / (?:تحت|اقل|من|لحد|under|below|less|than|max|جنيه|ج|egp|le|ارخص|رخيص|cheap|cheapest|\d{2,5}) /g;
+  function sexWords(s) { return s.replace(/ \S+ /g, function (m) { var w = m.trim(); return MEN_W.test(w) || WOMEN_W.test(w) ? '  ' : m; }); }
+  // the query is only scent words (+ gender / price / glue words) -> the groups, else null
+  var SCENT_W = []; SCENTS.forEach(function (g) { g.w.split('|').forEach(function (a) { SCENT_W.push([a, g]); }); });
+  function stripGlue(s) { for (var i = 0; i < 3; i++) s = sexWords(s).replace(GLUE, '  ').replace(PRICE, '  '); return s; }
+  // words that are in our product names (never read as a typo of a scent word: «light» is not «night»)
+  var VOCAB = null;
+  function vocab(list) { if (!VOCAB && list && list.length) { VOCAB = {}; list.forEach(function (p) { p.w.forEach(function (w) { VOCAB[w] = 1; }); }); } return VOCAB || {}; }
+  // the scent groups in the query + the words left over (brand / name: «dior فانيليا»), or null.
+  // Typos of scent words count too («فنيليا», «vanila», «بخوور»).
+  function scentQuery(raw, list) {
+    var s = nz(raw), gs = [], V = vocab(list);
+    SCENTS.forEach(function (g) { var t = s.replace(g.re, '  '); if (t !== s) { gs.push(g); s = t; } });
+    var left = [];
+    stripGlue(s).trim().split(/\s+/).filter(Boolean).forEach(function (w) {
+      var hit = null, w2 = w.replace(/^(?:وب|و|ب)(?=\S{4})/, '');
+      if (w.length >= 4 && !V[w] && !V[norm(w)]) for (var i = 0; i < SCENT_W.length && !hit; i++) {
+        var a = SCENT_W[i][0], mx = a.length >= 7 ? 2 : 1;
+        if (a.length >= 4 && a.indexOf(' ') < 0 && (dist(w, a, mx) <= mx || dist(w2, a, mx) <= mx)) hit = SCENT_W[i][1];
+      }
+      if (hit) { if (gs.indexOf(hit) < 0) gs.push(hit); } else left.push(w);
+    });
+    return gs.length ? { gs: gs, rest: left } : null;
+  }
+  function tiersOf(N, slug) { var v = N && N.p[String(slug).toLowerCase()]; return v ? v.split('|').map(function (t) { return t ? t.split(',') : []; }) : null; }
+  function cleanNote(x) { return String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/™/g, '').trim(); }
+  // up to 3 of each of Men / Women / Unisex first (so every section has some), then the best of the rest
+  function balance(out, n) {
+    var take = [], cnt = {};
+    out.forEach(function (x) { var b = /^(MEN|WOMEN|UNISEX)$/.test(x[1].badge) ? x[1].badge : 'X'; if (b !== 'X' && (cnt[b] || 0) < 3 && take.length < n) { cnt[b] = (cnt[b] || 0) + 1; take.push(x); } });
+    out.forEach(function (x) { if (take.length < n && take.indexOf(x) < 0) take.push(x); });
+    return out.filter(function (x) { return take.indexOf(x) > -1; });
+  }
+  function cap(w) { return w.replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  // perfumes holding the scent: names holding the word come first, then by how much of the perfume the scent is.
+  // within = the other typed words («dior»): list is then only their results and the scent must be in the notes.
+  function scentSearch(list, raw, gs, N, n, within) {
+    var f = filters(raw), out = [];
+    var nameRe = new RegExp(' (?:' + gs.map(function (g) { return g.w; }).join('|') + ') ');
+    list.forEach(function (p) {
+      if (p.offer || !passes(p, { max: f.max, sex: f.sex })) return;
+      var t = tiersOf(N, p.slug), all = t ? [].concat(t[0], t[1], t[2] || []) : [], s = 0, ok = true, why = [];
+      gs.forEach(function (g) {
+        var c = 0;
+        all.forEach(function (id) { if (g.ids.indexOf(+id) > -1) { c++; if (why.indexOf(id) < 0) why.push(id); } });
+        if (!c) ok = false;
+        s += Math.min(c, g.fresh ? 5 : 2);
+        if (g.fresh) all.forEach(function (id) { if (HEAVY.indexOf(+id) > -1) s -= 1.5; });
+      });
+      var named = !within && nameRe.test(nz(p.name));
+      if (!ok && !named) return;
+      s = s / Math.sqrt(Math.max(all.length, 4)) + (named ? (ok ? 3 : 0.5) : 0) + (p.qty > 0 ? 1 : 0) - (p.badge === 'MINI' ? 2 : 0);
+      if (!ok) s -= 1;
+      out.push([s, p, why]);
+    });
+    out.sort(function (a, b) { return (b[1].qty > 0) - (a[1].qty > 0) || b[0] - a[0]; });   // available first
+    var pick = f.sex || within ? out.slice(0, n) : balance(out, n);
+    var res = pick.map(function (x) { return x[1]; });
+    // the line under each name: which notes made it come out (only when the word stands for many notes: فريش, خشبي…)
+    res.why = {};
+    var broad = gs.some(function (g) { return g.ids.length > 3; }) || gs.length > 1;
+    if (broad) pick.forEach(function (x) { var w = x[2].slice(0, 3).map(function (id) { return cleanNote(N.n[id]); }).filter(Boolean); if (w.length) res.why[x[1].slug] = 'فيها ' + w.join(' · '); });
+    var lab = gs.map(function (g) { return g.label; }).join(' و');
+    var sx = f.sex === 'm' ? ' رجالي' : f.sex === 'w' ? ' حريمي' : '';
+    var phs = gs.map(function (g) { return g.ph; });
+    if (phs.every(function (x) { return /^فيها /.test(x); })) phs = ['فيها ' + lab];
+    res.head = 'برفيومز' + (within ? ' ' + cap(within) : '') + sx + ' ' + phs.join(' و') + (f.max ? ' لحد ' + f.max + ' ج.م' : '') + ' 👇';
+    res.scent = 1;
+    return res;
+  }
+
+  // well-known perfumes we don't sell: their main notes (Fragrantica ids), so the closest ones we have can be shown.
+  // [words, shown name, m / w / '' (both), note ids, words that would be in OUR product name if we sold it]
+  var MISSING = [
+    ['cool water|davidoff|كول ووتر|كول واتر|كول وتر|دافيدوف|ديفيدوف', 'Cool Water', 'm', [1, 160, 318, 49, 64, 17, 14, 33, 4, 54, 39, 41, 96, 324], 'cool water'],
+    ['hawas|هواس|حواس', 'Rasasi Hawas', 'm', [146, 75, 77, 65, 324, 63, 16, 524, 4, 34, 503], 'hawas'],
+    ['club de nuit|club de nuits|كلوب دي نوي|كلوب دي نوت|كلوب دي نويت|كلوب دو نوي', 'Club de Nuit', 'm', [77, 170, 75, 132, 146, 31, 14, 105, 4, 524, 34, 74], 'club de nuit'],
+    ['asad|اسد|أسد', 'Lattafa Asad', 'm', [158, 170, 96, 139, 34, 11, 74, 54, 69, 15], 'asad'],
+    ['yara|يارا', 'Lattafa Yara', 'w', [154, 99, 85, 319, 1285, 74, 4, 33], 'yara'],
+    ['invictus|انفكتوس|انفيكتوس|انفيكتس', 'Invictus', 'm', [324, 76, 82, 128, 14, 36, 39, 34, 524], 'invictus'],
+    ['fahrenheit|فهرنهايت|فهرنهيت', 'Fahrenheit', 'm', [59, 1, 82, 77, 75, 41, 127, 61, 14, 105, 156, 2, 4, 34, 73, 54], 'fahrenheit'],
+    ['dylan blue|ديلان بلو|ديلان', 'Dylan Blue', 'm', [75, 76, 324, 127, 158, 34, 563, 206, 4, 68, 73, 55], 'dylan'],
+    ['boss bottled|bottled|بوس بوتلد|بوتلد|هوجو بوس', 'Boss Bottled', 'm', [146, 75, 77, 39, 21, 65, 43, 61, 74, 33, 41, 2], 'bottled'],
+    ['erba pura|اربا بورا|ايربا بورا|اربا', 'Erba Pura', '', [80, 77, 75, 320, 4, 74, 54], 'erba'],
+    ['ombre nomade|اومبر نوماد|امبر نوماد|اومبري نوماد', 'Ombre Nomade', '', [114, 174, 68, 105, 69, 31, 55, 21], 'nomade'],
+    ['aventus|افينتوس|افنتوس|اڤينتوس', 'Creed Aventus', 'm', [170, 75, 132, 146, 31, 34, 14, 105, 4, 39, 524, 74], 'aventus'],
+    ['oud for greatness|عود فور جريتنس|عود فور جرينتس', 'Oud for Greatness', '', [55, 59, 1, 114, 34, 4], 'greatness'],
+    ['this is her|ذيس از هير|دس از هير|ذس از هير', 'This is Her!', 'w', [91, 14, 578, 74, 33, 343], 'this is her'],
+    ['eclaire|eclair|اكلير|ايكلير', 'Lattafa Éclaire', 'w', [183, 200, 181, 323, 74, 4], 'eclair'],
+    ['liquid brun|ليكويد برون|ليكود برون', 'Liquid Brun', 'm', [65, 63, 16, 75, 74, 390, 563, 36, 198], 'liquid brun'],
+    ['kayali|vanilla 28|كايالي|فانيلا 28|فانيليا 28', 'Kayali Vanilla 28', 'w', [74, 521, 73, 54, 4, 34], 'kayali'],
+    ['delina|ديلينا', 'Delina', 'w', [194, 188, 75, 59, 105, 155, 74, 4, 68, 2], 'delina'],
+    ['burberry her|بربري هير', 'Burberry Her', 'w', [261, 174, 169, 176, 132, 82, 77, 116, 14, 4, 74, 343, 54, 34, 39], 'burberry her'],
+    ['ck one|سي كي ون|سي كي وان', 'CK One', '', [77, 318, 75, 170, 82, 63, 109, 14, 116, 59, 105, 4, 41, 33, 39, 54], 'ck one'],
+    ['polo blue|بولو بلو', 'Polo Blue', 'm', [126, 172, 82, 119, 52, 21, 4, 54], 'polo blue'],
+    ['joop|جوب|جووب', 'Joop! Homme', 'm', [16, 65, 99, 74, 73, 33, 34], 'joop'],
+    ['light blue|لايت بلو|لايت بلوو', 'Light Blue', '', [77, 146, 41, 42, 14, 105, 4, 54], 'light blue']
+  ].map(function (m) { return { re: new RegExp(' (?:' + m[0] + ') '), w: m[0].split('|'), name: m[1], sex: m[2], ids: m[3], key: m[4] }; });
+  function missingOf(raw, list) {
+    var s = nz(raw), q = stripGlue(s).trim(), V = vocab(list);
+    for (var i = 0; i < MISSING.length; i++) {
+      var m = MISSING[i], hit = m.re.test(s);
+      // typos of the whole name («davidof», «hawass», «كول وتر»), never a word we have in our own names
+      if (!hit && q.length >= 5 && !q.split(' ').every(function (w) { return V[w] || V[norm(w)]; }))
+        hit = m.w.some(function (a) { var mx = a.length >= 8 ? 2 : 1; return a.length >= 5 && dist(q, a, mx) <= mx; });
+      if (!hit) continue;
+      // we sell it after all (a product name holds its words): the normal search handles it
+      if (list.some(function (p) { return !p.offer && (' ' + p.n + ' ').indexOf(' ' + m.key + ' ') > -1; })) return null;
+      return m;
+    }
+    return null;
+  }
+  function missingSearch(list, m, N, n) {
+    var df = {}, total = 0;
+    Object.keys(N.p).forEach(function (k) { total++; var seen = {}; N.p[k].split(/[|,]/).forEach(function (id) { if (id && !seen[id]) { seen[id] = 1; df[id] = (df[id] || 0) + 1; } }); });
+    var out = [];
+    list.forEach(function (p) {
+      if (p.offer || p.qty <= 0 || p.badge === 'MINI') return;
+      if (m.sex === 'm' && !/^(MEN|UNISEX)$/.test(p.badge)) return;
+      if (m.sex === 'w' && !/^(WOMEN|UNISEX)$/.test(p.badge)) return;
+      if (!m.sex && !/^(MEN|WOMEN|UNISEX)$/.test(p.badge)) return;
+      var t = tiersOf(N, p.slug); if (!t) return;
+      var seen = {}, s = 0, c = 0, sh = [];
+      [].concat(t[0], t[1], t[2] || []).forEach(function (id) { if (!seen[id] && m.ids.indexOf(+id) > -1) { seen[id] = 1; c++; var w = Math.log(total / (df[id] || 1)); s += w; sh.push([w, id]); } });
+      if (c >= 2) out.push([s / Math.pow(t.join(',').split(',').filter(Boolean).length || 1, 0.15), p, sh]);
+    });
+    out.sort(function (a, b) { return b[0] - a[0]; });
+    var res = out.slice(0, n).map(function (x) { return x[1]; });
+    // under each name: the notes it shares with the one asked for, rarest first
+    res.why = {};
+    out.slice(0, n).forEach(function (x) { res.why[x[1].slug] = 'نفس المكونات: ' + x[2].sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).map(function (y) { return cleanNote(N.n[y[1]]); }).join(' · '); });
+    res.head = 'للأسف ' + m.name + ' مش متوفر حالياً، ودي أقرب برفيومز ليه في المكونات 👇';
+    res.missing = m.name;
+    return res;
+  }
+  // «هدية» / «عروض» -> the bundles and offers
+  var GIFT = / (?:هديه|هدايا|هديه لحد|جيفت|gift|gifts|عروض|عرض|اوفر|offer|offers|باكدج|باكيدج|باكدجات|بوكس|بوكسات|package|bundle|bundles) /;
+  function giftSearch(raw, list, n) {
+    var s = nz(raw); if (!GIFT.test(s)) return null;
+    s = s.replace(new RegExp(GIFT.source, 'g'), '  ').replace(GLUE, '  ');
+    if (s.trim()) return null;
+    var res = list.filter(function (p) { return p.offer && p.qty > 0; }).slice(0, n);
+    if (!res.length) return null;
+    res.head = 'باكدجات وعروض تنفع هدية 🎁';
+    return res;
+  }
+  // one entry for the dropdown and the /search page: scent / gift / not-stocked first, else the normal search.
+  // N = notes index or null (then scent words fall back to the old name rule in MOODS)
+  function searchAll(list, raw, n, N) {
+    var g = giftSearch(raw, list, n); if (g) return g;
+    if (N) {
+      var sq = scentQuery(raw, list);
+      if (sq) {
+        var f = filters(raw), ph = f.words.join(' ');
+        // a product name holding all the typed words («tobacco vanille», «oud wood», «rose exposed»): that product search
+        if (f.words.length > 1) { var plain = search(list, raw, n); if (plain.some(function (p) { return (' ' + p.n + ' ').indexOf(' ' + ph + ' ') > -1; })) return plain; }
+        if (!sq.rest.length) { var r = scentSearch(list, raw, sq.gs, N, Math.max(n, 12)); if (r.length) return r; }
+        else {   // «dior فانيليا», «ysl خشبي»: the brand / name results that hold the scent
+          // only products that really carry those words (or their brand): «dior» must not bring «Si Fiori» by a typo
+          var rw = sq.rest.map(function (w) { return norm(w).trim(); }).filter(Boolean);
+          var pool = search(list, sq.rest.join(' '), 80).filter(function (p) {
+            return rw.every(function (w) { return p.w.indexOf(w) > -1 || (w.length >= 3 && p.w.some(function (x) { return x.indexOf(w) === 0; })); });
+          });
+          if (pool.length) { var r3 = scentSearch(pool, raw, sq.gs, N, Math.max(n, 12), sq.rest.join(' ')); if (r3.length) return r3; }
+        }
+      }
+      var m = missingOf(raw, list); if (m) { var r2 = missingSearch(list, m, N, n); if (r2.length) return r2; }
+    }
+    return search(list, raw, n);
+  }
+  // while typing the start of a scent word («فان», «fre»): one tap finishes it
+  function scentHint(raw) {
+    var q = nz(raw).trim(); if (q.length < 3 || q.indexOf(' ') > -1) return '';
+    var out = [];
+    SCENT_W.forEach(function (x) { if (x[0].length > q.length && x[0].indexOf(q) === 0 && out.indexOf(x[1]) < 0 && out.length < 2) out.push(x[1]); });
+    if (!out.length) return '';
+    return '<div class="zsg">' + out.map(function (g) {
+      return '<span class="zch-c" role="button" data-q="' + esc(g.label) + '">برفيومز ' + esc(g.ph.replace(' والشتا', '')) + '</span>';
+    }).join('') + '</div>';
+  }
+  var NOTES = null;
+  function notesNow() { if (!NOTES) getNotes().then(function (d) { if (d && !NOTES) { NOTES = d; if (ddInput && dd) update(); } }); return NOTES; }
+
+  // empty search box (owner 2026-12-02): ready words to tap. Not «most searched»: only examples that work.
+  var CHIPS = [
+    // 2026-12-02 (owner): brand and price rows removed (the home page already has brands and price filters)
+    ['اختار من مكونات العطر', [['فانيليا', 'فانيليا'], ['فريش ومنعش', 'فريش'], ['عود', 'عود'], ['خشبي', 'خشبي'], ['ورد', 'ورد'], ['مسك', 'مسك'], ['عنبر', 'عنبر'], ['قهوة', 'قهوة'], ['حلو', 'حلو'], ['للسهرة', 'سهرة']]]
+  ];
+  css.textContent +=
+    '#zdd .zch{direction:rtl;padding:8px 0 12px}#zdd .zch-t{font-size:12px;color:#888;margin:8px 0 6px;font-weight:700}' +
+    '#zdd .zch-r{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px;-webkit-overflow-scrolling:touch}#zdd .zch-r::-webkit-scrollbar{display:none}' +
+    '#zdd .zch-c{flex:none;white-space:nowrap}' +
+    '#zdd .zch-x{float:left;color:#0f766e;font-weight:700;cursor:pointer;padding:0 4px}' +
+    '#zdd .zsg{display:flex;flex-wrap:wrap;gap:7px;direction:rtl;padding:8px 0 2px}' +
+    '#zdd .zch-c{border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;unicode-bidi:plaintext}' +
+    '#zdd .zch-c:active{background:#ccfbf1}';
+  var RKEY = 'zss-recent';
+  function recent() { try { var r = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(r) ? r.slice(0, 5) : []; } catch (e) { return []; } }
+  function remember(q) {
+    q = String(q || '').trim(); if (q.length < 2) return;
+    try { var r = recent().filter(function (x) { return String(x).toLowerCase() !== q.toLowerCase(); }); r.unshift(q); localStorage.setItem(RKEY, JSON.stringify(r.slice(0, 5))); } catch (e) { }
+  }
+  function chipRow(list) {
+    return '<div class="zch-r">' + list.map(function (c) { return '<span class="zch-c" role="button" data-q="' + esc(c[1]) + '">' + esc(c[0]) + '</span>'; }).join('') + '</div>';
+  }
+  function chipsHTML() {
+    var r = recent(), h = '<div class="zch">';
+    if (r.length) h += '<div class="zch-t">آخر بحث<span class="zch-x" role="button">مسح</span></div>' + chipRow(r.map(function (q) { return [q, q]; }));
+    return h + CHIPS.map(function (x) { return '<div class="zch-t">' + x[0] + '</div>' + chipRow(x[1]); }).join('') + '</div>';
   }
 
   // ---------- header dropdown: ours replaces the theme's ----------
@@ -406,10 +672,11 @@
     dd.style.maxHeight = Math.max(160, h) + 'px';
   }
   function closeDD() { if (dd) { dd.remove(); dd = null; } }
+  function ensureDD() { if (!dd) { dd = document.createElement('div'); dd.id = 'zdd'; document.body.appendChild(dd); } }
   function render(raw, list, waiting) {
-    if (!dd) { dd = document.createElement('div'); dd.id = 'zdd'; document.body.appendChild(dd); }
+    ensureDD();
     if (!list.length) {
-      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج، جرّب اسم الماركة أو جزء من الاسم.</div>';
+      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج للي اتكتب، جرّب اسم البرفيوم أو اختار من مكونات العطر.</div>' + chipsHTML();
     } else {
       var q = allQuery(raw, list);
       dd.innerHTML = '<div id="zss" style="padding:0;border-radius:0">' + panelHTML(raw, list) + '</div>' +
@@ -433,18 +700,25 @@
   function update() {
     if (!ddInput) return;
     var raw = ddInput.value.trim();
-    if (raw.length < 2) { closeDD(); return; }
+    if (raw.length < 2) { ensureDD(); dd.innerHTML = chipsHTML(); place(); return; }   // empty box: ready words
     if (catalog) {
-      var res = search(catalog, raw, 6);
+      var res = searchAll(catalog, raw, 6, notesNow());
       render(raw, res, false);
-      if (raw !== lastQ) { lastQ = raw; if (!res.length) clarity('search_empty', 'search_none', raw); }
+      var hint = res.scent || res.missing ? '' : scentHint(raw);
+      if (hint) { if (!res.length) dd.innerHTML = ''; dd.insertAdjacentHTML('afterbegin', hint); }
+      if (raw !== lastQ) {
+        lastQ = raw;
+        if (!res.length) clarity('search_empty', 'search_none', raw);
+        else if (res.missing) clarity('search_missing', 'search_missing', raw);
+        else if (res.scent) clarity('search_scent', 'search_scent', raw);
+      }
       return;
     }
     if (!dd || !dd.querySelector('a.zss-r')) render(raw, [], true);
     if (!isAr(raw)) quick(raw).then(function (L) { if (!catalog && ddInput && ddInput.value.trim() === raw && L.length) render(raw, L, false); });
     getCatalog().then(function () { if (ddInput && ddInput.value.trim() === raw) update(); });
   }
-  document.addEventListener('focusin', function (e) { if (headerInput(e.target)) { ddInput = e.target; getCatalog(); if (e.target.value.trim().length > 1) update(); } }, true);
+  document.addEventListener('focusin', function (e) { if (headerInput(e.target)) { ddInput = e.target; getCatalog(); notesNow(); update(); } }, true);
   document.addEventListener('input', function (e) {
     if (!headerInput(e.target)) return;
     ddInput = e.target;
@@ -456,7 +730,7 @@
     if (e.key === 'Escape') closeDD();
     if (e.key === 'Enter' && dd) {   // keyboard "search" = عرض جميع النتائج
       var all = dd.querySelector('.zdd-all');
-      if (all) { e.preventDefault(); e.stopPropagation(); go(all.dataset.go); }
+      if (all) { e.preventDefault(); e.stopPropagation(); remember(ddInput.value); go(all.dataset.go); }
     }
   }, true);
   function go(url) {
@@ -474,9 +748,20 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t.closest) return;
+    if (t.closest('#zdd .zch-x')) { e.preventDefault(); e.stopPropagation(); try { localStorage.removeItem(RKEY); } catch (x) { } update(); return; }
+    var ch = t.closest('#zdd .zch-c');
+    if (ch) {   // ready word (2026-12-02): put it in the box and search, or open the collection
+      e.preventDefault(); e.stopPropagation();
+      var q = ch.dataset.q; clarity('search_chip', 'search_chip', q);
+      if (q.charAt(0) === '#') { go(q.slice(1)); return; }
+      if (ddInput) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(ddInput, q); ddInput.dispatchEvent(new Event('input', { bubbles: true })); }
+      update();
+      return;
+    }
     var a = t.closest('#zdd a');
     if (a) {   // a result or "عرض جميع النتائج": open it and close the list
       e.preventDefault(); e.stopPropagation();
+      if (ddInput) remember(ddInput.value);
       if (a.classList.contains('zss-r')) clarity('search_pick');
       go(a.dataset.go || a.getAttribute('href'));
       return;
@@ -529,7 +814,7 @@
     var raw = (new URLSearchParams(location.search).get('q') || '').trim();
     var main = document.querySelector('main');
     if (!raw || !main) return;
-    var special = isAr(raw) || filterTitle(raw);
+    var zs = nz(raw), special = isAr(raw) || filterTitle(raw) || !!scentQuery(raw, catalog) || GIFT.test(zs) || MISSING.some(function (m) { return m.re.test(zs); });
     if (!special && main.querySelector('a[href^="/products/"]:not(.zss-r)')) { if (old) old.remove(); return; }
     if (old && old.dataset.q === raw) return;
     if (pageQ === raw) return;
@@ -537,14 +822,15 @@
     setTimeout(function () {
       var themeHas = !!main.querySelector('a[href^="/products/"]:not(.zss-r)');
       if (themeHas && !special) { pageQ = ''; return; }
-      getCatalog().then(function (list) {
-        var res = search(list, raw, special ? 8 : 6);
+      Promise.all([getCatalog(), withTimeout(getNotes(), 2500)]).then(function (a) {
+        var list = a[0], res = searchAll(list, raw, special ? 8 : 6, a[1]);
+        if (res.scent && res.length < 24) { var sq = scentQuery(raw, list); if (sq && !sq.rest.length) res = scentSearch(list, raw, sq.gs, a[1], 24); }
         if (!themeHas) clarity(res.length ? 'search_none' : 'search_empty', 'search_none', raw);
         if (!res.length) return;
         var p = document.getElementById('zss-page') || document.createElement('div');
         p.id = 'zss-page';
         p.dataset.q = raw;
-        p.innerHTML = '<div id="zss">' + (special ? '' : '<div class="zss-t">دي أقرب حاجة للي اتكتب 👇</div>') + panelHTML(raw, res) + '</div>';
+        p.innerHTML = '<div id="zss">' + (special || res.head ? '' : '<div class="zss-t">دي أقرب حاجة للي اتكتب 👇</div>') + panelHTML(raw, res) + '</div>';
         if (!p.isConnected) {
           // put it in place of the theme's empty state ("لم يتم العثور على نتائج"), else at the top of main
           var empty = Array.prototype.filter.call(main.querySelectorAll('p,span,div,h2,h3'), function (e) {
@@ -635,7 +921,7 @@
       box.id = 'zalt';
       box.dataset.s = slug;
       var byN = pick.some(function (x) { return x.sh.length >= 2; });
-      box.innerHTML = (byN ? '<div class="zalt-h">البرفيوم ده خلص حالياً، بس دي بدائل قريبة منه في الريحة 👇</div><div class="zalt-s">متاحة دلوقتي، وفيها نفس مكونات كتير منه.</div>' :
+      box.innerHTML = (byN ? '<div class="zalt-h">البرفيوم ده خلص حالياً، ودي بدائل قريبة منه في المكونات 👇</div><div class="zalt-s">متاحة دلوقتي، وفيها نفس مكونات كتير منه.</div>' :
           '<div class="zalt-h">البرفيوم ده خلص حالياً، بس دي بدائل متاحة 👇</div><div class="zalt-s">من نفس القسم وفي سعر قريب.</div>') + '<div class="zalt-g">' +
         pick.map(function (x) {
           var p = x.p;
@@ -654,7 +940,7 @@
     if (e.target.closest && e.target.closest('#zalt a')) clarity('oos_alt_click');
   }, true);
 
-  window.__zss = { search: search, correction: correction, getCatalog: getCatalog, norm: norm, panelHTML: panelHTML, isAr: isAr, filterTitle: filterTitle };   // for test runs
+  window.__zss = { search: search, correction: correction, getCatalog: getCatalog, norm: norm, panelHTML: panelHTML, isAr: isAr, filterTitle: filterTitle, searchAll: searchAll, scentQuery: scentQuery, getNotes: getNotes, nz: nz };   // for test runs
 
   var t;
   function tick() { searchPage(); soldOut(); }
