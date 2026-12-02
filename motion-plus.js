@@ -211,3 +211,83 @@
   document.addEventListener('input', run, true); document.addEventListener('change', run, true);
   run();
 })();
+
+/* 2026-12-02 (owner): rating box on /thanks under the thank-you block (after #zmp-te's parent).
+   5 stars -> 4-5: thank you + optional note; 1-3: «إيه اللي ضايقك؟» quick chips + note. Answers go to Clarity
+   (event fb_<n>, tags fb_rate / fb_why / fb_text), one answer per order (localStorage zfb-<date>-<phone>). */
+(function () {
+  if (window.__zFb) return; window.__zFb = 1;
+  var STAR = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></svg>';
+  var css = document.createElement('style'); css.id = 'zfb-css';
+  css.textContent =
+    '#zfb{direction:rtl;margin:16px auto 4px;max-width:520px;border:1px solid #e2e8f0;border-radius:16px;padding:16px 14px;background:#fff;text-align:center;font-family:Almarai,sans-serif;box-shadow:0 1px 8px rgba(15,23,42,.05)}' +
+    '#zfb .zfb-h{font-size:15px;font-weight:800;color:#0f172a;margin:0}#zfb .zfb-s{font-size:12.5px;color:#64748b;margin:4px 0 10px}' +
+    '#zfb .zfb-st{display:flex;justify-content:center;gap:6px;direction:ltr}' +
+    '#zfb .zfb-st button{border:0;background:none;padding:2px;color:#e2e8f0;cursor:pointer;transition:transform .15s,color .15s}' +
+    '#zfb .zfb-st button.on{color:#f97316}#zfb .zfb-st button:active{transform:scale(.88)}' +
+    '#zfb .zfb-l{font-size:12px;color:#0f766e;font-weight:700;min-height:18px;margin-top:4px}' +
+    '#zfb .zfb-m{display:none;margin-top:10px}#zfb.zfb-open .zfb-m{display:block}' +
+    '#zfb .zfb-q{font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px}' +
+    '#zfb .zfb-c{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:10px}' +
+    '#zfb .zfb-c span{border:1px solid #e2e8f0;background:#f8fafc;color:#334155;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer}' +
+    '#zfb .zfb-c span.on{border-color:#14b8a6;background:#f0fdfa;color:#0f766e}' +
+    '#zfb textarea{width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font:14px Almarai,sans-serif;min-height:64px;resize:none;direction:rtl}' +
+    '#zfb textarea:focus{outline:0;border-color:#14b8a6}' +
+    '#zfb .zfb-go{margin-top:10px;width:100%;border:0;border-radius:12px;padding:12px;background:linear-gradient(90deg,#14b8a6,#0d9488);color:#fff;font:800 15px Almarai,sans-serif;cursor:pointer}' +
+    '#zfb .zfb-ok{font-size:14.5px;font-weight:800;color:#0f766e;padding:6px 0}' +
+    '@media (prefers-reduced-motion:no-preference){#zfb .zfb-st button.pop{animation:zfbPop .35s}@keyframes zfbPop{50%{transform:scale(1.25)}}}';
+  document.head.appendChild(css);
+  var LBL = ['', 'وحشة', 'مش أحسن حاجة', 'عادية', 'حلوة', 'ممتازة'];
+  var BAD = ['الموقع كان بطيء', 'صعب ألاقي البرفيوم', 'خطوات الطلب كتير', 'الأسعار', 'الشحن', 'حاجة تانية'];
+  var GOOD = ['سهل وسريع', 'العروض', 'اختيارات كتير', 'شكل الموقع'];
+  function clarity(ev, tag, val) { try { if (window.clarity) { window.clarity('event', ev); if (tag) window.clarity('set', tag, String(val).slice(0, 60)); } } catch (e) { } }
+  function key() { var p = ''; try { p = localStorage.getItem('zwa-phone') || ''; } catch (e) { } return 'zfb-' + new Date().toISOString().slice(0, 10) + '-' + p; }
+  function build() {
+    var box = document.createElement('div'); box.id = 'zfb';
+    box.innerHTML = '<p class="zfb-h">إيه رأيك في تجربة الطلب من الموقع؟</p><p class="zfb-s">ضغطة واحدة بتساعدنا نحسّن الموقع</p>' +
+      '<div class="zfb-st">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' من 5">' + STAR + '</button>'; }).join('') + '</div>' +
+      '<div class="zfb-l"></div><div class="zfb-m"></div>';
+    var rate = 0, why = [];
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.zfb-st button');
+      if (b) {
+        rate = +b.dataset.n; why = [];
+        box.querySelectorAll('.zfb-st button').forEach(function (x) { x.classList.toggle('on', +x.dataset.n <= rate); x.classList.remove('pop'); });
+        void b.offsetWidth; b.classList.add('pop');
+        box.querySelector('.zfb-l').textContent = LBL[rate];
+        var good = rate >= 4, list = good ? GOOD : BAD;
+        box.querySelector('.zfb-m').innerHTML = '<div class="zfb-q">' + (good ? 'إيه أكتر حاجة عجبتك؟' : 'آسفين على كده، إيه اللي ضايقك؟') + '</div>' +
+          '<div class="zfb-c">' + list.map(function (t) { return '<span role="button">' + t + '</span>'; }).join('') + '</div>' +
+          '<textarea maxlength="300" placeholder="' + (good ? 'حابب تقول حاجة؟ (اختياري)' : 'قولنا بالتفصيل عشان نصلّحها (اختياري)') + '"></textarea>' +
+          '<button type="button" class="zfb-go">ابعت رأيك</button>';
+        box.classList.add('zfb-open');
+        clarity('fb_' + rate, 'fb_rate', rate);
+        return;
+      }
+      var c = e.target.closest('.zfb-c span');
+      if (c) { c.classList.toggle('on'); var t = c.textContent, i = why.indexOf(t); if (i > -1) why.splice(i, 1); else why.push(t); return; }
+      if (e.target.closest('.zfb-go')) {
+        var txt = (box.querySelector('textarea') || {}).value || '';
+        if (why.length) clarity('fb_why', 'fb_why', why.join('، '));
+        if (txt.trim()) clarity('fb_text', 'fb_text', txt.trim());
+        try { localStorage.setItem(key(), String(rate)); } catch (x) { }
+        box.innerHTML = '<div class="zfb-ok">وصلنا رأيك، شكراً ليك ✓</div>';
+      }
+    });
+    return box;
+  }
+  function place() {
+    if (location.pathname !== '/thanks') return;
+    // after the thank-you block (motion-plus keeps #zmp-te last inside it, so we sit outside: no tug of war)
+    var te = document.getElementById('zmp-te'); if (!te) return;
+    var host = te.parentElement, b = document.getElementById('zfb');
+    if (b && b.previousElementSibling === host) return;
+    if (!b) { try { if (localStorage.getItem(key())) return; } catch (x) { } }   // this order was already rated
+    if (!b) b = build();
+    host.insertAdjacentElement('afterend', b);
+  }
+  // placed in the same frame the thank-you block is drawn (no jump of the home button), 400 ms tick as a safety
+  var fq = false;
+  new MutationObserver(function () { if (location.pathname !== '/thanks' || fq) return; fq = true; requestAnimationFrame(function () { fq = false; place(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(place, 400); place();
+})();
