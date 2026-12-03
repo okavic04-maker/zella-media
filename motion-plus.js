@@ -242,12 +242,26 @@
   var GOOD = ['سهل وسريع', 'العروض', 'اختيارات كتير', 'شكل الموقع'];
   function clarity(ev, tag, val) { try { if (window.clarity) { window.clarity('event', ev); if (tag) window.clarity('set', tag, String(val).slice(0, 60)); } } catch (e) { } }
   function key() { var p = ''; try { p = localStorage.getItem('zwa-phone') || ''; } catch (e) { } return 'zfb-' + new Date().toISOString().slice(0, 10) + '-' + p; }
+  // 2026-12-02: answers also go to the team (worker -> Notion «آراء العملاء (الموقع)» + admin-app push), once per order
+  var FB_URL = 'https://zella-cost-sync.amrxvv.workers.dev/feedback';
+  function saved(k) { var v = ''; try { v = sessionStorage.getItem(k) || localStorage.getItem(k) || ''; } catch (e) { } return String(v).trim(); }
+  function post(d) {
+    var ph = saved('zwa-phone').replace(/[٠-٩]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(x); }).replace(/\D/g, '');
+    var body = { rate: d.rate, why: d.why.slice(0, 10), text: String(d.text || '').trim().slice(0, 300), name: saved('zwa-name').slice(0, 60), phone: /^01\d{9}$/.test(ph) ? ph : '', page: '/thanks', hp: '' };
+    try { fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () { }); } catch (e) { }
+  }
   function build() {
     var box = document.createElement('div'); box.id = 'zfb';
     box.innerHTML = '<p class="zfb-h">إيه رأيك في تجربة الطلب من الموقع؟</p><p class="zfb-s">ضغطة واحدة بتساعدنا نحسّن الموقع</p>' +
       '<div class="zfb-st">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' من 5">' + STAR + '</button>'; }).join('') + '</div>' +
       '<div class="zfb-l"></div><div class="zfb-m"></div>';
-    var rate = 0, why = [];
+    var rate = 0, why = [], sent = false;
+    // stars tapped but «ابعت رأيك» never pressed: the stars still reach the team when the page is left
+    function leave() { if (rate && !sent) { sent = true; post({ rate: rate, why: why, text: (box.querySelector('textarea') || {}).value || '' }); } }
+    window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
+    var lastPath = location.pathname;
+    setInterval(function () { if (location.pathname !== lastPath) { lastPath = location.pathname; leave(); } }, 500);   // in-site move (home button)
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.zfb-st button');
       if (b) {
@@ -271,6 +285,7 @@
         if (why.length) clarity('fb_why', 'fb_why', why.join('، '));
         if (txt.trim()) clarity('fb_text', 'fb_text', txt.trim());
         try { localStorage.setItem(key(), String(rate)); } catch (x) { }
+        if (!sent) { sent = true; post({ rate: rate, why: why, text: txt }); }
         box.innerHTML = '<div class="zfb-ok">وصلنا رأيك، شكراً ليك ✓</div>';
       }
     });
