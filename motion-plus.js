@@ -222,7 +222,14 @@
   css.textContent =
     '#zfb{direction:rtl;margin:16px auto 4px;max-width:520px;border:1px solid #e2e8f0;border-radius:16px;padding:16px 14px;background:#fff;text-align:center;font-family:Almarai,sans-serif;box-shadow:0 1px 8px rgba(15,23,42,.05)}' +
     '#zfb .zfb-h{font-size:15px;font-weight:800;color:#0f172a;margin:0}#zfb .zfb-s{font-size:12.5px;color:#64748b;margin:4px 0 10px}' +
-    '#zfb .zfb-st{display:flex;justify-content:center;gap:6px;direction:ltr}' +
+    // 2026-12-03 (owner: customers didn't know which star is 1): stars run right to left like the text (first on the right = 1),
+    // the two ends are named under the row, the tapped one says «N من 5»
+    '#zfb .zfb-st{display:flex;justify-content:center;gap:6px;direction:rtl}' +
+    '#zfb .zfb-e{display:flex;justify-content:space-between;width:214px;margin:2px auto 0;direction:rtl;font-size:11.5px;color:#94a3b8;font-weight:700}' +
+    // the WhatsApp line «عايز تأكد طلبك أسرع…» is no longer needed here: the order is confirmed by an automatic WhatsApp message
+    'html.zfb-thx #zwa-t{display:none!important}' +
+    // that line set the width of the thank-you block (it is centered and shrinks to its widest child), so give it its own width
+    'html.zfb-thx .thanks_content,html.zfb-thx #zfb{width:calc(100% - 32px);max-width:440px;box-sizing:border-box}html.zfb-thx .thanks_content{padding-left:0;padding-right:0}' +
     '#zfb .zfb-st button{border:0;background:none;padding:2px;color:#e2e8f0;cursor:pointer;transition:transform .15s,color .15s}' +
     '#zfb .zfb-st button.on{color:#f97316}#zfb .zfb-st button:active{transform:scale(.88)}' +
     '#zfb .zfb-l{font-size:12px;color:#0f766e;font-weight:700;min-height:18px;margin-top:4px}' +
@@ -254,6 +261,7 @@
     var box = document.createElement('div'); box.id = 'zfb';
     box.innerHTML = '<p class="zfb-h">إيه رأيك في تجربة الطلب من الموقع؟</p><p class="zfb-s">ضغطة واحدة بتساعدنا نحسّن الموقع</p>' +
       '<div class="zfb-st">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + ' من 5">' + STAR + '</button>'; }).join('') + '</div>' +
+      '<div class="zfb-e"><span>وحشة</span><span>ممتازة</span></div>' +
       '<div class="zfb-l"></div><div class="zfb-m"></div>';
     var rate = 0, why = [], sent = false;
     // stars tapped but «ابعت رأيك» never pressed: the stars still reach the team when the page is left
@@ -268,7 +276,7 @@
         rate = +b.dataset.n; why = [];
         box.querySelectorAll('.zfb-st button').forEach(function (x) { x.classList.toggle('on', +x.dataset.n <= rate); x.classList.remove('pop'); });
         void b.offsetWidth; b.classList.add('pop');
-        box.querySelector('.zfb-l').textContent = LBL[rate];
+        box.querySelector('.zfb-l').textContent = rate + ' من 5 · ' + LBL[rate];
         var good = rate >= 4, list = good ? GOOD : BAD;
         box.querySelector('.zfb-m').innerHTML = '<div class="zfb-q">' + (good ? 'إيه أكتر حاجة عجبتك؟' : 'آسفين على كده، إيه اللي ضايقك؟') + '</div>' +
           '<div class="zfb-c">' + list.map(function (t) { return '<span role="button">' + t + '</span>'; }).join('') + '</div>' +
@@ -292,8 +300,9 @@
     return box;
   }
   function place() {
-    if (location.pathname !== '/thanks') return;
+    if (location.pathname !== '/thanks') { document.documentElement.classList.remove('zfb-thx'); return; }
     // after the thank-you block (motion-plus keeps #zmp-te last inside it, so we sit outside: no tug of war)
+    document.documentElement.classList.add('zfb-thx');
     var te = document.getElementById('zmp-te'); if (!te) return;
     var host = te.parentElement, b = document.getElementById('zfb');
     if (b && b.previousElementSibling === host) return;
