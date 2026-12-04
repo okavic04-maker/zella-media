@@ -172,7 +172,66 @@
     while ((t = w.nextNode())) { var v = t.nodeValue, n = v.replace(/ (?=\p{Extended_Pictographic})/gu, ' '); if (n !== v) t.nodeValue = n; }
   }
 
-  function tick() { try { tags(); shipText(); empty(); compact(); emojiGlue(); } catch (e) {} }
+  // 2026-12-04 (owner, 3 things only): (a) less white space between «سلة التسوق» and the offer bar, (b) a first totals row
+  // «سعر N قطع ~~X~~» above bogo's «خصم العرض» when there is a discount, (c) «سلتك مستنياك» card on the first page of a
+  // visit when the cart already holds pieces (sessionStorage zcap-ret, once per visit, 9 s, × closes, tap opens the cart).
+  var GC = document.createElement('style'); GC.id = 'zcap-more';
+  GC.textContent = '[data-cart="header"]{padding-bottom:6px!important;margin-bottom:0!important}[data-cart="items-section"]{margin-top:-14px!important}' +
+    '#zcap-pr{display:flex;justify-content:space-between;direction:rtl;font:13px Almarai,sans-serif;color:#475569;padding:2px 0 4px}#zcap-pr s{color:#94a3b8}' +
+    '#zcap-ret{position:fixed;left:12px;right:12px;top:112px;z-index:60;direction:rtl;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #fed7aa;border-radius:14px;padding:9px 10px;box-shadow:0 10px 30px rgba(15,23,42,.16);font-family:Almarai,sans-serif;cursor:pointer}' +
+    '#zcap-ret .ic{flex:none;width:34px;height:34px;border-radius:50%;background:#fff7ed;display:flex;align-items:center;justify-content:center;font-size:18px}' +
+    '#zcap-ret .tx{flex:1;min-width:0;font-size:13px;font-weight:800;color:#0f172a;line-height:1.45}#zcap-ret .tx b{color:#c2410c}#zcap-ret .tx small{display:block;font-size:11.5px;color:#64748b;font-weight:700}' +
+    '#zcap-ret .go{flex:none;background:#0f172a;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800}' +
+    '#zcap-ret .x{flex:none;border:0;background:none;color:#94a3b8;font-size:18px;padding:0 2px;cursor:pointer}' +
+    '@media (prefers-reduced-motion:no-preference){#zcap-ret{animation:zcapIn .45s ease-out}@keyframes zcapIn{from{opacity:0;transform:translateY(-14px)}}}';
+  document.head.appendChild(GC);
+  function priceRow() {
+    var zt = document.getElementById('zella-totals'), r = document.getElementById('zcap-pr');
+    if (!zt || !zt.parentElement || getComputedStyle(zt).display === 'none') { if (r) r.remove(); return; }
+    var full = 0, pcs = 0;
+    document.querySelectorAll('[data-cart="item"]').forEach(function (li) {
+      var q = +String((li.querySelector('[data-cart="item-quantity"]') || {}).textContent || 1).replace(/\D/g, '') || 1;
+      full += (+String((li.querySelector('[data-cart="item-price"]') || {}).textContent || 0).replace(/[^\d.]/g, '') || 0) * q; pcs += q;
+    });
+    if (!full) { if (r) r.remove(); return; }
+    var h = '<span>' + (pcs === 1 ? 'سعر القطعة' : pcs === 2 ? 'سعر القطعتين' : 'سعر ' + pcs + ' قطع') + '</span><s>' + Math.round(full).toLocaleString('en-US') + ' ج.م</s>';
+    if (!r) { r = document.createElement('div'); r.id = 'zcap-pr'; }
+    if (r.nextElementSibling !== zt) zt.parentElement.insertBefore(r, zt);
+    if (r.innerHTML !== h) r.innerHTML = h;
+  }
+  function cartBtn() { return [].slice.call(document.querySelectorAll('header button')).filter(function (x) { return /items in cart/.test(x.innerText); })[0]; }
+  var retDone = false;
+  function ret() {
+    if (retDone || /^\/(checkout|thanks)/.test(location.pathname)) return;
+    try { if (sessionStorage.getItem('zcap-ret') && !window.__zcapRetForce) { retDone = true; return; } } catch (e) { }
+    var b = cartBtn(), m = b && b.innerText.match(/(\d+)/), n = m ? +m[1] : 0;
+    if (!b || (!n && performance.now() < 5000)) return; /* the count can arrive a bit after the header */
+    retDone = true; try { sessionStorage.setItem('zcap-ret', '1'); } catch (e) { }
+    if (!n) return;
+    /* the header number counts PRODUCTS; read the real number of pieces from the cart API */
+    var g = {}; try { g = JSON.parse(localStorage.getItem('guest-id')).state || {}; } catch (e) { }
+    if (!g.guestId) return;
+    fetch('https://api.easy-orders.net/api/v1/cart-items/guest?guest_id=' + encodeURIComponent(g.guestId) + '&limit=100')
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var list = (j && (j.data || j)) || []; if (!list.length) return;
+        var q = list.reduce(function (a, x) { return a + (x.quantity || 0); }, 0);
+        if (!q || document.getElementById('zcap-ret') || document.querySelector('[data-cart="items-section"]')) return;
+        showRet(q);
+      }).catch(function () { });
+  }
+  function showRet(q) {
+    var t = q === 1 ? 'سلتك مستنياك: معاك برفيوم <b>والتاني بنص التمن</b><small>ضيف برفيوم كمان بنص التمن 🏷️</small>'
+      : q % 3 === 2 ? 'سلتك مستنياك: معاك ' + (q === 2 ? 'قطعتين' : q + ' قطع') + ' <b>والجاية مجاناً</b><small>ضيف برفيوم كمان مجاناً 🎁</small>'
+        : 'سلتك مستنياك: معاك ' + q + ' قطع<small>كمّل طلبك، العرض محسوب ✓</small>';
+    var d = document.createElement('div'); d.id = 'zcap-ret';
+    d.innerHTML = '<span class="ic">🛍️</span><div class="tx">' + t + '</div><span class="go">افتح السلة</span><button type="button" class="x" aria-label="إغلاق">×</button>';
+    d.addEventListener('click', function (e) { var x = e.target.closest('.x'); d.remove(); if (!x) { var cb = cartBtn(); if (cb) cb.click(); } try { if (window.clarity) window.clarity('event', x ? 'cart_return_close' : 'cart_return_open'); } catch (er) { } });
+    document.body.appendChild(d);
+    try { if (window.clarity) window.clarity('event', 'cart_return_show'); } catch (er) { }
+    setTimeout(function () { if (d.parentElement) d.remove(); }, 9000);
+  }
+
+  function tick() { try { tags(); shipText(); empty(); compact(); emojiGlue(); priceRow(); ret(); } catch (e) {} }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; tick(); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
   tick();
