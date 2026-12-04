@@ -67,13 +67,23 @@
     });
   }
 
+  // 2026-12-04 (owner): free shipping from 6 Men/Women pieces (EasyOrders free-shipping discount, min quantity 6), not by amount.
+  // Our own line in the offer bar; counts rows bogo.js marks as in the offer (a .zb-tag without .zb-tag-out).
+  var SHIPN = 6;
   function shipText() {
-    var s = document.querySelector('#zella-bogo-bar .zb-ship');
-    if (!s || !s.firstChild || s.firstChild.nodeType !== 3) return;
-    var t = s.firstChild.nodeValue, n;
-    if (/لقد حصلت على شحن مجاني/.test(t)) n = 'الشحن مجاني على طلبك 🚚';
-    else { var m = t.match(/على بُعد\s*([\d,.]+)\s*ج\.م/); if (m) n = 'فاضلك ' + m[1].replace(/\.00$/, '') + ' ج.م والشحن يبقى مجاني 🚚'; }
-    if (n && t !== n) s.firstChild.nodeValue = n;
+    var bar = document.getElementById('zella-bogo-bar'); if (!bar) return;
+    var n = 0;
+    document.querySelectorAll('[data-cart="item"]').forEach(function (li) {
+      if (!li.querySelector('.zb-tag') || li.querySelector('.zb-tag-out')) return;
+      var q = li.querySelector('[data-cart="item-quantity"]'); n += q ? (+q.textContent.trim() || 1) : 1;
+    });
+    var left = SHIPN - n;
+    var t = left <= 0 ? 'الشحن مجاني على طلبك 🚚' : 'فاضلك ' + (left === 1 ? 'برفيوم واحد' : left === 2 ? 'برفيومين' : left + ' برفيومز') + ' والشحن يبقى مجاني 🚚';
+    var old = bar.querySelector('.zb-ship:not(#zcap-ship)'); if (old) old.style.display = 'none';
+    var s = document.getElementById('zcap-ship');
+    if (!s) { s = document.createElement('div'); s.id = 'zcap-ship'; s.className = 'zb-ship'; }
+    if (s.parentElement !== bar) bar.appendChild(s);
+    if (s.textContent !== t) s.textContent = t;
   }
 
   function empty() {
