@@ -59,9 +59,7 @@
     '#zck-back a,#zck-back button{display:block;width:100%;padding:13px;border-radius:12px;font-size:15px;font-weight:800;margin-top:8px}' +
     '#zck-back a{background:#16a34a;color:#fff;text-decoration:none}' +
     '#zck-back button{background:#f97316;color:#fff;border:0}' +
-    '#zck-back .zck-leave{background:none;color:#64748b;font-weight:500;font-size:13px}' +
-    '#zck-thx{margin:10px auto;max-width:460px;padding:10px 12px;border-radius:12px;background:#fff7ed;' +
-    'border:1px solid #fed7aa;color:#9a3412;font-size:14px;line-height:1.6;text-align:center;direction:rtl}';
+    '#zck-back .zck-leave{background:none;color:#64748b;font-weight:500;font-size:13px}';
   document.head.appendChild(css);
 
   function leaf(re) {
@@ -455,12 +453,7 @@
     });
     var hb = [].find.call(document.querySelectorAll('a'), function (x) { return x.textContent.trim() === 'الذهاب للرئيسية'; });
     if (hb) hb.classList.add('zck-home');
-    if (document.getElementById('zck-thx')) return;
-    var el = [].find.call(document.querySelectorAll('p'), function (x) { return /خدمة العملاء سوف تتواصل/.test(x.innerText); });
-    if (!el) return;
-    var d = document.createElement('div'); d.id = 'zck-thx';
-    d.textContent = 'خلّي موبايلك متاح عشان هنكلمك نأكد الطلب 📞';
-    el.insertAdjacentElement('afterend', d);
+    // 2026-12-03 (owner «نضف»): the line «خلّي موبايلك متاح…» (#zck-thx) is gone, motion-plus's journey card says it
   }
 
   // every page: "أنت على بُعد 250.00 ج.م ..." -> "250" (the theme prints decimals; React keeps the number in its own text node)
