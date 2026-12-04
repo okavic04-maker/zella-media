@@ -72,26 +72,12 @@
     } else if (!err && old) old.remove();
   }
 
-  function thanksPage() {
-    if (document.getElementById('zwa-t')) return;
-    var el = [].slice.call(document.querySelectorAll('p')).filter(function (x) { return /خدمة العملاء سوف تتواصل/.test(x.innerText); })[0];
-    if (!el) return;
-    var id = (location.search.match(/order_id=([\w-]+)/) || [])[1] || '';
-    var phone = load('zwa-phone'), name = load('zwa-name');
-    var msg = 'أهلاً Zella Store 🌸\n' +
-      'لسه عامل طلب من الموقع، ياريت تأكدوه ✅\n\n' +
-      (name ? 'الاسم: ' + name + '\n' : '') +
-      (phone.length >= 10 ? 'رقم الموبايل: ' + phone + '\n' : (id ? 'رقم الطلب: ' + id.slice(0, 8) + '\n' : '')) +
-      '\nشكراً ليكم 🙏';
-    el.insertAdjacentElement('afterend', link('zwa-t', msg,
-      'عايز تأكد طلبك أسرع أو تعدّل حاجة؟ كلمنا واتساب', 'ابعتلنا والطلب يتأكد على طول'));
-  }
+  // 2026-12-03 (owner «نضف»): no WhatsApp line on /thanks any more (#zwa-t), the order is confirmed by an automatic WhatsApp message
 
   function run() {
     var p = location.pathname;
     if (/^\/products\//.test(p)) productPage();
     else if (/^\/checkout/.test(p)) checkoutPage();
-    else if (/^\/thanks/.test(p)) thanksPage();
   }
 
   var t;
