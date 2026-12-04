@@ -110,12 +110,16 @@
     var m = el.textContent.match(/وفّرت ([\d,]+) ج\.م/); if (!m) { lastSaved = null; return; }
     var to = +m[1].replace(/,/g, '');
     if (lastSaved === null || to === lastSaved || RM || counting) { lastSaved = to; return; }
-    var from = lastSaved, t0 = performance.now(), base = el.textContent;
+    var from = lastSaved, t0 = performance.now(), base = el.textContent, wrote = base;
     lastSaved = to;
     counting = function (now) {
       var k = Math.min(1, (now - t0) / 700), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
       if (!el.isConnected || el.textContent.indexOf('وفّرت') < 0) { counting = null; return; }
-      el.textContent = base.replace(/وفّرت [\d,]+ ج\.م/, 'وفّرت ' + v.toLocaleString('en-US') + ' ج.م');
+      // 2026-12-04: bogo.js rewrote the line while we were counting (the cart changed again): stop and keep ITS text,
+      // or our old «base» would win and stay (seen: «معاك 1005 قطع … وفّرت 268,000» on a 6-piece cart)
+      if (el.textContent !== wrote) { counting = null; lastSaved = null; saved(el); return; }
+      wrote = base.replace(/وفّرت [\d,]+ ج\.م/, 'وفّرت ' + v.toLocaleString('en-US') + ' ج.م');
+      el.textContent = wrote;
       if (k < 1) requestAnimationFrame(counting); else counting = null;
     };
     requestAnimationFrame(counting);
