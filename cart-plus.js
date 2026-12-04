@@ -67,23 +67,10 @@
     });
   }
 
-  // 2026-12-04 (owner): free shipping from 6 Men/Women pieces (EasyOrders free-shipping discount, min quantity 6), not by amount.
-  // Our own line in the offer bar; counts rows bogo.js marks as in the offer (a .zb-tag without .zb-tag-out).
-  var SHIPN = 6;
+  // 2026-12-04 (owner «احذف الشحن المجاني خالص»): no free shipping any more, so no shipping line in the offer bar.
   function shipText() {
     var bar = document.getElementById('zella-bogo-bar'); if (!bar) return;
-    var n = 0;
-    document.querySelectorAll('[data-cart="item"]').forEach(function (li) {
-      if (!li.querySelector('.zb-tag') || li.querySelector('.zb-tag-out')) return;
-      var q = li.querySelector('[data-cart="item-quantity"]'); n += q ? (+q.textContent.trim() || 1) : 1;
-    });
-    var left = SHIPN - n;
-    var t = left <= 0 ? 'الشحن مجاني على طلبك 🚚' : 'فاضلك ' + (left === 1 ? 'برفيوم واحد' : left === 2 ? 'برفيومين' : left + ' برفيومز') + ' والشحن يبقى مجاني 🚚';
-    var old = bar.querySelector('.zb-ship:not(#zcap-ship)'); if (old) old.style.display = 'none';
-    var s = document.getElementById('zcap-ship');
-    if (!s) { s = document.createElement('div'); s.id = 'zcap-ship'; s.className = 'zb-ship'; }
-    if (s.parentElement !== bar) bar.appendChild(s);
-    if (s.textContent !== t) s.textContent = t;
+    bar.querySelectorAll('.zb-ship').forEach(function (s) { if (s.style.display !== 'none') s.style.display = 'none'; });
   }
 
   function empty() {
