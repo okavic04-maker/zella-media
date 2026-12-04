@@ -70,7 +70,7 @@
   var ADD = 'أضف للسلة‌';
   var ALL_HTML = 'ضيف التلاتة للسلة بضغطة <i class="zop-cart">🛒</i>';
   // Under the box title.
-  var SUB = 'اشتري 2 والتالتة هدية 🎁 والشحن مجاني 🚚';
+  var SUB = 'اشتري 2 والتالتة هدية 🎁';
   var TRUST = [['💵', 'الدفع عند<br>الاستلام'], ['🔄', 'استبدال واسترجاع<br>مضمون'], ['🚚', 'توصيل خلال<br>2-3 أيام عمل']];
   // Card that gets the "best seller" badge.
   var BEST = O.best;
@@ -441,7 +441,7 @@
     return '<div class="zop-save"><em>لما تاخد التلاتة 👇</em>' +
       '<span class="zs-l">البرفيوم الواحد هيكون بـ</span>' +
       '<span class="zs-p"><b>' + Math.round((sum - free) / 3) + ' ج.م</b><s>بدل ' + Math.max.apply(null, ps) + '</s></span>' +
-      '<span class="zs-c"><u>التلاتة بـ ' + (sum - free) + ' بدل ' + sum + ' + شحن مجاني 🚚</u></span></div>';
+      '<span class="zs-c"><u>التلاتة بـ ' + (sum - free) + ' بدل ' + sum + '</u></span></div>';
   }
 
   // Sticky progress bar for ad visitors: how many pieces until the free one. Hidden while the side cart is open.
@@ -458,8 +458,8 @@
     var dots = [1, 2, 3].map(function (i) {
       return '<span class="' + (i === 3 ? 'gift' : '') + (i <= n || (n === 0 && sets) ? ' on' : '') + '">' + (i === 3 ? '🎁' : (i <= n || (n === 0 && sets) ? '✓' : '')) + '</span>';
     }).join('');
-    var text = n === 0 && sets ? 'مبروك! التالتة علينا هدية 🎁<small>كمّل طلبك من السلة والشحن مجاني 🚚</small>'
-      : n === 0 ? 'اختار 2 برفيوم والتالتة هدية 🎁<small>والشحن مجاني 🚚</small>'
+    var text = n === 0 && sets ? 'مبروك! التالتة علينا هدية 🎁<small>كمّل طلبك من السلة</small>'
+      : n === 0 ? 'اختار 2 برفيوم والتالتة هدية 🎁<small>وكمّل طلبك من السلة</small>'
       : n === 1 ? 'ضفت 1 – ضيف 1 كمان<small>وبعدها التالتة علينا هدية 🎁</small>'
       : 'فاضل خطوة! ضيف التالتة ببلاش 🎁<small>البرفيوم التالت هدية مننا</small>';
     var key = pieces + '';
