@@ -58,7 +58,7 @@
       var steady = inView && lastX !== null && Math.abs(r.left - lastX) < 1;   // the drawer is open and stopped sliding
       lastX = r ? r.left : null;
       if (steady) return land(c, x0, y0, s, r, li);
-      if (Date.now() - t0 > 2000) { var to = cartBtn(); return to ? land(c, x0, y0, s, to.getBoundingClientRect(), null, true) : c.remove(); }
+      if (Date.now() - t0 > 3000) { /* related cards: POST + 400 ms + drawer slide ~1.9 s */ var to = cartBtn(); return to ? land(c, x0, y0, s, to.getBoundingClientRect(), null, true) : c.remove(); }
       setTimeout(wait, 60);
     })();
   }
@@ -73,7 +73,7 @@
   function pageSlug() { var m = location.pathname.match(/^\/products\/([^\/?#]+)/); return m ? decodeURIComponent(m[1]) : null; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button'); if (!b) return;
-    var t = b.textContent.replace(/\s+/g, ' ').trim(); if (!/^\+? ?أضف للسلة/.test(t)) return;
+    var t = b.textContent.replace(/\s+/g, ' ').trim(); if (!/^\+? ?أضف للسلة/.test(t) && !b.matches('#zella-related .zr-add')) return;   // 2026-12-05: bogo.js turns a related card button into «...» before this runs
     if (b.closest('[data-cart="panel-inner"]') || b.closest('#zop')) return;   // the offer box has its own motion
     var img = null, slug = null;
     var card = b.closest('#zella-related a, #zella-related [class*=card], #zella-related > * > *');
