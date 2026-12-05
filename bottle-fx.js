@@ -11,7 +11,19 @@
 (function () {
   if (window.__zBfx) return; window.__zBfx = 1;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var B = { hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bg.webp', s: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@60e4973c6eb323ae6f559cbbacc000cca42111e4/bottles/hugscent-bottle-s.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
+  var C2 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@73a73a2ee32d1a5f3e2f4869f51c84eac54189ad/bottles/';
+  var B = {
+    "Orchid": { id: '1796505910628650657', b: C2 + 'Orchid-bottle.webp', bg: C2 + 'Orchid-bg.webp', s: C2 + 'Orchid-bottle-s.webp', x: 240 / 1080, y: 257 / 1080, w: 600 / 1080, h: 549 / 1080 },
+    "xslex": { id: '1796505924155118148', b: C2 + 'xslex-bottle.webp', bg: C2 + 'xslex-bg.webp', s: C2 + 'xslex-bottle-s.webp', x: 271 / 1080, y: 176 / 1080, w: 538 / 1080, h: 630 / 1080 },
+    "you": { id: '1796505937609594964', b: C2 + 'you-bottle.webp', bg: C2 + 'you-bg.webp', s: C2 + 'you-bottle-s.webp', x: 240 / 1080, y: 315 / 1080, w: 600 / 1080, h: 491 / 1080 },
+    "Bloom": { id: '1796505951417425182', b: C2 + 'Bloom-bottle.webp', bg: C2 + 'Bloom-bg.webp', s: C2 + 'Bloom-bottle-s.webp', x: 240 / 1080, y: 247 / 1080, w: 600 / 1080, h: 559 / 1080 },
+    "Manifesto": { id: '1796505965023951545', b: C2 + 'Manifesto-bottle.webp', bg: C2 + 'Manifesto-bg.webp', s: C2 + 'Manifesto-bottle-s.webp', x: 355 / 1080, y: 176 / 1080, w: 370 / 1080, h: 630 / 1080 },
+    "Because": { id: '1796505980040250604', b: C2 + 'Because-bottle.webp', bg: C2 + 'Because-bg.webp', s: C2 + 'Because-bottle-s.webp', x: 240 / 1080, y: 355 / 1080, w: 600 / 1080, h: 451 / 1080 },
+    "GoldenOud": { id: '1796505994349123873', b: C2 + 'GoldenOud-bottle.webp', bg: C2 + 'GoldenOud-bg.webp', s: C2 + 'GoldenOud-bottle-s.webp', x: 252 / 1080, y: 176 / 1080, w: 577 / 1080, h: 630 / 1080 },
+    "Gorgeous": { id: '1796506007987981011', b: C2 + 'Gorgeous-bottle.webp', bg: C2 + 'Gorgeous-bg.webp', s: C2 + 'Gorgeous-bottle-s.webp', x: 278 / 1080, y: 176 / 1080, w: 524 / 1080, h: 630 / 1080 },
+    "afgano": { id: '1796506021563827635', b: C2 + 'afgano-bottle.webp', bg: C2 + 'afgano-bg.webp', s: C2 + 'afgano-bottle-s.webp', x: 249 / 1080, y: 176 / 1080, w: 582 / 1080, h: 630 / 1080 },
+    "lemaleleparfum": { id: '1796506035145308268', b: C2 + 'lemaleleparfum-bottle.webp', bg: C2 + 'lemaleleparfum-bg.webp', s: C2 + 'lemaleleparfum-bottle-s.webp', x: 277 / 1080, y: 176 / 1080, w: 526 / 1080, h: 630 / 1080 },
+    hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bg.webp', s: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@60e4973c6eb323ae6f559cbbacc000cca42111e4/bottles/hugscent-bottle-s.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
   function byId(src) { for (var k in B) if (src && src.indexOf(B[k].id) > -1) return B[k]; return null; }
   var css = document.createElement('style'); css.id = 'zbf-css';
   css.textContent =
