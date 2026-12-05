@@ -2,21 +2,31 @@
    Uses the cut-out bottle of the pop-out picture (layer-bottle) and the same picture without the bottle (layer-bg).
    1) Fly-to-cart: cart-motion.js's flying square picture becomes the bottle alone with a soft shadow.
    2) Depth: on the product page the main picture gets two layers over it (background + bottle). The bottle rises in
-      once when the page opens, then moves a little faster than the background while the customer scrolls.
-   Off under prefers-reduced-motion (the picture stays as it is). Data: one entry per product, keyed by its thumb file id. */
+      once when the page opens, then grows a little toward the viewer while the customer scrolls (cap fixed at the edge of «MEN COLLECTION»).
+   3) (v2) Cards (home, collections, search, «إصدارات تانية»): a small bottle layer sits exactly on the card's bottle and
+      pops forward once when the card comes on screen (scale from the cap down, stays a little forward with a shadow);
+      pressing the card lifts it more under the finger.
+   Small layer `s` (180 px) for cards and the fly; the big one only on the product page.
+   Off under prefers-reduced-motion (pictures stay as they are). Data: one entry per product, keyed by its thumb file id. */
 (function () {
   if (window.__zBfx) return; window.__zBfx = 1;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var B = { hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bg.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
+  var B = { hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bg.webp', s: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@60e4973c6eb323ae6f559cbbacc000cca42111e4/bottles/hugscent-bottle-s.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
   function byId(src) { for (var k in B) if (src && src.indexOf(B[k].id) > -1) return B[k]; return null; }
   var css = document.createElement('style'); css.id = 'zbf-css';
   css.textContent =
     '.zbf-wrap{position:absolute;pointer-events:none;overflow:hidden;z-index:1}' +
     '.zbf-wrap>img{position:absolute;display:block;max-width:none}' +
-    '.zbf-p{position:absolute;will-change:transform}' +
-    '.zbf-p>img{width:100%;height:100%;display:block}' +
+    '.zbf-p{position:absolute;will-change:transform;transform-origin:50% 0}' +
+    '.zbf-p>img{width:100%;height:100%;display:block;transform-origin:50% 0}' +
     '.zbf-in{animation:zbfIn 1s cubic-bezier(.2,.8,.3,1) 1}' +
-    '@keyframes zbfIn{0%{transform:translateY(6%) scale(.92)}60%{transform:translateY(-1.5%) scale(1.02)}100%{transform:none}}' +
+    '@keyframes zbfIn{0%{transform:scale(.92)}60%{transform:scale(1.025)}100%{transform:none}}' +
+    '.zbf-c{position:absolute;pointer-events:none;z-index:2;opacity:0;transform-origin:50% 0;transition:transform .18s ease-out,filter .25s;max-width:none}' +
+    '.zbf-c.zbf-pop,.zbf-c.zbf-up{opacity:1}' +
+    '.zbf-c.zbf-up{transform:scale(1.03);filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}' +
+    '.zbf-c.zbf-pop{animation:zbfPop .75s cubic-bezier(.2,.8,.3,1) 1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}' +
+    '@keyframes zbfPop{0%{transform:scale(1)}55%{transform:scale(1.07)}100%{transform:scale(1.03)}}' +
+    '.zbf-c.zbf-press{transform:scale(1.07)!important;filter:drop-shadow(0 9px 8px rgba(0,0,0,.5))}' +
     'img.zcm-fly.zbf-fly{object-fit:contain!important;border-radius:0!important;box-shadow:none!important;background:none!important;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}';
   document.head.appendChild(css);
 
@@ -25,10 +35,41 @@
     ms.forEach(function (m) {
       [].forEach.call(m.addedNodes, function (n) {
         if (n.tagName !== 'IMG' || !n.classList.contains('zcm-fly')) return;
-        var d = byId(n.src); if (d) { n.src = d.b; n.classList.add('zbf-fly'); }
+        var d = byId(n.src); if (d) { n.src = d.s || d.b; n.classList.add('zbf-fly'); }
       });
     });
   }).observe(document.body, { childList: true });
+
+  // 3) cards: a small bottle layer pops forward once when the card is seen; pressing lifts it more
+  var io = !RM && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); var c = e.target;
+      setTimeout(function () { c.classList.add('zbf-pop'); }, 450);   // after the theme's own picture fade
+    });
+  }, { threshold: .6 }) : null;
+  document.addEventListener('animationend', function (e) { var c = e.target; if (c.classList && c.classList.contains('zbf-pop')) { c.classList.remove('zbf-pop'); c.classList.add('zbf-up'); } });
+  function cards() {
+    [].forEach.call(document.querySelectorAll('img'), function (i) {
+      if (i.dataset.zbfc || i.classList.contains('zbf-c') || i.offsetWidth < 60 || i.closest('.p_gallery_container,[data-cart],#zop,.zbf-wrap,#zcap-st,.zcm-fly')) return;
+      var d = byId(i.currentSrc || i.src); if (!d || !i.complete) return;
+      i.dataset.zbfc = '1';
+      var par = i.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+      var c = new Image(); c.alt = ''; c.className = 'zbf-c'; c.src = d.s;
+      c.decode().then(function () {
+        var W = i.offsetWidth, H = i.offsetHeight;
+        c.style.left = i.offsetLeft + d.x * W + 'px'; c.style.top = i.offsetTop + d.y * H + 'px'; c.style.width = d.w * W + 'px'; c.style.height = d.h * H + 'px';
+        par.appendChild(c); i._zbfc = c;
+        if (io) io.observe(c); else c.classList.add('zbf-up');
+      }, function () { });
+    });
+  }
+  function press(e) {
+    var a = e.target.closest && e.target.closest('a,.home_grid_section_card'); var c = a && a.querySelector('.zbf-c'); if (!c || RM) return;
+    c.classList.add('zbf-press'); setTimeout(function () { c.classList.remove('zbf-press'); }, 450);
+  }
+  document.addEventListener('pointerdown', press, true);
+  addEventListener('resize', function () { [].forEach.call(document.querySelectorAll('img[data-zbfc]'), function (i) { var c = i._zbfc, d = byId(i.currentSrc || i.src); if (!c || !d) return; var W = i.offsetWidth, H = i.offsetHeight; c.style.left = i.offsetLeft + d.x * W + 'px'; c.style.top = i.offsetTop + d.y * H + 'px'; c.style.width = d.w * W + 'px'; c.style.height = d.h * H + 'px'; }); });
+  setInterval(function () { try { if (!RM) cards(); } catch (e) { } }, 400);
 
   // 2) depth on the main product picture
   if (RM) return;
@@ -42,7 +83,7 @@
     var d = byId(img.currentSrc || img.src), par = img.parentElement, s0 = slug();
     if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
     if (loading === img) return; loading = img;
-    var wrap = document.createElement('div'); wrap.className = 'zbf-wrap';
+    var wrap = document.createElement('div'); wrap.className = 'zbf-wrap'; wrap.dataset.v = '2';
     var bg = new Image(); bg.alt = ''; bg.src = d.bg;
     var p = document.createElement('div'); p.className = 'zbf-p';
     var bt = new Image(); bt.alt = ''; bt.src = d.b;
@@ -69,8 +110,8 @@
     var q = (innerHeight / 2 - (r.top + r.height / 2)) / innerHeight;   // grows while the customer scrolls down
     if (cur.p0 === null) cur.p0 = q;
     var k = Math.max(-1, Math.min(1, q - cur.p0));
-    cur.p.style.transform = 'translateY(' + (-k * 7) + '%) scale(' + (1 + Math.max(0, k) * .05) + ')';
-    cur.bg.style.transform = 'translateY(' + (k * 2) + '%)';
+    /* owner: the cap stays at the edge of «MEN COLLECTION», never over it: the bottle only grows down toward the viewer */
+    cur.p.style.transform = 'scale(' + (1 + Math.max(0, k) * .035) + ')';
   }
   var tk = false;
   addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; move(); }); }, { passive: true });
