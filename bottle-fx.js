@@ -17,7 +17,10 @@
   var C9037cbe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@9037cbe79264f664723e70aba5e0cea3816b2ee9/bottles/';
   var C887284c = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@887284c92298b07d90b51358d7588cfc8bab0f7d/bottles/';
   var C19f3976 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@19f3976c2f03cd26b342f4dfc2d59ef69ec6eb86/bottles/';
+  var C3d05672 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@3d05672f2b1c5fbdb082443b06f948cf7d1956d4/bottles/';
   var B = {
+    "TheOneforMenEaudeParfumDolceGabbana": { id: '1796531326411525984', b: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bottle.webp', bg: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bg.webp', s: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bottle-s.webp', x: 240 / 1080, y: 332 / 1080, w: 600 / 1080, h: 474 / 1080 },
+    "borninroma": { id: '1796531340912488146', b: C3d05672 + 'borninroma-bottle.webp', bg: C3d05672 + 'borninroma-bg.webp', s: C3d05672 + 'borninroma-bottle-s.webp', x: 240 / 1080, y: 300 / 1080, w: 600 / 1080, h: 506 / 1080 },
     "icon": { id: '1796524636019084496', b: C19f3976 + 'icon-bottle.webp', bg: C19f3976 + 'icon-bg.webp', s: C19f3976 + 'icon-bottle-s.webp', x: 240 / 1080, y: 255 / 1080, w: 600 / 1080, h: 551 / 1080 },
     "lacosteb": { id: '1796524649673592865', b: C19f3976 + 'lacosteb-bottle.webp', bg: C19f3976 + 'lacosteb-bg.webp', s: C19f3976 + 'lacosteb-bottle-s.webp', x: 240 / 1080, y: 394 / 1080, w: 600 / 1080, h: 412 / 1080 },
     "MercedesBenzSelect": { id: '1796524663123911851', b: C19f3976 + 'MercedesBenzSelect-bottle.webp', bg: C19f3976 + 'MercedesBenzSelect-bg.webp', s: C19f3976 + 'MercedesBenzSelect-bottle-s.webp', x: 260 / 1080, y: 176 / 1080, w: 561 / 1080, h: 630 / 1080 },
