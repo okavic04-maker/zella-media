@@ -2,8 +2,9 @@
    A) /checkout: one line right above «إتمام الطلب» with a tick box: «ضيف <perfume> بـ <what it really adds> ج.م بس 🎁»
       (the price shown = how much the total goes up, after EasyOrders' discount). Tick = add to cart, untick = remove it.
    B) product page: tapping «اضغط هنا للشراء» with no offer piece in the cart first opens a sheet
-      «تاخدها لوحدها ولا تضيف التانية بنص التمن؟» with 2 close perfumes; «كمّل للطلب» / «لأ، كمّل بقطعة واحدة» go on
-      to the checkout as before. «لأ» = not again this visit.
+      «عارف إن القطعة التانية بنص التمن؟» + 3 example perfumes with their real price; «اختار من الرجالي/الحريمي»
+      (by the perfume's gender) puts this perfume in the cart and opens that collection (an example opens its page);
+      «لأ، كمّل بقطعة واحدة» goes on to the checkout as before (owner 2026-12-06: don't pick for him, let him choose). «لأ» = not again this visit.
    Offer = Men/Women pieces. 1 piece -> 2nd half price; 2, 5, 8 -> next one free; otherwise nothing is shown (an extra piece
    would add no discount: EasyOrders' two discounts don't combine). Suggestions = closest by notes (notes.json), same gender,
    available, not minis, not in the cart. */
@@ -106,6 +107,9 @@
     '#zbs .zbs-p{font-size:12.5px;margin-top:4px;color:#111}#zbs .zbs-p b{color:#f97316;font-size:14px}#zbs .zbs-p s{color:#9ca3af;font-size:11.5px;margin-inline-start:4px}' +
     '#zbs .zbs-a{margin-top:8px;width:100%;border:1.5px solid #14b8a6;border-radius:10px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;padding:8px 0;font-family:inherit}' +
     '#zbs .zbs-c.on{border-color:#14b8a6;background:#f0fdfa}#zbs .zbs-c.on .zbs-a{background:#14b8a6;color:#fff}' +
+'#zbs .zbs-ex{gap:8px}#zbs .zbs-ex .zbs-c{padding:6px;text-decoration:none;display:block}#zbs .zbs-ex .zbs-n{font-size:11.5px;height:31px}#zbs .zbs-ex .zbs-p{font-size:11.5px}#zbs .zbs-ex .zbs-p b{font-size:13px}' +
+    '#zbs .zbs-cols{display:flex;gap:8px}#zbs .zbs-cols .zbs-go{flex:1;font-size:15px;padding:13px 0}' +
+    '#zbs .zbs-note{text-align:center;font-size:12.5px;color:#0f766e;margin-top:8px;unicode-bidi:plaintext}' +
     '#zbs .zbs-go{width:100%;border:0;border-radius:14px;background:linear-gradient(90deg,#14b8a6,#0d9488);color:#fff;font-weight:800;font-size:16px;padding:14px 0;font-family:inherit}' +
     '#zbs .zbs-no{display:block;width:100%;border:0;background:none;color:#4b5563;font-size:14px;padding:12px 0 2px;font-family:inherit;text-decoration:underline}';
   function css() { if (document.getElementById('znudge-css')) return; var s = document.createElement('style'); s.id = 'znudge-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -188,36 +192,43 @@
     var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
     if (!mode) return;
     var skip = {}; Object.keys(st.inCart).forEach(function (k) { skip[k] = 1; }); skip[p.i] = 1;
-    var c = picks(p, list, skip, window.__zNudgeNotes, 2); if (!c.length) return;
+    var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     openSheet(btn, p, mode, after, c);
   }, true);
   function openSheet(btn, p, mode, after, c) {
     css(); clarity('sheet_show_' + mode);
     var o = document.createElement('div'); o.id = 'zbs-o';
-    var head = mode === 'half' ? 'تاخدها لوحدها ولا تضيف <b>التانية بنص التمن</b>؟' : 'فاضلك قطعة و<b>التالتة مجاناً</b>، تضيف واحدة؟';
-    var sub = mode === 'half' ? 'برفيومز قريبة من ' + esc(p.n) + ' في المكونات' : 'القطعة المجانية بتبقى الأرخص في العرض';
-    o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div><div class="zbs-h">' + head + '</div><div class="zbs-s" dir="auto">' + sub + '</div><div class="zbs-r">' +
-      c.map(function (q, i) { var ex = extraFor(after, price(q)); return '<div class="zbs-c" data-i="' + i + '"><img src="' + esc(q.t) + '" alt=""><div class="zbs-n" dir="auto">' + esc(q.n) + '</div><div class="zbs-p"><b>' + money(ex) + '</b> ج.م بدل <s>' + money(price(q)) + '</s></div><button type="button" class="zbs-a">أضف</button></div>'; }).join('') +
-      '</div><button type="button" class="zbs-go">كمّل للطلب</button><button type="button" class="zbs-no">لأ، كمّل بقطعة واحدة</button></div>';
+    var head = mode === 'half' ? 'عارف إن <b>القطعة التانية بنص التمن</b>؟ 🎁' : 'فاضلك قطعة و<b>التالتة مجاناً</b> 🎁';
+    var sub = mode === 'half' ? 'ضيف أي برفيوم تاني من الرجالي أو الحريمي، والأرخص فيهم بنص التمن. زي مثلاً:' : 'ضيف أي برفيوم من الرجالي أو الحريمي، والأرخص في التلاتة مجاناً. زي مثلاً:';
+    var g = p.x || 'mw', cols = [];
+    if (g.indexOf('m') >= 0) cols.push(['/collections/men', 'اختار من الرجالي']);
+    if (g.indexOf('w') >= 0) cols.push(['/collections/women', 'اختار من الحريمي']);
+    if (!cols.length) cols.push(['/collections/men', 'اختار من الرجالي']);
+    o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div><div class="zbs-h">' + head + '</div><div class="zbs-s">' + sub + '</div><div class="zbs-r zbs-ex">' +
+      c.map(function (q, i) { var ex = extraFor(after, price(q)); return '<a class="zbs-c" data-i="' + i + '" href="/products/' + encodeURIComponent(q.s) + '"><img src="' + esc(q.t) + '" alt=""><div class="zbs-n" dir="auto">' + esc(q.n) + '</div><div class="zbs-p"><b>' + money(ex) + '</b> ج.م بدل <s>' + money(price(q)) + '</s></div></a>'; }).join('') +
+      '</div><div class="zbs-cols">' + cols.map(function (x) { return '<button type="button" class="zbs-go" data-u="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="zbs-note">' + esc(p.n) + ' هتفضل في سلتك ✓</div>' +
+      '<button type="button" class="zbs-no">لأ، كمّل بقطعة واحدة</button></div>';
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(function () { o.classList.add('in'); });
-    var added = [];
+    var leaving = false;
+    function leave(url, ev) {
+      if (leaving) return; leaving = true; clarity(ev);
+      [].forEach.call(o.querySelectorAll('button,a'), function (b) { b.style.pointerEvents = 'none'; });
+      var t = o.querySelector('.zbs-note'); t.textContent = 'بنحط ' + p.n + ' في سلتك…';
+      addItem(p).then(function () {
+        refresh(); t.textContent = 'اتضافت ' + p.n + ' في سلتك ✓';
+        setTimeout(function () { closeSheet(); try { if (window.next && window.next.router) { window.next.router.push(url).then(function () { window.scrollTo(0, 0); }); return; } } catch (er) {} location.href = url; }, 450);
+      }, function () { leaving = false; closeSheet(); go(btn); });   // could not add: carry on like before
+    }
     o.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t === o) { clarity('sheet_close'); closeSheet(); return; }
       if (t.classList.contains('zbs-no')) { clarity('sheet_no'); try { sessionStorage.setItem('zbs-no', '1'); } catch (er) {} go(btn); return; }
-      if (t.classList.contains('zbs-go')) { clarity(added.length ? 'sheet_go_' + added.length : 'sheet_go_0'); go(btn); return; }
-      var card = t.closest('.zbs-c'); if (!card || !t.classList.contains('zbs-a')) return;
-      var q = c[+card.dataset.i], a = card.querySelector('.zbs-a');
-      if (card.classList.contains('on')) {
-        var it = added.filter(function (x) { return x.p === q; })[0]; if (!it) return;
-        a.textContent = '...'; removeItem(it.id).then(function () { added = added.filter(function (x) { return x !== it; }); card.classList.remove('on'); a.textContent = 'أضف'; upd(); refresh(); });
-      } else {
-        a.textContent = '...'; addItem(q).then(function (id) { clarity('sheet_add'); added.push({ p: q, id: id }); card.classList.add('on'); a.textContent = 'اتضافت ✓'; upd(); refresh(); }, function () { a.textContent = 'أضف'; });
-      }
-    });
-    function upd() { var n = added.length + 1; o.querySelector('.zbs-go').textContent = n === 1 ? 'كمّل للطلب' : 'كمّل للطلب بـ ' + (n === 2 ? 'قطعتين' : n + ' قطع'); o.querySelector('.zbs-no').style.display = added.length ? 'none' : ''; }
+      if (t.classList.contains('zbs-go')) { leave(t.dataset.u, /women/.test(t.dataset.u) ? 'sheet_pick_w' : 'sheet_pick_m'); return; }
+      var a = t.closest('a.zbs-c'); if (a) { ev.preventDefault(); ev.stopPropagation(); leave(a.getAttribute('href'), 'sheet_pick_ex'); }
+    }, true);
   }
 
   var lastPath = '';
