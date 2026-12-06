@@ -18,7 +18,38 @@
   var C887284c = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@887284c92298b07d90b51358d7588cfc8bab0f7d/bottles/';
   var C19f3976 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@19f3976c2f03cd26b342f4dfc2d59ef69ec6eb86/bottles/';
   var C3d05672 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@3d05672f2b1c5fbdb082443b06f948cf7d1956d4/bottles/';
+  var C0dbff3b = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@0dbff3b434e4f382173cff901bff93fd2adc929a/bottles/';
   var B = {
+    "Her": { id: '1796531816794560479', b: C0dbff3b + 'Her-bottle.webp', bg: C0dbff3b + 'Her-bg.webp', s: C0dbff3b + 'Her-bottle-s.webp', x: 240 / 1080, y: 286 / 1080, w: 600 / 1080, h: 520 / 1080 },
+    "Shine": { id: '1796531831595652799', b: C0dbff3b + 'Shine-bottle.webp', bg: C0dbff3b + 'Shine-bg.webp', s: C0dbff3b + 'Shine-bottle-s.webp', x: 240 / 1080, y: 401 / 1080, w: 600 / 1080, h: 405 / 1080 },
+    "BlackXS": { id: '1796531845939315947', b: C0dbff3b + 'BlackXS-bottle.webp', bg: C0dbff3b + 'BlackXS-bg.webp', s: C0dbff3b + 'BlackXS-bottle-s.webp', x: 260 / 1080, y: 176 / 1080, w: 560 / 1080, h: 630 / 1080 },
+    "Cartier": { id: '1796531859504416229', b: C0dbff3b + 'Cartier-bottle.webp', bg: C0dbff3b + 'Cartier-bg.webp', s: C0dbff3b + 'Cartier-bottle-s.webp', x: 282 / 1080, y: 176 / 1080, w: 517 / 1080, h: 630 / 1080 },
+    "vict": { id: '1796531872981040073', b: C0dbff3b + 'vict-bottle.webp', bg: C0dbff3b + 'vict-bg.webp', s: C0dbff3b + 'vict-bottle-s.webp', x: 240 / 1080, y: 335 / 1080, w: 600 / 1080, h: 471 / 1080 },
+    "Pink": { id: '1796531886483551364', b: C0dbff3b + 'Pink-bottle.webp', bg: C0dbff3b + 'Pink-bg.webp', s: C0dbff3b + 'Pink-bottle-s.webp', x: 240 / 1080, y: 283 / 1080, w: 600 / 1080, h: 523 / 1080 },
+    "mywayminisize": { id: '1796531900201021562', b: C0dbff3b + 'mywayminisize-bottle.webp', bg: C0dbff3b + 'mywayminisize-bg.webp', s: C0dbff3b + 'mywayminisize-bottle-s.webp', x: 390 / 1080, y: 251 / 1080, w: 300 / 1080, h: 555 / 1080 },
+    "MyWay": { id: '1796531914200268543', b: C0dbff3b + 'MyWay-bottle.webp', bg: C0dbff3b + 'MyWay-bg.webp', s: C0dbff3b + 'MyWay-bottle-s.webp', x: 240 / 1080, y: 287 / 1080, w: 600 / 1080, h: 519 / 1080 },
+    "BadBoyCobalt": { id: '1796531930103164147', b: C0dbff3b + 'BadBoyCobalt-bottle.webp', bg: C0dbff3b + 'BadBoyCobalt-bg.webp', s: C0dbff3b + 'BadBoyCobalt-bottle-s.webp', x: 287 / 1080, y: 176 / 1080, w: 507 / 1080, h: 630 / 1080 },
+    "Burberry": { id: '1796531943583085103', b: C0dbff3b + 'Burberry-bottle.webp', bg: C0dbff3b + 'Burberry-bg.webp', s: C0dbff3b + 'Burberry-bottle-s.webp', x: 240 / 1080, y: 429 / 1080, w: 600 / 1080, h: 377 / 1080 },
+    "adore": { id: '1796531957117122090', b: C0dbff3b + 'adore-bottle.webp', bg: C0dbff3b + 'adore-bg.webp', s: C0dbff3b + 'adore-bottle-s.webp', x: 340 / 1080, y: 176 / 1080, w: 400 / 1080, h: 630 / 1080 },
+    "Invictus0": { id: '1796531970633008604', b: C0dbff3b + 'Invictus0-bottle.webp', bg: C0dbff3b + 'Invictus0-bg.webp', s: C0dbff3b + 'Invictus0-bottle-s.webp', x: 359 / 1080, y: 272 / 1080, w: 363 / 1080, h: 534 / 1080 },
+    "miniArmaniCode": { id: '1796531984595507991', b: C0dbff3b + 'miniArmaniCode-bottle.webp', bg: C0dbff3b + 'miniArmaniCode-bg.webp', s: C0dbff3b + 'miniArmaniCode-bottle-s.webp', x: 405 / 1080, y: 230 / 1080, w: 270 / 1080, h: 576 / 1080 },
+    "Libre0": { id: '1796531999614336192', b: C0dbff3b + 'Libre0-bottle.webp', bg: C0dbff3b + 'Libre0-bg.webp', s: C0dbff3b + 'Libre0-bottle-s.webp', x: 252 / 1080, y: 176 / 1080, w: 577 / 1080, h: 630 / 1080 },
+    "Blackxsmini": { id: '1796532013476740659', b: C0dbff3b + 'Blackxsmini-bottle.webp', bg: C0dbff3b + 'Blackxsmini-bg.webp', s: C0dbff3b + 'Blackxsmini-bottle-s.webp', x: 412 / 1080, y: 411 / 1080, w: 256 / 1080, h: 395 / 1080 },
+    "laFolie": { id: '1796532027121392794', b: C0dbff3b + 'laFolie-bottle.webp', bg: C0dbff3b + 'laFolie-bg.webp', s: C0dbff3b + 'laFolie-bottle-s.webp', x: 240 / 1080, y: 458 / 1080, w: 600 / 1080, h: 348 / 1080 },
+    "Gardenia": { id: '1796532040848664797', b: C0dbff3b + 'Gardenia-bottle.webp', bg: C0dbff3b + 'Gardenia-bg.webp', s: C0dbff3b + 'Gardenia-bottle-s.webp', x: 247 / 1080, y: 176 / 1080, w: 586 / 1080, h: 630 / 1080 },
+    "Phantom": { id: '1796532054336891663', b: C0dbff3b + 'Phantom-bottle.webp', bg: C0dbff3b + 'Phantom-bg.webp', s: C0dbff3b + 'Phantom-bottle-s.webp', x: 240 / 1080, y: 322 / 1080, w: 600 / 1080, h: 484 / 1080 },
+    "Acqua0": { id: '1796532068068358053', b: C0dbff3b + 'Acqua0-bottle.webp', bg: C0dbff3b + 'Acqua0-bg.webp', s: C0dbff3b + 'Acqua0-bottle-s.webp', x: 421 / 1080, y: 354 / 1080, w: 238 / 1080, h: 452 / 1080 },
+    "ManceraCedratBoiseIntense": { id: '1796532081983826816', b: C0dbff3b + 'ManceraCedratBoiseIntense-bottle.webp', bg: C0dbff3b + 'ManceraCedratBoiseIntense-bg.webp', s: C0dbff3b + 'ManceraCedratBoiseIntense-bottle-s.webp', x: 290 / 1080, y: 176 / 1080, w: 501 / 1080, h: 630 / 1080 },
+    "Baccarat04": { id: '1796532096505087503', b: C0dbff3b + 'Baccarat04-bottle.webp', bg: C0dbff3b + 'Baccarat04-bg.webp', s: C0dbff3b + 'Baccarat04-bottle-s.webp', x: 451 / 1080, y: 304 / 1080, w: 179 / 1080, h: 502 / 1080 },
+    "Guccibambo0": { id: '1796532109958155840', b: C0dbff3b + 'Guccibambo0-bottle.webp', bg: C0dbff3b + 'Guccibambo0-bg.webp', s: C0dbff3b + 'Guccibambo0-bottle-s.webp', x: 287 / 1080, y: 267 / 1080, w: 507 / 1080, h: 539 / 1080 },
+    "invonx": { id: '1796532123459253644', b: C0dbff3b + 'invonx-bottle.webp', bg: C0dbff3b + 'invonx-bg.webp', s: C0dbff3b + 'invonx-bottle-s.webp', x: 240 / 1080, y: 266 / 1080, w: 600 / 1080, h: 540 / 1080 },
+    "SpicebombNightVision": { id: '1796532137097351662', b: C0dbff3b + 'SpicebombNightVision-bottle.webp', bg: C0dbff3b + 'SpicebombNightVision-bg.webp', s: C0dbff3b + 'SpicebombNightVision-bottle-s.webp', x: 240 / 1080, y: 266 / 1080, w: 600 / 1080, h: 540 / 1080 },
+    "GrandSoirMiniSize": { id: '1796532150772314190', b: C0dbff3b + 'GrandSoirMiniSize-bottle.webp', bg: C0dbff3b + 'GrandSoirMiniSize-bg.webp', s: C0dbff3b + 'GrandSoirMiniSize-bottle-s.webp', x: 407 / 1080, y: 176 / 1080, w: 267 / 1080, h: 630 / 1080 },
+    "Million0": { id: '1796532164350406321', b: C0dbff3b + 'Million0-bottle.webp', bg: C0dbff3b + 'Million0-bg.webp', s: C0dbff3b + 'Million0-bottle-s.webp', x: 380 / 1080, y: 219 / 1080, w: 320 / 1080, h: 587 / 1080 },
+    "Exclusif": { id: '1796532179132203325', b: C0dbff3b + 'Exclusif-bottle.webp', bg: C0dbff3b + 'Exclusif-bg.webp', s: C0dbff3b + 'Exclusif-bottle-s.webp', x: 240 / 1080, y: 191 / 1080, w: 600 / 1080, h: 615 / 1080 },
+    "Ivory": { id: '1796532192914314655', b: C0dbff3b + 'Ivory-bottle.webp', bg: C0dbff3b + 'Ivory-bg.webp', s: C0dbff3b + 'Ivory-bottle-s.webp', x: 240 / 1080, y: 399 / 1080, w: 600 / 1080, h: 407 / 1080 },
+    "kayvan": { id: '1796532206391822731', b: C0dbff3b + 'kayvan-bottle.webp', bg: C0dbff3b + 'kayvan-bg.webp', s: C0dbff3b + 'kayvan-bottle-s.webp', x: 379 / 1080, y: 176 / 1080, w: 323 / 1080, h: 630 / 1080 },
+    "Marshmallow": { id: '1796532219899024231', b: C0dbff3b + 'Marshmallow-bottle.webp', bg: C0dbff3b + 'Marshmallow-bg.webp', s: C0dbff3b + 'Marshmallow-bottle-s.webp', x: 380 / 1080, y: 176 / 1080, w: 320 / 1080, h: 630 / 1080 },
     "TheOneforMenEaudeParfumDolceGabbana": { id: '1796531326411525984', b: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bottle.webp', bg: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bg.webp', s: C3d05672 + 'TheOneforMenEaudeParfumDolceGabbana-bottle-s.webp', x: 240 / 1080, y: 332 / 1080, w: 600 / 1080, h: 474 / 1080 },
     "borninroma": { id: '1796531340912488146', b: C3d05672 + 'borninroma-bottle.webp', bg: C3d05672 + 'borninroma-bg.webp', s: C3d05672 + 'borninroma-bottle-s.webp', x: 240 / 1080, y: 300 / 1080, w: 600 / 1080, h: 506 / 1080 },
     "icon": { id: '1796524636019084496', b: C19f3976 + 'icon-bottle.webp', bg: C19f3976 + 'icon-bg.webp', s: C19f3976 + 'icon-bottle-s.webp', x: 240 / 1080, y: 255 / 1080, w: 600 / 1080, h: 551 / 1080 },
@@ -168,7 +199,7 @@
     '.zbf-p>img{width:100%;height:100%;display:block;transform-origin:50% 0}' +
     '.zbf-in{animation:zbfIn 1s cubic-bezier(.2,.8,.3,1) 1}' +
     '@keyframes zbfIn{0%{transform:scale(.92)}60%{transform:scale(1.025)}100%{transform:none}}' +
-    '.zbf-c{position:absolute;pointer-events:none;z-index:2;opacity:0;transform-origin:50% 0;transition:transform .18s ease-out,filter .25s;max-width:none}' +
+    '.zbf-c{position:absolute;pointer-events:none;z-index:2;opacity:0;transform-origin:50% 0;transition:transform .18s ease-out,filter .25s;max-width:none;background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;object-fit:fill!important}' +
     '.zbf-c.zbf-pop,.zbf-c.zbf-up{opacity:1}' +
     '.zbf-c.zbf-up{transform:scale(1.03);filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}' +
     '.zbf-c.zbf-pop{animation:zbfPop .75s cubic-bezier(.2,.8,.3,1) 1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}' +
@@ -195,16 +226,24 @@
     });
   }, { threshold: .6 }) : null;
   document.addEventListener('animationend', function (e) { var c = e.target; if (c.classList && c.classList.contains('zbf-pop')) { c.classList.remove('zbf-pop'); c.classList.add('zbf-up'); } });
+  function placeC(i, c, d) { var W = i.offsetWidth, H = i.offsetHeight; c.style.left = i.offsetLeft + d.x * W + 'px'; c.style.top = i.offsetTop + d.y * H + 'px'; c.style.width = d.w * W + 'px'; c.style.height = d.h * H + 'px'; }
   function cards() {
+    // the theme reuses a card for another product (Best Sellers / lists): drop a layer whose picture changed, keep the others on size
+    [].forEach.call(document.querySelectorAll('img[data-zbfc]'), function (i) {
+      var d = byId(i.currentSrc || i.src), c = i._zbfc;
+      if (!d || d.id !== i.dataset.zbfc || !i.isConnected) { if (c && c.parentNode) c.parentNode.removeChild(c); i._zbfc = null; delete i.dataset.zbfc; return; }
+      if (c && c.isConnected) placeC(i, c, d);
+    });
+    [].forEach.call(document.querySelectorAll('.zbf-c'), function (c) { var i = c._zbfi; if (!i || !i.isConnected || i._zbfc !== c || c.parentNode !== i.parentElement) c.parentNode.removeChild(c); });
     [].forEach.call(document.querySelectorAll('img'), function (i) {
       if (i.dataset.zbfc || i.classList.contains('zbf-c') || i.offsetWidth < 60 || i.closest('.p_gallery_container,[data-cart],#zop,.zbf-wrap,#zcap-st,.zcm-fly')) return;
-      var d = byId(i.currentSrc || i.src); if (!d || !i.complete) return;
-      i.dataset.zbfc = '1';
+      var d = byId(i.currentSrc || i.src); if (!d || !i.complete || !i.naturalWidth || +getComputedStyle(i).opacity < .98) return;
+      i.dataset.zbfc = d.id;
       var par = i.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
       var c = new Image(); c.alt = ''; c.className = 'zbf-c'; c.src = d.s;
       c.decode().then(function () {
-        var W = i.offsetWidth, H = i.offsetHeight;
-        c.style.left = i.offsetLeft + d.x * W + 'px'; c.style.top = i.offsetTop + d.y * H + 'px'; c.style.width = d.w * W + 'px'; c.style.height = d.h * H + 'px';
+        if (i.dataset.zbfc !== d.id || byId(i.currentSrc || i.src) !== d || !i.isConnected) return;   // picture changed while loading
+        placeC(i, c, d); c._zbfi = i;
         par.appendChild(c); i._zbfc = c;
         if (io) io.observe(c); else c.classList.add('zbf-up');
       }, function () { });
