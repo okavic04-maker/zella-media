@@ -27,7 +27,14 @@
   var Cd183ed9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@d183ed980844bf040912896f92f26695abc43b3d/bottles/';
   var C1c6d279 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@1c6d2797bce727a8db6f5af47b067c8c865c8d8c/bottles/';
   var C01f45e9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@01f45e9304808630ff10c88f705b74b1660fe652/bottles/';
+  var Cc6d94a1 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@c6d94a1737a18420dae4c473135c20259eaef51e/bottles/';
   var B = {
+    "scent0": { id: '1796584169505022933', b: Cc6d94a1 + 'scent0-bottle.webp', bg: Cc6d94a1 + 'scent0-bg.webp', s: Cc6d94a1 + 'scent0-bottle-s.webp', x: 261 / 1080, y: 176 / 1080, w: 559 / 1080, h: 630 / 1080 },
+    "bvg": { id: '1796584184492988460', b: Cc6d94a1 + 'bvg-bottle.webp', bg: Cc6d94a1 + 'bvg-bg.webp', s: Cc6d94a1 + 'bvg-bottle-s.webp', x: 240 / 1080, y: 262 / 1080, w: 600 / 1080, h: 544 / 1080 },
+    "clubarmaf": { id: '1796584198254119255', b: Cc6d94a1 + 'clubarmaf-bottle.webp', bg: Cc6d94a1 + 'clubarmaf-bg.webp', s: Cc6d94a1 + 'clubarmaf-bottle-s.webp', x: 240 / 1080, y: 292 / 1080, w: 600 / 1080, h: 514 / 1080 },
+    "Nightselect": { id: '1796584212079178592', b: Cc6d94a1 + 'Nightselect-bottle.webp', bg: Cc6d94a1 + 'Nightselect-bg.webp', s: Cc6d94a1 + 'Nightselect-bottle-s.webp', x: 245 / 1080, y: 176 / 1080, w: 590 / 1080, h: 630 / 1080 },
+    "the1women": { id: '1796584225918096708', b: Cc6d94a1 + 'the1women-bottle.webp', bg: Cc6d94a1 + 'the1women-bg.webp', s: Cc6d94a1 + 'the1women-bottle-s.webp', x: 241 / 1080, y: 510 / 1080, w: 599 / 1080, h: 296 / 1080 },
+    "Decadence": { id: '1796584239694105252', b: Cc6d94a1 + 'Decadence-bottle.webp', bg: Cc6d94a1 + 'Decadence-bg.webp', s: Cc6d94a1 + 'Decadence-bottle-s.webp', x: 250 / 1080, y: 382 / 1080, w: 608 / 1080, h: 304 / 1080 },
     "olympeahigh": { id: '1796568823131222697', b: C01f45e9 + 'olympeahigh-bottle.webp', bg: C01f45e9 + 'olympeahigh-bg.webp', s: C01f45e9 + 'olympeahigh-bottle-s.webp', x: 240 / 1080, y: 351 / 1080, w: 600 / 1080, h: 455 / 1080 },
     "siblack1": { id: '1796568836620570292', b: C01f45e9 + 'siblack1-bottle.webp', bg: C01f45e9 + 'siblack1-bg.webp', s: C01f45e9 + 'siblack1-bottle-s.webp', x: 260 / 1080, y: 176 / 1080, w: 560 / 1080, h: 630 / 1080 },
     "Absolujpg": { id: '1796568850189836497', b: C01f45e9 + 'Absolujpg-bottle.webp', bg: C01f45e9 + 'Absolujpg-bg.webp', s: C01f45e9 + 'Absolujpg-bottle-s.webp', x: 399 / 1080, y: 176 / 1080, w: 282 / 1080, h: 630 / 1080 },
