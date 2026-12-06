@@ -19,7 +19,10 @@
   var C19f3976 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@19f3976c2f03cd26b342f4dfc2d59ef69ec6eb86/bottles/';
   var C3d05672 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@3d05672f2b1c5fbdb082443b06f948cf7d1956d4/bottles/';
   var C0dbff3b = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@0dbff3b434e4f382173cff901bff93fd2adc929a/bottles/';
+  var Ca5af65d = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@a5af65da966f0e8ed7fdfe3586d24db81354b029/bottles/';
   var B = {
+    "pureblack": { id: '1796533671183294580', b: Ca5af65d + 'pureblack-bottle.webp', bg: Ca5af65d + 'pureblack-bg.webp', s: Ca5af65d + 'pureblack-bottle-s.webp', x: 240 / 1080, y: 362 / 1080, w: 600 / 1080, h: 444 / 1080 },
+    "hugos": { id: '1796533684701107152', b: Ca5af65d + 'hugos-bottle.webp', bg: Ca5af65d + 'hugos-bg.webp', s: Ca5af65d + 'hugos-bottle-s.webp', x: 240 / 1080, y: 185 / 1080, w: 600 / 1080, h: 621 / 1080 },
     "Her": { id: '1796531816794560479', b: C0dbff3b + 'Her-bottle.webp', bg: C0dbff3b + 'Her-bg.webp', s: C0dbff3b + 'Her-bottle-s.webp', x: 240 / 1080, y: 286 / 1080, w: 600 / 1080, h: 520 / 1080 },
     "Shine": { id: '1796531831595652799', b: C0dbff3b + 'Shine-bottle.webp', bg: C0dbff3b + 'Shine-bg.webp', s: C0dbff3b + 'Shine-bottle-s.webp', x: 240 / 1080, y: 401 / 1080, w: 600 / 1080, h: 405 / 1080 },
     "BlackXS": { id: '1796531845939315947', b: C0dbff3b + 'BlackXS-bottle.webp', bg: C0dbff3b + 'BlackXS-bg.webp', s: C0dbff3b + 'BlackXS-bottle-s.webp', x: 260 / 1080, y: 176 / 1080, w: 560 / 1080, h: 630 / 1080 },
