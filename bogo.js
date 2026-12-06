@@ -25,7 +25,7 @@ shipBox.style.display = 'none';}var free = Math.floor(count / STEP);var tiers = 
 + (count===1
 ? 'ضيف <b>قطعة</b> كمان وخدها <b>بنص التمن</b> 🏷️<br><span class="zb-sub">أو ضيف قطعتين وخد <b>التالتة مجاناً</b> 🎁</span>'
 : left===1
-? 'خد <b>التالتة مجاناً</b>، ضيف قطعة كمان وهتبقى ببلاش 🎁'
+? 'ضيف قطعة كمان وخد <b>التالتة مجاناً</b> 🎁'
 : left===2
 ? 'ضيف <b>قطعتين</b> كمان و<b>واحدة منهم مجاناً</b> 🎁'
 : 'اشتري <b>قطعتين</b> كمان وخد <b>التالتة مجاناً</b> 🎁');var dots = '';for (var k = 1; k <= tiers; k++){dots += '<span class="zb-dot' + (free >= k ? ' on' : '') + '" style="right:' + (k / tiers * 100) + '%">' + k + '</span>';if (free >= k) dots += '<span class="zb-seg" style="right:' + ((k - 0.5) / tiers * 100) + '%">عرض اكتمل ✓</span>';}if (halfOn) dots += '<span class="zb-seg zb-seg-half" style="right:' + (pct / 2) + '%">خصم 50%</span>';var next = count > 0
