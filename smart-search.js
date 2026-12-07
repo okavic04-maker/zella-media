@@ -403,7 +403,7 @@
   }
   // scent words -> note ids of notes.json (Fragrantica ids). [words, label, ids, weight of a heavy note against "fresh"]
   var SCENTS = [
-    ['فانيليا|فانيلا|فانيلي|vanilla|vanille', 'فانيليا', [74]],
+    ['فانيليا|فانيلا|فانيلي|فانليا|فنليا|فانلا|vanilla|vanille', 'فانيليا', [74]],
     ['عود|oud|agarwood', 'عود', [114, 697, 760, 777]],
     ['مسك|misk|musk', 'مسك', [4, 25]],
     ['عنبر|امبر|amber|ambergris', 'عنبر', [54, 524, 691, 562, 563, 1457]],
