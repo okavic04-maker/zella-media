@@ -214,6 +214,22 @@
   // the theme gives the address field no icon: a house (the pin is already on the governorate, like most Egyptian stores)
   var ZF_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
   function zNum(x) { return +String(x || '').replace(/[^\d.]/g, '') || 0; }
+  // 2026-12-07 (owner): on /checkout the theme shows the total BEFORE the offer discount (2430) and «شحن مجاني» for a moment, and only
+  // after its POST coupons/validate answers it writes the real total (1680). html.zck-tw hides the total + the count/shipping line until
+  // that answer (+150 ms), 5 s max; set again on an in-site move to /checkout.
+  var zTw = { t: 0, path: '' };
+  function zTwOn() { document.documentElement.classList.add('zck-tw'); clearTimeout(zTw.t); zTw.t = setTimeout(zTwOff, 5000); }
+  function zTwOff() { clearTimeout(zTw.t); document.documentElement.classList.remove('zck-tw'); }
+  function zTwDone(u) { if (/\/coupons\/validate/.test(u || '')) { clearTimeout(zTw.t); zTw.t = setTimeout(zTwOff, 150); } }
+  (function () {
+    var st = document.createElement('style'); st.id = 'zck-tw-css';
+    st.textContent = 'html.zck-tw button.checkout_mobile_total_toggle>span.shrink-0,html.zck-tw button.checkout_mobile_total_toggle .text-xs.text-gray-500,html.zck-tw .checkout_order_summary_toggle>span.shrink-0{visibility:hidden}';
+    (document.head || document.documentElement).appendChild(st);
+    var xo = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { this.addEventListener('loadend', function () { zTwDone(String(u)); }); return xo.apply(this, arguments); };
+    if (window.fetch) { var fo = window.fetch; window.fetch = function (i) { var u = typeof i === 'string' ? i : i && i.url; var r = fo.apply(this, arguments); r.then(function () { zTwDone(u); }, function () { zTwDone(u); }); return r; }; }
+    function chk() { var p = location.pathname, on = /^\/checkout/.test(p); if (on && zTw.path !== p) zTwOn(); if (!on) zTwOff(); zTw.path = on ? p : ''; }
+    chk(); setInterval(chk, 100);
+  })();
   function zOk() {
     ZF.forEach(function (f) {
       var i = document.getElementById(f[0]); if (!i || !i.parentElement.classList.contains('zckf-w')) return;
@@ -270,7 +286,9 @@
     var cnt = tg && tg.querySelector('.text-xs.text-gray-500');
     if (cnt) {
       if (!cnt.dataset.zh || cnt.innerHTML !== cnt.dataset.zh) cnt.dataset.zq = zNum(cnt.textContent) || cnt.dataset.zq || 1;
-      var q = +cnt.dataset.zq;
+      // pieces = the qty badges of the item rows (owner saw «قطعتين» with 3 pieces: our text replaced React's node, so its later count never showed)
+      var qs = 0; [].forEach.call(rows, function (li) { var b = li.querySelector('a>span.absolute'); qs += b ? (zNum(b.textContent) || 1) : 1; });
+      var q = qs || +cnt.dataset.zq;
       var pcs = q === 1 ? 'قطعة واحدة' : q === 2 ? 'قطعتين' : q + ' قطع';
       var sh = ship === 0 ? '<span class="zckt-free">شحن مجاني</span>' : ship ? 'الشحن ' + ship + ' ج.م' : '';
       var h = pcs + (sh ? ' · ' + sh : '');   // savings: checkout-bundles.js already shows «وفّرت مع العرض» under the price
