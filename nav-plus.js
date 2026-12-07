@@ -162,7 +162,11 @@
     p.classList.add('zgl-moved');
     if (!mine) { mine = document.createElement('div'); mine.id = 'zgl2'; mine.onclick = function () { mine.classList.toggle('open'); }; }
     if (mine.dataset.t !== txt) { mine.textContent = txt; mine.dataset.t = txt; mine.classList.remove('open'); }
-    if (mine.previousElementSibling !== btns) btns.after(mine);
+    // 2026-12-07: unbox.js #zub-pp (and offer-pick #zop under it) also want the spot right under the buttons; they moved each other
+    // every ~400 ms on Sauvage (owner's phone: video card + line kept jumping). The line now goes AFTER them.
+    var at = btns, nx = btns.nextElementSibling;
+    while (nx && (nx === mine || nx.id === 'zub-pp' || nx.id === 'zop')) { if (nx !== mine) at = nx; nx = nx.nextElementSibling; }
+    if (mine.previousElementSibling !== at) at.after(mine);
   }
   setInterval(tick, 400); tick();
 })();
