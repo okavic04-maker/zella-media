@@ -100,7 +100,7 @@
     '#zbs .zbs-g{width:42px;height:5px;border-radius:9px;background:#e2e8f0;margin:0 auto 10px}' +
     '#zbs .zbs-me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e2e8f0;border-radius:14px}' +
     '#zbs .zbs-im{position:relative;width:54px;height:54px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 70%,#fde7c7,#f4efe8 70%);display:flex;align-items:center;justify-content:center}' +
-    '#zbs .zbs-im img{width:86%;height:86%;object-fit:contain}#zbs .zbs-im img.zth{width:100%;height:100%;object-fit:cover;border-radius:12px}' +
+    '#zbs .zbs-im{overflow:hidden}#zbs .zbs-im img.zth{width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform:scale(1.6)}' +
     '#zbs .zbs-ok{position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#14b8a6;color:#fff;font:800 12px/20px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;transform:scale(0);transition:transform .35s .35s cubic-bezier(.2,.9,.3,1.6)}#zbs-o.in .zbs-ok{transform:scale(1)}' +
     '#zbs .zbs-mn{font-size:13px;font-weight:800;color:#0f172a;unicode-bidi:plaintext;text-align:right}#zbs .zbs-ms{font-size:11.5px;color:#64748b}#zbs .zbs-mp{margin-right:auto;font-weight:800;font-size:14px;white-space:nowrap}' +
     '#zbs .zbs-pr{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#f0fdfa);border:1px solid #fde7c7}' +
@@ -116,7 +116,7 @@
     '#zbs .zbs-r{display:flex;gap:8px;padding:8px 0 2px}' +
     '#zbs .zbs-c{flex:1 1 0;min-width:0;border:1px solid #e2e8f0;border-radius:14px;padding:7px;text-align:center;position:relative;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s,border-color .2s,box-shadow .2s}' +
     '#zbs-o.in .zbs-c{opacity:1;transform:none}#zbs-o.in .zbs-c:nth-child(1){transition-delay:.3s}#zbs-o.in .zbs-c:nth-child(2){transition-delay:.4s}#zbs-o.in .zbs-c:nth-child(3){transition-delay:.5s}' +
-    '#zbs .zbs-c .zbs-im{width:auto;height:62px;border-radius:10px}#zbs .zbs-c .zbs-im img{height:90%;width:auto;max-width:100%}' +
+    '#zbs .zbs-c .zbs-im{width:auto;height:78px;border-radius:10px}' +
     '#zbs .zbs-n{font-size:10.5px;font-weight:700;margin:5px 0 2px;height:28px;overflow:hidden;line-height:1.3;color:#0f172a;unicode-bidi:plaintext;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
     '#zbs .zbs-p{font-size:12px;font-weight:800;color:#f97316}#zbs .zbs-p s{color:#94a3b8;font-weight:400;font-size:10px;margin-right:3px}' +
     '#zbs .zbs-add{display:block;width:100%;margin-top:7px;height:32px;border-radius:10px;border:1.5px solid #0f172a;background:#fff;color:#0f172a;font:800 12.5px Almarai,inherit;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s}' +
@@ -128,7 +128,7 @@
     '#zbs .zbs-buy i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px}#zbs .zbs-buy.bump{animation:zbsBump .4s}@keyframes zbsBump{50%{transform:scale(1.05)}}' +
     '#zbs .zbs-alt{display:block;width:100%;margin-top:8px;height:42px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:800 14px Almarai,inherit;color:#0f172a;cursor:pointer}' +
     '#zbs .zbs-busy{opacity:.6;pointer-events:none}' +
-    '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly img{width:80%;height:80%;object-fit:contain}' +
+    '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform:scale(1.6)}' +
     '.zbs-cf{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2147483001;animation:zbsCf .9s ease-out forwards}@keyframes zbsCf{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){#zbs,#zbs .zbs-c,#zbs .zbs-fl{transition:none!important}#zbs .zbs-buy:after{animation:none}}';
   function css() { if (document.getElementById('znudge-css')) return; var s = document.createElement('style'); s.id = 'znudge-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -197,7 +197,7 @@
   /* ---------- B) question before the checkout ---------- */
   var sheet = { pass: false, cart: null };
   function curProduct(list) { var m = location.pathname.match(/^\/products\/([^/?#]+)/); if (!m) return null; var s = decodeURIComponent(m[1]).toLowerCase(); return list.filter(function (p) { return p.s.toLowerCase() === s; })[0] || null; }
-  function prefetch() { if (!/^\/products\//.test(location.pathname)) return; loadList(); loadNotes(); getCart().then(function (c) { sheet.cart = c; }); }
+  function prefetch() { if (!/^\/products\//.test(location.pathname)) return; loadList(); loadNotes(); getCart().then(function (c) { sheet.cart = c; setTimeout(warm, 300); }); }
   function closeSheet() { var o = document.getElementById('zbs-o'); if (!o) return; o.classList.remove('in'); setTimeout(function () { o.remove(); }, 220); document.documentElement.style.overflow = ''; }
   function go(btn) { closeSheet(); sheet.pass = true; try { btn.click(); } finally { setTimeout(function () { sheet.pass = false; }, 0); } }
   document.addEventListener('click', function (e) {
@@ -217,8 +217,15 @@
   }, true);
   // owner 2026-12-07 («ابنيها»): the sheet is about FINISHING the order. Top = his perfume ✓, offer steps bar (طلبك ← التانية بنص التمن ← التالتة مجاناً),
   // 3 perfumes with a one-tap «+» (really added to the cart, picture flies in, total + «وفّرت» update), big «إتمام الطلب · N قطع», then «استمر في التسوق».
-  var BOT = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@main/bottles/';
-  function pic(q) { return '<img alt="" src="' + BOT + encodeURIComponent(q.s) + '-bottle-s.webp" onerror="this.onerror=null;this.className=\'zth\';this.src=\'' + esc(q.t).replace(/'/g, '') + '\'">'; }
+  // pictures = the product's own picture (always there, fast CDN), zoomed on the bottle; bottle cut-outs were missing for some products (blank boxes)
+  function pic(q) { return '<img alt="" class="zth" decoding="async" src="' + esc(q.t) + '">'; }
+  var pre = {};
+  function preload(list) { list.forEach(function (q) { if (q && q.t && !pre[q.t]) { pre[q.t] = 1; var im = new Image(); im.src = q.t; } }); }
+  function warm() {   // product page: get the 3 suggestions' pictures (and this perfume's) ready before the sheet opens
+    var list = window.__zNudgeList, p = list && curProduct(list); if (!p || !sheet.cart) return;
+    var skip = {}; offerState(sheet.cart, list); sheet.cart.forEach(function (x) { skip[x.product_id] = 1; }); skip[p.i] = 1;
+    preload([p].concat(picks(p, list, skip, window.__zNudgeNotes, 3)));
+  }
   function openSheet(btn, p, mode, after, c) {
     css(); clarity('sheet_show_' + mode); try { sessionStorage.setItem('zbs-no', '1'); } catch (er) {}   // once per visit
     var o = document.createElement('div'); o.id = 'zbs-o';
@@ -293,7 +300,7 @@
     else if (/^\/checkout/.test(p)) { var el = document.getElementById('zbump'), btn = orderBtn(); if (el && btn && btn.previousElementSibling !== el) btn.parentNode.insertBefore(el, btn); if (!el && Date.now() - bump.last > 5000) bumpRender(); }
   }, 700);
   if (/^\/checkout/.test(location.pathname)) restoreForm();
-  loadList().then(function (l) { window.__zNudgeList = l; }); loadNotes().then(function (n) { window.__zNudgeNotes = n; });
+  Promise.all([loadList(), loadNotes()]).then(function (r) { window.__zNudgeList = r[0]; window.__zNudgeNotes = r[1]; warm(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) prefetch(); });
   window.addEventListener('pageshow', prefetch);
   setInterval(function () { if (/^\/products\//.test(location.pathname)) getCart().then(function (c) { sheet.cart = c; }); }, 8000);
