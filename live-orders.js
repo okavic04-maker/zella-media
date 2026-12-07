@@ -32,7 +32,7 @@
       '#zlive .zl-a{font-size:11.5px;color:#64748b}#zlive .zl-a b{color:#0f172a;font-weight:800}' +
       '#zlive .zl-p{font-size:12.5px;font-weight:800;color:#0f172a;max-width:250px;overflow:hidden;text-overflow:ellipsis}' +
       '#zlive .zl-p span{unicode-bidi:plaintext}' +
-      '#zlive .zl-w{color:#14b8a6}' +
+      '#zlive .zl-c{display:inline-block;font-size:10px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:999px;padding:2px 7px;margin-left:5px;vertical-align:1px}' +
       '#zlive .zl-d{display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-left:4px;vertical-align:middle;animation:zlPing 1.6s infinite}' +
       '@keyframes zlPing{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 5px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}' +
       '@media (min-width:768px){#zlive{bottom:24px!important}}' +
@@ -93,12 +93,14 @@
       if (ps && !ownDone[ps] && OWN[ps] && OWN[ps].length) {
         cur = Object.assign({}, OWN[ps][0], { slug: ps, own: 1 }); ownDone[ps] = 1; try { sessionStorage.setItem('zlive-own', JSON.stringify(ownDone)); } catch (e) { }
       } else { cur = L[i % L.length]; i++; if (ps && has(cur, ps) && L.length > 1) { cur = L[i % L.length]; i++; } try { sessionStorage.setItem('zlive-i', i % L.length); } catch (e) { } }
-      var fresh = Date.now() - new Date(cur.t) < 3 * 36e5, w = (fresh ? '<i class="zl-d"></i>' : '') + '<span class="zl-w">' + when(cur.t) + '</span>';
+      // owner 2026-12-07 (wording 3): no time at all (customers must not learn how often orders come) — a «أوردر جديد ✓» chip instead
+      var chip = '<span class="zl-c">أوردر جديد ✓</span>', who = 'اختيار <b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov);
+      var pname = cur.pn; if (cur.own) { var h1 = document.querySelector('.p_details_container h1, main h1'); if (h1 && h1.textContent.trim()) pname = h1.textContent.trim(); }
       box.innerHTML = '<div class="zl-im"><div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' +
         (cur.n > 1 && !cur.own ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
         (cur.own
-          ? '<div class="zl-t"><div class="zl-a">البرفيوم ده اتطلب ' + w + '</div><div class="zl-p">✓ <b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov) + '</div></div>'
-          : '<div class="zl-t"><div class="zl-a">أوردر جديد من <b>' + esc(cur.fn) + '</b> · ' + esc(cur.gov) + '</div><div class="zl-p"><span>' + esc(cur.pn) + '</span> · ' + w + '</div></div>');
+          ? '<div class="zl-t"><div class="zl-a">' + chip + who + '</div><div class="zl-p"><span>' + esc(pname) + '</span></div></div>'
+          : '<div class="zl-t"><div class="zl-a">' + chip + who + '</div><div class="zl-p"><span>' + esc(cur.pn) + '</span></div></div>');
       var im = box.querySelector('.zl-av img');
       im.onerror = function () { im.onerror = null; if (cur.th) { im.className = 'zl-th'; im.src = cur.th; } else im.replaceWith(Object.assign(document.createElement('span'), { className: 'zl-ic', textContent: '🛍️' })); };
       if (!cur.slug) im.onerror();
