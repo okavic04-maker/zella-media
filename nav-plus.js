@@ -119,3 +119,22 @@
   }
   addEventListener('scroll', tick, { passive: true }); setInterval(tick, 300); tick();
 })();
+
+/* 2026-12-07 (owner «انشر»): phones, product pages: tighter gaps + rating next to the tag pill, so «اضغط هنا للشراء» is on the first screen (Brave 376x689: Intensely 718 -> 684) */
+(function () {
+  if (document.getElementById('zcmp-css')) return;
+  var R = '.p_details_container>div:first-child>div.relative';
+  var st = document.createElement('style'); st.id = 'zcmp-css';
+  st.textContent = '@media (max-width:767px){' +
+    R + '>div.gap-2\\.5{margin-top:8px!important}' +
+    R + '>div.mt-3{margin-top:8px!important}' +
+    R + '>p{margin-top:6px!important;margin-bottom:6px!important}' +
+    '.p_details_container>div.mt-5.flex.flex-col{margin-top:12px!important}' +
+    R + ':has(>a):has(>div.gap-2\\.5){display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}' +
+    R + ':has(>a):has(>div.gap-2\\.5)>a{order:1}' +
+    R + ':has(>a):has(>div.gap-2\\.5)>div.gap-2\\.5{order:2;margin-top:0!important}' +
+    R + ':has(>a):has(>div.gap-2\\.5)>div.items-start{order:3;flex-basis:100%;margin-top:4px}' +
+    R + ':has(>a):has(>div.gap-2\\.5)>div.mt-3,' + R + ':has(>a):has(>div.gap-2\\.5)>p{order:4;flex-basis:100%}' +
+    '}';
+  document.head.appendChild(st);
+})();
