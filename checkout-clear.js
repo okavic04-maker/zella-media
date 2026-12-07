@@ -229,6 +229,9 @@
     if (window.fetch) { var fo = window.fetch; window.fetch = function (i) { var u = typeof i === 'string' ? i : i && i.url; var r = fo.apply(this, arguments); r.then(function () { zTwDone(u); }, function () { zTwDone(u); }); return r; }; }
     function chk() { var p = location.pathname, on = /^\/checkout/.test(p); if (on && zTw.path !== p) zTwOn(); if (!on) zTwOff(); zTw.path = on ? p : ''; }
     chk(); setInterval(chk, 100);
+    // in-site move (the buy sheet sends to /checkout with the router): start the wait at the URL change itself, before the theme draws
+    ['pushState', 'replaceState'].forEach(function (k) { var o = history[k]; history[k] = function () { var r = o.apply(this, arguments); chk(); return r; }; });
+    window.addEventListener('popstate', chk);
   })();
   function zOk() {
     ZF.forEach(function (f) {
