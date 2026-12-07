@@ -5,6 +5,7 @@
    Phones: just above the bottom menu (or the moving add-to-cart bar). No feed / empty list = nothing shown. */
 (function () {
   if (window.__zLiveBoot) return; window.__zLiveBoot = 1;
+  var lastSc = 0; addEventListener('scroll', function () { lastSc = Date.now(); }, { passive: true });   // last scroll time (idea 1), from the very start
   var FEED = 'https://zella-cost-sync.amrxvv.workers.dev/recent';
   function go(list) {
     if (window.__zLive) return; window.__zLive = 1;
@@ -78,6 +79,10 @@
       });
       box.style.bottom = Math.round(innerHeight - lim + 10) + 'px';
     }
+    // 2026-12-07 (owner idea 2): while the pill is on screen it follows the bottom menu / moving bar every frame
+    // (nav-plus folds #tabs while scrolling), so it glides with them instead of jumping
+    var follow = 0;
+    function track() { if (follow) return; (function f() { if (!box.className || box.classList.contains('p4')) { follow = 0; return; } place(); follow = requestAnimationFrame(f); })(); }
     function clear() { timers.forEach(clearTimeout); timers = []; }
     function close(next) {
       clear(); box.classList.add('p3');
@@ -87,6 +92,7 @@
     function show() {
       if (off || shown >= MAX) return;
       if (blocked() || document.hidden) { timers.push(setTimeout(show, 1500)); return; }
+      if (Date.now() - lastSc < 1000) { timers.push(setTimeout(show, 400)); return; }   // 2026-12-07 (owner idea 1): only once the customer stops scrolling
       var ps = pslug(); fetchOwn(ps);
       if (ps && !ownDone[ps] && OWNP[ps] && waitOwn < 4) { waitOwn++; timers.push(setTimeout(show, 400)); return; }   // its own orders are still coming
       waitOwn = 0;
@@ -104,7 +110,7 @@
       var im = box.querySelector('.zl-av img');
       im.onerror = function () { im.onerror = null; if (cur.th) { im.className = 'zl-th'; im.src = cur.th; } else im.replaceWith(Object.assign(document.createElement('span'), { className: 'zl-ic', textContent: '🛍️' })); };
       if (!cur.slug) im.onerror();
-      place(); box.className = ''; void box.offsetWidth; box.classList.add('p1');
+      place(); box.className = ''; void box.offsetWidth; box.classList.add('p1'); follow = 0; track();
       timers.push(setTimeout(function () { box.classList.add('p2'); }, 550));
       timers.push(setTimeout(function () { close(true); }, 550 + 600 + OPEN));
       shown++; try { sessionStorage.setItem('zlive-n', shown); } catch (e) { }
