@@ -1,7 +1,7 @@
 /* Zella — offer-nudge (LIVE 2026-12-06, owner «الاتنين»). Two ways to turn a one-piece order into an offer order:
    A) /checkout: one line right above «إتمام الطلب» with a tick box: «ضيف <perfume> بـ <what it really adds> ج.م بس 🎁»
       (the price shown = how much the total goes up, after EasyOrders' discount). Tick = add to cart, untick = remove it.
-   B) product page: tapping «اضغط هنا للشراء» with no offer piece in the cart first opens a sheet
+   B) product page (v3 2026-12-07, see openSheet): tapping «اضغط هنا للشراء» with no offer piece in the cart first opens a sheet
       «عارف إن القطعة التانية بنص التمن؟» + 3 example perfumes with their real price; «اختار من الرجالي/الحريمي»
       (by the perfume's gender) puts this perfume in the cart and opens that collection (an example opens its page);
       «لأ، كمّل بقطعة واحدة» goes on to the checkout as before (owner 2026-12-06: don't pick for him, let him choose). «لأ» = not again this visit.
@@ -95,23 +95,42 @@
     '#zbump .zb-nm{unicode-bidi:isolate;direction:ltr;display:inline}' +
     '#zbump.on{border-style:solid;border-color:#14b8a6;background:#f0fdfa}#zbump.on .zb-x{background:#14b8a6;border-color:#14b8a6}#zbump.on .zb-t b{color:#0f766e}' +
     '#zbump.wait{opacity:.6;pointer-events:none}' +
-    '#zbs-o{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}#zbs-o.in{opacity:1}' +
-    '#zbs{width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));direction:rtl;font-family:Almarai,inherit;transform:translateY(40px);transition:transform .25s}#zbs-o.in #zbs{transform:none}' +
-    '#zbs .zbs-g{width:40px;height:4px;border-radius:2px;background:#e5e7eb;margin:0 auto 10px}' +
-    '#zbs .zbs-h{font-size:17px;font-weight:800;color:#111;line-height:1.5}#zbs .zbs-h b{color:#f97316}' +
-    '#zbs .zbs-s{font-size:12.5px;color:#6b7280;margin-top:2px}' +
-    '#zbs .zbs-r{display:flex;gap:10px;margin:14px 0}' +
-    '#zbs .zbs-c{flex:1 1 0;min-width:0;border:1.5px solid #eee;border-radius:14px;padding:8px;text-align:center}' +
-    '#zbs .zbs-c img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#f3f3f3}' +
-    '#zbs .zbs-n{font-size:12.5px;line-height:1.35;height:34px;overflow:hidden;margin-top:6px;color:#111;unicode-bidi:plaintext;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
-    '#zbs .zbs-p{font-size:12.5px;margin-top:4px;color:#111}#zbs .zbs-p b{color:#f97316;font-size:14px}#zbs .zbs-p s{color:#9ca3af;font-size:11.5px;margin-inline-start:4px}' +
-    '#zbs .zbs-a{margin-top:8px;width:100%;border:1.5px solid #14b8a6;border-radius:10px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;padding:8px 0;font-family:inherit}' +
-    '#zbs .zbs-c.on{border-color:#14b8a6;background:#f0fdfa}#zbs .zbs-c.on .zbs-a{background:#14b8a6;color:#fff}' +
-'#zbs .zbs-ex{gap:8px}#zbs .zbs-ex .zbs-c{padding:6px;text-decoration:none;display:block}#zbs .zbs-ex .zbs-n{font-size:11.5px;height:31px}#zbs .zbs-ex .zbs-p{font-size:11.5px}#zbs .zbs-ex .zbs-p b{font-size:13px}' +
-    '#zbs .zbs-cols{display:flex;gap:8px}#zbs .zbs-cols .zbs-go{flex:1;font-size:15px;padding:13px 0}' +
-    '#zbs .zbs-note{text-align:center;font-size:12.5px;color:#0f766e;margin-top:8px;unicode-bidi:plaintext}' +
-    '#zbs .zbs-go{width:100%;border:0;border-radius:14px;background:linear-gradient(90deg,#14b8a6,#0d9488);color:#fff;font-weight:800;font-size:16px;padding:14px 0;font-family:inherit}' +
-    '#zbs .zbs-no{display:block;width:100%;border:0;background:none;color:#4b5563;font-size:14px;padding:12px 0 2px;font-family:inherit;text-decoration:underline}';
+    '#zbs-o{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}#zbs-o.in{opacity:1}' +
+    '#zbs{position:relative;width:100%;max-width:480px;background:#fff;border-radius:24px 24px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));direction:rtl;font-family:Almarai,inherit;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1.08);box-shadow:0 -10px 30px rgba(0,0,0,.18)}#zbs-o.in #zbs{transform:none}' +
+    '#zbs .zbs-g{width:42px;height:5px;border-radius:9px;background:#e2e8f0;margin:0 auto 10px}' +
+    '#zbs .zbs-me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e2e8f0;border-radius:14px}' +
+    '#zbs .zbs-im{position:relative;width:54px;height:54px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 70%,#fde7c7,#f4efe8 70%);display:flex;align-items:center;justify-content:center}' +
+    '#zbs .zbs-im img{width:86%;height:86%;object-fit:contain}#zbs .zbs-im img.zth{width:100%;height:100%;object-fit:cover;border-radius:12px}' +
+    '#zbs .zbs-ok{position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#14b8a6;color:#fff;font:800 12px/20px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;transform:scale(0);transition:transform .35s .35s cubic-bezier(.2,.9,.3,1.6)}#zbs-o.in .zbs-ok{transform:scale(1)}' +
+    '#zbs .zbs-mn{font-size:13px;font-weight:800;color:#0f172a;unicode-bidi:plaintext;text-align:right}#zbs .zbs-ms{font-size:11.5px;color:#64748b}#zbs .zbs-mp{margin-right:auto;font-weight:800;font-size:14px;white-space:nowrap}' +
+    '#zbs .zbs-pr{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#f0fdfa);border:1px solid #fde7c7}' +
+    '#zbs .zbs-pt{font-size:12.5px;font-weight:800;margin-bottom:8px;min-height:18px;color:#0f172a}#zbs .zbs-pt b{color:#f97316}' +
+    '#zbs .zbs-st{position:relative;display:flex;justify-content:space-between;align-items:center;height:26px}' +
+    '#zbs .zbs-ln{position:absolute;left:13px;right:13px;top:12px;height:3px;border-radius:3px;background:#e2e8f0}' +
+    '#zbs .zbs-fl{position:absolute;right:13px;top:12px;height:3px;border-radius:3px;background:linear-gradient(270deg,#14b8a6,#f97316);width:0;max-width:calc(100% - 26px);transition:width .6s cubic-bezier(.3,.8,.3,1)}' +
+    '#zbs .zbs-d{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #e2e8f0;font:800 12px/22px Almarai,inherit;text-align:center;color:#94a3b8;transition:all .35s}' +
+    '#zbs .zbs-d.on{background:#14b8a6;border-color:#14b8a6;color:#fff}#zbs .zbs-d.gift.on{background:#f97316;border-color:#f97316}' +
+    '#zbs .zbs-d.pop{animation:zbsPop .5s}@keyframes zbsPop{40%{transform:scale(1.35)}}' +
+    '#zbs .zbs-lb{display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:4px}#zbs .zbs-lb span{width:76px;text-align:center}#zbs .zbs-lb span:first-child{text-align:right}#zbs .zbs-lb span:last-child{text-align:left}' +
+    '#zbs .zbs-uh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin:12px 0 0;color:#0f172a}#zbs .zbs-uh small{font-size:11px;color:#64748b;font-weight:700}' +
+    '#zbs .zbs-r{display:flex;gap:8px;padding:8px 0 2px}' +
+    '#zbs .zbs-c{flex:1 1 0;min-width:0;border:1px solid #e2e8f0;border-radius:14px;padding:7px;text-align:center;position:relative;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s,border-color .2s,box-shadow .2s}' +
+    '#zbs-o.in .zbs-c{opacity:1;transform:none}#zbs-o.in .zbs-c:nth-child(1){transition-delay:.3s}#zbs-o.in .zbs-c:nth-child(2){transition-delay:.4s}#zbs-o.in .zbs-c:nth-child(3){transition-delay:.5s}' +
+    '#zbs .zbs-c .zbs-im{width:auto;height:62px;border-radius:10px}#zbs .zbs-c .zbs-im img{height:90%;width:auto;max-width:100%}' +
+    '#zbs .zbs-n{font-size:10.5px;font-weight:700;margin:5px 0 2px;height:28px;overflow:hidden;line-height:1.3;color:#0f172a;unicode-bidi:plaintext;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
+    '#zbs .zbs-p{font-size:12px;font-weight:800;color:#f97316}#zbs .zbs-p s{color:#94a3b8;font-weight:400;font-size:10px;margin-right:3px}' +
+    '#zbs .zbs-add{display:block;width:100%;margin-top:7px;height:32px;border-radius:10px;border:1.5px solid #0f172a;background:#fff;color:#0f172a;font:800 12.5px Almarai,inherit;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s}' +
+    '#zbs .zbs-add:after{content:"+ أضف"}#zbs .zbs-c.on{border-color:#14b8a6;box-shadow:0 0 0 2px rgba(20,184,166,.2)}#zbs .zbs-c.on .zbs-add{background:#14b8a6;border-color:#14b8a6;color:#fff}#zbs .zbs-c.on .zbs-add:after{content:"✓ اتضافت"}#zbs .zbs-c.wait{opacity:.6;pointer-events:none}' +
+    '#zbs .zbs-tt{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px;font-size:13px;color:#0f172a}#zbs .zbs-tt b{font-size:18px}' +
+    '#zbs .zbs-sv{font-size:11.5px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:999px;padding:3px 9px;opacity:0;transform:scale(.8);transition:all .3s}#zbs .zbs-sv.on{opacity:1;transform:none}' +
+    '#zbs .zbs-buy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font:800 17px Almarai,inherit;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(20,184,166,.35)}' +
+    '#zbs .zbs-buy:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:zbsShine 2.6s 1s infinite}@keyframes zbsShine{to{transform:translateX(120%)}}' +
+    '#zbs .zbs-buy i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px}#zbs .zbs-buy.bump{animation:zbsBump .4s}@keyframes zbsBump{50%{transform:scale(1.05)}}' +
+    '#zbs .zbs-alt{display:block;width:100%;margin-top:8px;height:42px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:800 14px Almarai,inherit;color:#0f172a;cursor:pointer}' +
+    '#zbs .zbs-busy{opacity:.6;pointer-events:none}' +
+    '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly img{width:80%;height:80%;object-fit:contain}' +
+    '.zbs-cf{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2147483001;animation:zbsCf .9s ease-out forwards}@keyframes zbsCf{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}' +
+    '@media (prefers-reduced-motion:reduce){#zbs,#zbs .zbs-c,#zbs .zbs-fl{transition:none!important}#zbs .zbs-buy:after{animation:none}}';
   function css() { if (document.getElementById('znudge-css')) return; var s = document.createElement('style'); s.id = 'znudge-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   function formEls() { return [].slice.call(document.querySelectorAll('[id^="shipping-"], textarea.zckf-ta')).filter(function (e) { return /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.type !== 'hidden'; }).map(function (e) { if (!e.id && !e.name) e.dataset.zk = 'zckf-ta'; return e; }); }
@@ -196,38 +215,74 @@
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     openSheet(btn, p, mode, after, c);
   }, true);
+  // owner 2026-12-07 («ابنيها»): the sheet is about FINISHING the order. Top = his perfume ✓, offer steps bar (طلبك ← التانية بنص التمن ← التالتة مجاناً),
+  // 3 perfumes with a one-tap «+» (really added to the cart, picture flies in, total + «وفّرت» update), big «إتمام الطلب · N قطع», then «استمر في التسوق».
+  var BOT = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@main/bottles/';
+  function pic(q) { return '<img alt="" src="' + BOT + encodeURIComponent(q.s) + '-bottle-s.webp" onerror="this.onerror=null;this.className=\'zth\';this.src=\'' + esc(q.t).replace(/'/g, '') + '\'">'; }
   function openSheet(btn, p, mode, after, c) {
-    css(); clarity('sheet_show_' + mode);
+    css(); clarity('sheet_show_' + mode); try { sessionStorage.setItem('zbs-no', '1'); } catch (er) {}   // once per visit
     var o = document.createElement('div'); o.id = 'zbs-o';
-    var head = mode === 'half' ? 'عارف إن <b>القطعة التانية بنص التمن</b>؟ 🎁' : 'فاضلك قطعة و<b>التالتة مجاناً</b> 🎁';
-    var sub = mode === 'half' ? 'ضيف أي برفيوم تاني من الرجالي أو الحريمي، والأرخص فيهم بنص التمن. زي مثلاً:' : 'ضيف أي برفيوم من الرجالي أو الحريمي، والأرخص في التلاتة مجاناً. زي مثلاً:';
-    var g = p.x || 'mw', cols = [];
-    if (g.indexOf('m') >= 0) cols.push(['/collections/men', 'اختار من الرجالي']);
-    if (g.indexOf('w') >= 0) cols.push(['/collections/women', 'اختار من الحريمي']);
-    if (!cols.length) cols.push(['/collections/men', 'اختار من الرجالي']);
-    o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div><div class="zbs-h">' + head + '</div><div class="zbs-s">' + sub + '</div><div class="zbs-r zbs-ex">' +
-      c.map(function (q, i) { var ex = extraFor(after, price(q)); return '<a class="zbs-c" data-i="' + i + '" href="/products/' + encodeURIComponent(q.s) + '"><img src="' + esc(q.t) + '" alt=""><div class="zbs-n" dir="auto">' + esc(q.n) + '</div><div class="zbs-p"><b>' + money(ex) + '</b> ج.م بدل <s>' + money(price(q)) + '</s></div></a>'; }).join('') +
-      '</div><div class="zbs-cols">' + cols.map(function (x) { return '<button type="button" class="zbs-go" data-u="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="zbs-note">' + esc(p.n) + ' هتفضل في سلتك ✓</div>' +
-      '<button type="button" class="zbs-no">لأ، كمّل بقطعة واحدة</button></div>';
+    var base = after.slice(), added = {}, lastN = after.length;
+    o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
+      '<div class="zbs-me"><div class="zbs-im">' + pic(p) + '<span class="zbs-ok">✓</span></div><div><div class="zbs-mn">' + esc(p.n) + '</div><div class="zbs-ms">في طلبك</div></div><div class="zbs-mp">' + money(price(p)) + ' ج.م</div></div>' +
+      '<div class="zbs-pr"><div class="zbs-pt"></div><div class="zbs-st"><div class="zbs-ln"></div><div class="zbs-fl"></div><div class="zbs-d" data-k="1">1</div><div class="zbs-d" data-k="2">2</div><div class="zbs-d gift" data-k="3">🎁</div></div>' +
+      '<div class="zbs-lb"><span>طلبك</span><span>التانية بنص التمن</span><span>التالتة مجاناً</span></div></div>' +
+      '<div class="zbs-uh"><div>ضيف من دول</div><small>اختياري</small></div><div class="zbs-r">' +
+      c.map(function (q, i) { return '<div class="zbs-c" data-i="' + i + '"><div class="zbs-im">' + pic(q) + '</div><div class="zbs-n" dir="auto">' + esc(q.n) + '</div><div class="zbs-p">' + money(extraFor(after, price(q))) + ' <s>' + money(price(q)) + '</s></div><button type="button" class="zbs-add" aria-label="أضف ' + esc(q.n) + '"></button></div>'; }).join('') +
+      '</div><div class="zbs-tt"><div>الإجمالي <b class="zbs-tv">0</b> ج.م</div><span class="zbs-sv"></span></div>' +
+      '<button type="button" class="zbs-buy">إتمام الطلب <i class="zbs-cn"></i></button><button type="button" class="zbs-alt">استمر في التسوق</button></div>';
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden';
-    requestAnimationFrame(function () { o.classList.add('in'); });
-    var leaving = false;
-    function leave(url, ev) {
-      if (leaving) return; leaving = true; clarity(ev);
-      [].forEach.call(o.querySelectorAll('button,a'), function (b) { b.style.pointerEvents = 'none'; });
-      var t = o.querySelector('.zbs-note'); t.textContent = 'بنحط ' + p.n + ' في سلتك…';
-      addItem(p).then(function () {
-        refresh(); t.textContent = 'اتضافت ' + p.n + ' في سلتك ✓';
-        setTimeout(function () { closeSheet(); try { if (window.next && window.next.router) { window.next.router.push(url).then(function () { window.scrollTo(0, 0); }); return; } } catch (er) {} location.href = url; }, 450);
-      }, function () { leaving = false; closeSheet(); go(btn); });   // could not add: carry on like before
+    var $ = function (q) { return o.querySelector(q); };
+    function now() { var a = base.slice(); Object.keys(added).forEach(function (k) { a.push(price(c[k])); }); return a; }
+    function countTo(el, to) { var from = +el.textContent.replace(/\D/g, '') || 0, t0 = performance.now(); (function f(t) { var k = Math.min(1, (t - t0) / 450); el.textContent = money(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); })(t0); }
+    function confetti() {
+      var g = $('.zbs-d.gift').getBoundingClientRect(), C = ['#14b8a6', '#f97316', '#facc15', '#ec4899'];
+      for (var k = 0; k < 22; k++) { var d = document.createElement('i'); d.className = 'zbs-cf'; d.style.left = (g.left + 10) + 'px'; d.style.top = (g.top + 10) + 'px'; d.style.background = C[k % 4];
+        var an = Math.random() * Math.PI * 2, r = 40 + Math.random() * 60; d.style.setProperty('--x', Math.cos(an) * r + 'px'); d.style.setProperty('--y', (Math.sin(an) * r - 30) + 'px'); document.body.appendChild(d); setTimeout(function (x) { return function () { x.remove(); }; }(d), 950); }
+    }
+    function upd() {
+      var a = now(), n = a.length, sum = a.reduce(function (t, v) { return t + v; }, 0), off = disc(a);
+      var pt = n === 1 ? 'ضيف قطعة كمان و<b>التانية بنص التمن</b>' : n === 2 ? 'ضيف تالتة و<b>تاخدها مجاناً</b> 🎁' : n % 3 === 0 ? '<b>التالتة مجاناً</b> اتفعّلت ✓' : n % 3 === 2 ? 'ضيف قطعة كمان و<b>تاخدها مجاناً</b> 🎁' : 'ضيف قطعتين و<b>التالتة مجاناً</b> 🎁';
+      $('.zbs-pt').innerHTML = pt; $('.zbs-fl').style.width = (n <= 1 ? 0 : n === 2 ? 50 : 100) + '%';
+      [].forEach.call(o.querySelectorAll('.zbs-d'), function (d) { var on = n >= +d.dataset.k; if (on && !d.classList.contains('on')) { d.classList.add('on'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } if (!on) d.classList.remove('on'); });
+      if (n >= 3 && lastN < 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti(); lastN = n;
+      countTo($('.zbs-tv'), sum - off); var sv = $('.zbs-sv'); sv.textContent = 'وفّرت ' + money(off) + ' ج.م'; sv.classList.toggle('on', off > 0);
+      var ext = Object.keys(added).length; $('.zbs-cn').textContent = ext === 0 ? 'قطعة واحدة' : ext === 1 ? 'قطعتين' : (ext + 1) + ' قطع';
+      var b = $('.zbs-buy'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+      // the price on each card not yet added = what it would add NOW (after the others), so the 3rd shows as free
+      [].forEach.call(o.querySelectorAll('.zbs-c'), function (cd) { var i = cd.dataset.i; if (added[i]) return; var ex = extraFor(a, price(c[i])); cd.querySelector('.zbs-p').innerHTML = ex < price(c[i]) ? money(ex) + ' <s>' + money(price(c[i])) + '</s>' : money(price(c[i])); });
+    }
+    function fly(card) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var a = card.querySelector('.zbs-im').getBoundingClientRect(), t = $('.zbs-me .zbs-im').getBoundingClientRect(), f = document.createElement('div');
+      f.className = 'zbs-fly'; f.innerHTML = card.querySelector('.zbs-im').innerHTML; f.style.left = (a.left + a.width / 2 - 22) + 'px'; f.style.top = (a.top + 8) + 'px'; document.body.appendChild(f);
+      requestAnimationFrame(function () { f.style.left = (t.left + 5) + 'px'; f.style.top = (t.top + 5) + 'px'; f.style.transform = 'scale(.5)'; f.style.opacity = '.2'; }); setTimeout(function () { f.remove(); }, 650);
+    }
+    upd(); requestAnimationFrame(function () { o.classList.add('in'); });
+    function busy(on) { $('#zbs .zbs-buy').classList.toggle('zbs-busy', on); $('#zbs .zbs-alt').classList.toggle('zbs-busy', on); }
+    function finish(ev) {   // checkout: no extras = the theme's own buy-now; with extras = put this perfume in the cart too and open the checkout
+      clarity(ev); busy(true);
+      if (!Object.keys(added).length) { go(btn); return; }
+      var inCart = sheet.cart && sheet.cart.some(function (x) { return x.product_id === p.i; });
+      (inCart ? Promise.resolve() : addItem(p)).then(function () { refresh(); closeSheet(); try { if (window.next && window.next.router) { window.next.router.push('/checkout'); return; } } catch (er) {} location.href = '/checkout'; },
+        function () { busy(false); go(btn); });
     }
     o.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t === o) { clarity('sheet_close'); closeSheet(); return; }
-      if (t.classList.contains('zbs-no')) { clarity('sheet_no'); try { sessionStorage.setItem('zbs-no', '1'); } catch (er) {} go(btn); return; }
-      if (t.classList.contains('zbs-go')) { leave(t.dataset.u, /women/.test(t.dataset.u) ? 'sheet_pick_w' : 'sheet_pick_m'); return; }
-      var a = t.closest('a.zbs-c'); if (a) { ev.preventDefault(); ev.stopPropagation(); leave(a.getAttribute('href'), 'sheet_pick_ex'); }
+      var add = t.closest('.zbs-add'); if (add) {
+        var card = add.closest('.zbs-c'), i = card.dataset.i, q = c[i]; card.classList.add('wait');
+        if (added[i]) { removeItem(added[i]).then(function () { delete added[i]; card.classList.remove('on', 'wait'); refresh(); upd(); clarity('sheet_minus'); }, function () { card.classList.remove('wait'); }); return; }
+        addItem(q).then(function (id) { added[i] = id || 'x'; card.classList.remove('wait'); card.classList.add('on'); fly(card); refresh(); upd(); clarity('sheet_plus');
+          if (!id) getCart().then(function (cc) { cc.forEach(function (x) { if (x.product_id === q.i) added[i] = x.id; }); }); }, function () { card.classList.remove('wait'); });
+        return;
+      }
+      if (t.closest('.zbs-buy')) { finish('sheet_checkout_' + (Object.keys(added).length + 1)); return; }
+      if (t.closest('.zbs-alt')) {   // keep shopping: this perfume goes in the cart, the sheet closes, the page stays
+        clarity('sheet_continue'); busy(true);
+        var inCart = sheet.cart && sheet.cart.some(function (x) { return x.product_id === p.i; });
+        (inCart ? Promise.resolve() : addItem(p)).then(function () { refresh(); closeSheet(); }, function () { busy(false); closeSheet(); });
+      }
     }, true);
   }
 
