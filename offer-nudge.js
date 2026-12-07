@@ -128,6 +128,7 @@
     '#zbs .zbs-buy i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px}#zbs .zbs-buy.bump{animation:zbsBump .4s}@keyframes zbsBump{50%{transform:scale(1.05)}}' +
     '#zbs .zbs-alt{display:block;width:100%;margin-top:8px;height:42px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:800 14px Almarai,inherit;color:#0f172a;cursor:pointer}' +
     '#zbs .zbs-busy{opacity:.6;pointer-events:none}' +
+    '#zbs .zbs-free{color:#16a34a;font-weight:800}#zbs .zbs-mp s{display:block;color:#94a3b8;font-weight:400;font-size:12px;text-align:left}' +
     '#zbs .zbs-c.full{opacity:.45!important;filter:grayscale(.6);pointer-events:none;transition-delay:0s!important}#zbs .zbs-c.full .zbs-add{border-color:#cbd5e1;color:#64748b}#zbs .zbs-c.full .zbs-add:after{content:"العرض كامل"}' +
     '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{opacity:.97;width:100%;height:100%;object-fit:cover}' +
     '.zbs-cf{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2147483001;animation:zbsCf .9s ease-out forwards}@keyframes zbsCf{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}' +
@@ -277,7 +278,16 @@
       // 2026-12-07 (owner): once the 3 pieces are in (offer complete) a card not added would cost its FULL price (900) — it is greyed out instead
       var full = n % 3 === 0;
       $('.zbs-uh').innerHTML = full ? '<div>العرض اكتمل ✓</div><small>كمّل طلبك</small>' : '<div>ضيف من دول</div><small>اختياري</small>';
-      [].forEach.call(o.querySelectorAll('.zbs-c'), function (cd) { var i = cd.dataset.i; cd.classList.toggle('full', full && !added[i]); if (added[i]) return; var ex = extraFor(a, price(c[i])); cd.querySelector('.zbs-p').innerHTML = full ? '&nbsp;' : ex < price(c[i]) ? money(ex) + ' <s>' + money(price(c[i])) + '</s>' : money(price(c[i])); });
+      // 2026-12-07 (owner): show each piece at what EasyOrders really charges for it: 2 pieces = the cheaper one at half,
+      // 3+ = one free per 3 (the cheapest) -> «مجاناً» with the old price struck, so the cards + his row add up to the total and «وفّرت»
+      var its = base.map(function (v, i) { return { k: i === base.length - 1 ? 'me' : 'h' + i, v: v, o: i === base.length - 1 ? 1 : 2 }; });
+      Object.keys(added).forEach(function (k) { its.push({ k: 'a' + k, v: price(c[k]), o: 0 }); });
+      var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), fin = {};
+      its.forEach(function (x) { fin[x.k] = x.v; });
+      if (srt.length === 2) fin[srt[0].k] = srt[0].v / 2; else for (var fi = 0; fi < Math.floor(srt.length / 3); fi++) fin[srt[fi].k] = 0;
+      var fmt = function (f, v, cur) { return f < v ? (f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(f) + (cur ? ' ج.م' : '')) + ' <s>' + money(v) + '</s>' : money(v) + (cur ? ' ج.م' : ''); };
+      var mp = $('.zbs-mp'), mh = fmt(fin.me, price(p), 1); if (mp.innerHTML !== mh) mp.innerHTML = mh;
+      [].forEach.call(o.querySelectorAll('.zbs-c'), function (cd) { var i = cd.dataset.i; cd.classList.toggle('full', full && !added[i]); if (added[i]) { cd.querySelector('.zbs-p').innerHTML = fmt(fin['a' + i], price(c[i])); return; } var ex = extraFor(a, price(c[i])); cd.querySelector('.zbs-p').innerHTML = full ? '&nbsp;' : ex < price(c[i]) ? money(ex) + ' <s>' + money(price(c[i])) + '</s>' : money(price(c[i])); });
     }
     function fly(card) {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
