@@ -94,7 +94,7 @@
         cur = Object.assign({}, OWN[ps][0], { slug: ps, own: 1 }); ownDone[ps] = 1; try { sessionStorage.setItem('zlive-own', JSON.stringify(ownDone)); } catch (e) { }
       } else { cur = L[i % L.length]; i++; if (ps && has(cur, ps) && L.length > 1) { cur = L[i % L.length]; i++; } try { sessionStorage.setItem('zlive-i', i % L.length); } catch (e) { } }
       // owner 2026-12-07 (wording 3): no time at all (customers must not learn how often orders come) — a «أوردر جديد ✓» chip instead
-      var chip = '<span class="zl-c">أوردر جديد ✓</span>', who = 'اختيار <b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov);
+      var chip = '<span class="zl-c">أوردر جديد ✓</span>', who = (cur.no ? '<b dir="ltr">#' + esc(cur.no) + '</b> · ' : '') + '<b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov);   // 2026-12-07 (owner): order number instead of «اختيار»
       var pname = cur.pn; if (cur.own) { var h1 = document.querySelector('.p_details_container h1, main h1'); if (h1 && h1.textContent.trim()) pname = h1.textContent.trim(); }
       box.innerHTML = '<div class="zl-im"><div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' +
         (cur.n > 1 && !cur.own ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
