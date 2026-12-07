@@ -119,7 +119,15 @@
     'تيرياق': 'teriaq', 'ترياق': 'teriaq', 'بلوم': 'bloom', 'جيلتي': 'guilty', 'جلتي': 'guilty', 'كوستا': 'costa',
     'ازورا': 'azzurra', 'ازوررا': 'azzurra', 'اوركيد': 'orchid', 'اوركد': 'orchid', 'مادموزيل': 'mademoiselle', 'كوكو': 'coco',
     'شانس': 'chance', 'بيور': 'pure', 'كينج': 'king', 'كينغ': 'king', 'ديفوشن': 'devotion', 'لايت': 'light', 'هيرو': 'hero',
-    'اكسنتو': 'accento', 'الكسندريا': 'alexandria', 'اربا بورا': 'erba pura', 'نويت': 'nuit'
+    'اكسنتو': 'accento', 'الكسندريا': 'alexandria', 'اربا بورا': 'erba pura', 'نويت': 'nuit',
+    // from empty searches (Clarity, weekly review 2026-12-05)
+    'استرونجر': 'stronger', 'استرونج': 'stronger', 'فهرنهايت': 'fahrenheit', 'فهرنهيت': 'fahrenheit', 'فهرنهيات': 'fahrenheit',
+    'لويس فيتون': 'louis vuitton', 'لوي فيتون': 'louis vuitton', 'لويس فويتون': 'louis vuitton', 'فيتون': 'vuitton',
+    'ايماجينيشان': 'imagination', 'ايماجينشان': 'imagination', 'ايماجنيشن': 'imagination', 'ايماجينيشن': 'imagination', 'ايماجنيشان': 'imagination',
+    'باسيفيك': 'pacific', 'باسفيك': 'pacific', 'باسيفي': 'pacific', 'بينك': 'pink', 'دايموند': 'diamond', 'دايمون': 'diamond',
+    'خمر': 'khamrah', 'قصه': 'gissah', 'جيسه': 'gissah', 'لافيرن': 'laverne', 'لافيرين': 'laverne', 'بكرا': 'baccarat', 'بكارات': 'baccarat',
+    'امير العرب': 'ameerat al arab', 'اميره العرب': 'ameerat al arab', 'امير': 'ameerat', 'اميره': 'ameerat',
+    'ناين بي ام': '9pm', 'ناين اوت': '9pm night out', 'نايت اوت': 'night out', 'ناين': '9'
   };
   var AR_KEYS = Object.keys(AR).sort(function (a, b) { return b.length - a.length; });
 
@@ -129,7 +137,10 @@
     shanel: 'chanel', shanil: 'chanel', kreed: 'creed', bakarat: 'baccarat', bacara: 'baccarat', bakara: 'baccarat',
     gucci: 'gucci', guchi: 'gucci', jucci: 'gucci', versachi: 'versace', fersace: 'versace', armany: 'armani', lataffa: 'lattafa', latafa: 'lattafa',
     khamra: 'khamrah', invektus: 'invictus', milion: 'million', millon: 'million', ysl: 'ysl', 'yves': 'ysl',
-    azar: 'azzaro', azaro: 'azzaro', azzaro: 'azzaro', insence: 'incense', insense: 'incense', insenc: 'incense', dukhoon: 'dkhoon', dakhoon: 'dkhoon'
+    azar: 'azzaro', azaro: 'azzaro', azzaro: 'azzaro', insence: 'incense', insense: 'incense', insenc: 'incense', dukhoon: 'dkhoon', dakhoon: 'dkhoon',
+    // weekly review 2026-12-05
+    suvag: 'sauvage', suvage: 'sauvage', sovaj: 'sauvage', tomford: 'tom ford', tomfor: 'tom ford', tomfo: 'tom ford',
+    pual: 'paul', pacora: 'paco', pacorabanne: 'paco rabanne', lv: 'louis vuitton'
   };
 
   // line word(s) -> brand word(s) added to that product's search words
@@ -138,7 +149,7 @@
     ['invictus', 'paco rabanne'], ['1million', 'paco rabanne'], ['phantom', 'paco rabanne'], ['aventus', 'creed'],
     ['khamrah', 'lattafa'], ['asad', 'lattafa'], ['stronger', 'armani'], ['acqua', 'armani'], ['bleu', 'chanel'],
     ['coco mademoiselle', 'chanel'], ['coco noir', 'chanel'], ['chance', 'chanel'], ['tobacco vanille', 'tom ford'], ['oud wood', 'tom ford'], ['baccarat', 'mfk'],
-    ['good girl', 'carolina herrera'], ['le male', 'jpg gaultier'], ['ultra male', 'jpg gaultier'], ['scandal', 'jpg gaultier'],
+    ['good girl', 'carolina herrera'], ['le male', 'jpg gaultier jean paul'], ['ultra male', 'jpg gaultier jean paul'], ['scandal', 'jpg gaultier jean paul'], ['le beau', 'jpg gaultier jean paul'],
     ['wanted', 'azzaro'], ['legend', 'montblanc'], ['explorer', 'montblanc'], ['libre', 'ysl'], ['black opium', 'ysl'], ['si', 'armani']
   ];
 
@@ -418,9 +429,9 @@
     ['خشبي|خشب|اخشاب|وودي|woody|wood|woods', 'خشبي', [41, 33, 315, 2, 36, 343, 348, 691, 39, 31, 43, 266, 1595, 1437, 503], 0, 'بنوتات خشبية'],
     ['بحري|بحريه|اكوا|اكواتيك|aquatic|marine|ocean', 'بحري', [324, 370, 409, 423], 0, 'بنوتات بحرية'],
     ['حمضيات|حمضي|ليمون|برتقال|سيتروس|citrus|lemon|orange', 'حمضيات', [77, 76, 78, 80, 82, 83, 313, 85, 286, 788, 1904, 79, 75], 0, 'فيها حمضيات'],
-    ['فريش|منعش|منعشه|صيفي|للصيف|سبور|سبورت|سبورتي|fresh|summer|sport|sporty', 'فريش ومنعش', [77, 76, 78, 80, 82, 83, 313, 324, 370, 409, 160, 318, 106, 126, 1176, 85, 788, 423, 17, 3], 1, 'فريش ومنعشة'],
+    ['فريش|منعش|منعشه|صيفي|للصيف|سبور|سبورت|سبورتي|fresh|summer|sport|sporty|صباحي|صباحيه|للصباح|نهاري|morning', 'فريش ومنعش', [77, 76, 78, 80, 82, 83, 313, 324, 370, 409, 160, 318, 106, 126, 1176, 85, 788, 423, 17, 3], 1, 'فريش ومنعشة'],
     ['سهره|للسهره|شتوي|شتا|شتاء|للشتا|للشتاء|تقيل|تقيله|ليلي|winter|night|evening', 'للسهرة والشتا', [114, 54, 96, 156, 68, 55, 74, 73, 65, 15, 69, 34], 0, 'للسهرة والشتا'],
-    ['حلو|مسكر|سكري|سويت|جورماند|sweet|gourmand', 'حلو', [74, 183, 200, 181, 236, 237, 198, 1051, 434, 1606, 521, 454, 1285, 73, 135, 139], 0, 'بنوتات حلوة'],
+    ['حلو|مسكر|سكري|سكر|سويت|جورماند|sweet|gourmand', 'حلو', [74, 183, 200, 181, 236, 237, 198, 1051, 434, 1606, 521, 454, 1285, 73, 135, 139], 0, 'بنوتات حلوة'],
     ['زهري|زهور|ورود|فلورال|floral|flowers|flower', 'زهري', [14, 105, 16, 11, 155, 154, 19, 109, 24, 166, 94, 323, 314, 147, 157, 151, 1340, 10], 0, 'بنوتات زهرية'],
     ['حار|توابل|بهارات|سبايسي|spicy|spice|spices', 'توابل', [65, 63, 91, 158, 55, 62, 59, 61, 321, 213, 1070, 1598], 0, 'فيها توابل'],
     ['فواكه|فاكهه|فاكهي|فروتي|fruity|fruit|fruits', 'فواكه', [132, 182, 146, 170, 117, 174, 169, 184, 261, 175, 194, 320, 319, 726, 179, 193, 161, 171, 176, 297], 0, 'فيها فواكه'],
