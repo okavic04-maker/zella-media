@@ -99,3 +99,42 @@
   setInterval(greyLine, 400);
   tick(); colons(); setInterval(colons, 1000); setInterval(tick, 500);
 })();
+
+/* 2026-12-07 (owner «صلّح وانشر كله»): product pages for ad visitors */
+/* the bottom menu (#tabs) slides away while the page buy buttons are on screen, so «اضغط هنا للشراء» is never under it; it comes back once they scroll away */
+(function () {
+  if (window.__zNoNav) return; window.__zNoNav = 1;
+  var st = document.createElement('style'); st.id = 'znonav-css';
+  st.textContent = '#tabs{transition:transform .3s ease}html.znonav #tabs{transform:translateY(130%)}';
+  document.head.appendChild(st);
+  function tick() {
+    var on = false;
+    if (/^\/products\//.test(location.pathname)) {
+      [].forEach.call(document.querySelectorAll('.p_details_container .mt-5.flex.flex-col>button'), function (b) {
+        var r = b.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < innerHeight) on = true;
+      });
+    }
+    document.documentElement.classList.toggle('znonav', on);
+  }
+  addEventListener('scroll', tick, { passive: true }); setInterval(tick, 300); tick();
+})();
+/* «اضغط هنا للشراء» gets a small line «الدفع عند الاستلام · معاينة قبل ما تدفع» (same height); «أضف للسلة» gets «التانية بنص التمن 🎁» on offer perfumes (button text untouched: other scripts read it) */
+(function () {
+  if (window.__zBtns) return; window.__zBtns = 1;
+  var st = document.createElement('style'); st.id = 'zbtns-css';
+  st.textContent =
+    '.p_details_container .mt-5.flex.flex-col>button.zb-buy{flex-direction:column;justify-content:center;gap:2px;line-height:1.1;height:50px;padding-top:0;padding-bottom:0}' +
+    '.zb-buy::after{content:"الدفع عند الاستلام · معاينة قبل ما تدفع";display:block;font:700 11px/1.2 Almarai,sans-serif;color:#5eead4;opacity:.95}' +
+    '.p_details_container .mt-5.flex.flex-col>button.zb-add{position:relative}' +
+    '.zb-add::after{content:"التانية بنص التمن 🎁";position:absolute;left:10px;top:50%;transform:translateY(-50%);font:800 11px/1 Almarai,sans-serif;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:5px 8px}';
+  document.head.appendChild(st);
+  function tick() {
+    var bs = document.querySelectorAll('.p_details_container .mt-5.flex.flex-col>button');
+    [].forEach.call(bs, function (b) {
+      var t = b.textContent.trim();
+      if (/للشراء|إتمام الطلب/.test(t)) b.classList.add('zb-buy');
+      else if (/أضف للسلة/.test(t) && document.querySelector('details.zof')) b.classList.add('zb-add');   // zof = the offer row pdp.js shows on Men/Women products
+    });
+  }
+  setInterval(tick, 400); tick();
+})();
