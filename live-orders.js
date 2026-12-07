@@ -1,5 +1,6 @@
 /* live-orders.js — corner popup with REAL recent site orders (owner 2026-12-07: «يظهر للناس الاوردرات الحقيقية لايف»).
-   Feed: GET https://zella-cost-sync.amrxvv.workers.dev/recent -> [{t ISO, fn first name, gov, slug, pn product name, th thumb, n items}]
+   Feed: GET https://zella-cost-sync.amrxvv.workers.dev/recent -> [{t ISO, fn first name, gov, slug, pn product name, th thumb, n items, ss all slugs}]
+   Product pages: GET /recent?slug=<slug> (orders holding that perfume, 30 days) -> first pill «البرفيوم ده اتطلب …».
    (worker keeps the last site orders from the EasyOrders webhook; cancelled ones are dropped). No feed / empty list = nothing shown.
    Replaces EasyOrders' Sales Popup (fake names). Shown on phones above the buy button / moving bar / bottom menu. */
 (function () {
@@ -52,6 +53,17 @@
     return d === 1 ? 'امبارح' : d === 2 ? 'من يومين' : 'من ' + d + ' أيام';
   }
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // owner 2026-12-07 «ابدأ»: on a product page, the first pill is the latest real order of THAT perfume (30 days)
+  var OWN = {}, ownDone = {}; try { ownDone = JSON.parse(sessionStorage.getItem('zlive-own') || '{}'); } catch (e) { }
+  function pslug() { var m = location.pathname.match(/^\/products\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+  function has(o, s) { return (o.ss && o.ss.length ? o.ss : [o.slug]).indexOf(s) >= 0; }
+  function fetchOwn(s) {
+    if (!s || OWN[s]) return; OWN[s] = L.filter(function (o) { return has(o, s); });   // what the 7-day list already has
+    fetch(FEED + '?slug=' + encodeURIComponent(s)).then(function (r) { return r.ok ? r.json() : []; }).then(function (l) {
+      l = (Array.isArray(l) ? l : []).filter(function (o) { return has(o, s) && Date.now() - new Date(o.t) < 30 * 864e5; });
+      if (l.length) OWN[s] = l;
+    }).catch(function () { });
+  }
   function blocked() {
     if (/^\/(checkout|thanks)/.test(location.pathname)) return true;
     var d = document.querySelector('[role=dialog]'); if (d && d.offsetParent) return true;
@@ -71,18 +83,24 @@
   function show() {
     if (off || shown >= MAX) return;
     if (blocked() || document.hidden) { setTimeout(show, 4000); return; }
-    cur = L[i % L.length]; i++;
+    var ps = pslug(); fetchOwn(ps);
+    if (ps && !ownDone[ps] && OWN[ps] && OWN[ps].length) {
+      cur = Object.assign({}, OWN[ps][0], { slug: ps, own: 1 }); ownDone[ps] = 1; try { sessionStorage.setItem('zlive-own', JSON.stringify(ownDone)); } catch (e) { }
+    } else { cur = L[i % L.length]; i++; if (ps && has(cur, ps) && L.length > 1) { cur = L[i % L.length]; i++; } }
     var fresh = Date.now() - new Date(cur.t) < 3 * 36e5;
     box.innerHTML = '<div class="zl-im"><svg viewBox="0 0 40 40"><defs><linearGradient id="zlg"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
       '<circle class="zl-rb" cx="20" cy="20" r="18"/><circle class="zl-rf" cx="20" cy="20" r="18" style="animation-duration:' + SHOW + 'ms"/></svg>' +
       '<div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' + (cur.n > 1 ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
-      '<div class="zl-t"><div class="zl-a">' + (fresh ? '<i class="zl-d"></i>' : '') + '<span><b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov) + ' · ' + ago(cur.t) + '</span></div>' +
-      '<div class="zl-p"><span class="zl-ok">✓</span> ' + esc(cur.pn) + '</div></div>';
+      (cur.own
+        ? '<div class="zl-t"><div class="zl-a">' + (fresh ? '<i class="zl-d"></i>' : '') + '<span>البرفيوم ده اتطلب ' + ago(cur.t) + '</span></div>' +
+          '<div class="zl-p"><span class="zl-ok">✓</span> <b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov) + '</div></div>'
+        : '<div class="zl-t"><div class="zl-a">' + (fresh ? '<i class="zl-d"></i>' : '') + '<span><b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov) + ' · ' + ago(cur.t) + '</span></div>' +
+          '<div class="zl-p"><span class="zl-ok">✓</span> ' + esc(cur.pn) + '</div></div>');
     var im = box.querySelector('.zl-av img');
     im.onerror = function () { im.onerror = null; if (cur.th) { im.className = 'zl-th'; im.src = cur.th; } else im.replaceWith(Object.assign(document.createElement('span'), { className: 'zl-ic', textContent: '🛍️' })); };
     if (!cur.slug) im.onerror();
     place(); void box.offsetWidth; box.classList.add('on'); shown++; try { sessionStorage.setItem('zlive-n', shown); } catch (e) { }
-    if (window.clarity) try { clarity('event', 'live_show'); } catch (e) { }
+    if (window.clarity) try { clarity('event', cur.own ? 'live_show_own' : 'live_show'); } catch (e) { }
     hideT = setTimeout(function () { hide(true); }, SHOW);
   }
   box.addEventListener('mouseenter', function () { clearTimeout(hideT); var b = box.querySelector('.zl-rf'); if (b) b.style.animationPlayState = 'paused'; });
@@ -93,8 +111,9 @@
     if (box.dataset.sw) { delete box.dataset.sw; off = '1'; try { sessionStorage.setItem('zlive-off', '1'); } catch (x) { } return; }
     if (e.target.closest('.zl-x')) { off = '1'; try { sessionStorage.setItem('zlive-off', '1'); } catch (x) { } if (window.clarity) try { clarity('event', 'live_close'); } catch (x) { } hide(false); return; }
     hide(false);
-    if (cur && cur.slug) { if (window.clarity) try { clarity('event', 'live_click'); } catch (x) { } var u = '/products/' + encodeURIComponent(cur.slug); if (window.next && next.router) next.router.push(u); else location.href = u; }
+    if (cur && cur.slug && !cur.own) { if (window.clarity) try { clarity('event', 'live_click'); } catch (x) { } var u = '/products/' + encodeURIComponent(cur.slug); if (window.next && next.router) next.router.push(u); else location.href = u; }
   });
+  fetchOwn(pslug());
   var started = 0; function start() { if (started) return; started = 1; removeEventListener('scroll', onSc); setTimeout(show, window.__zLiveFirst ? FIRST : 3000); }
   function onSc() { if (scrollY > 250) start(); }
   addEventListener('scroll', onSc, { passive: true }); setTimeout(start, window.__zLiveFirst ? 0 : 20000);
