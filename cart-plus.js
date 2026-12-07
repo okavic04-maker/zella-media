@@ -103,10 +103,10 @@
     '#zcap-st button{position:relative;flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #e5e7eb;padding:0;overflow:hidden;background:#fff}' +
     '#zcap-st button img{width:100%;height:100%;object-fit:cover}#zcap-st button.fr{border-color:#16a34a}' +
     '#zcap-st button.hid{border-color:#14b8a6}#zcap-st button.fr,#zcap-st button.fr.hid{border-color:#16a34a;border-width:2px}#zcap-st button.hid:after{content:"";position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%;background:#f97316;box-shadow:0 0 0 2px #fff}' +
-    '#zcap-ar{position:sticky;bottom:-14px;height:0;display:flex;justify-content:center;pointer-events:none;z-index:3}' +
-    '#zcap-ar button{pointer-events:auto;transform:translateY(-46px);width:40px;height:40px;border-radius:50%;border:1.5px solid #99e2d9;background:#fff;color:#0d9488;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;transition:opacity .2s}' +
-    '#zcap-ar button svg{width:20px;height:20px}#zcap-ar.off button{opacity:0;pointer-events:none}' +
-    '#zcap-ar.bnc button{animation:zcapB 1s ease 2}@keyframes zcapB{0%,100%{transform:translateY(-46px)}50%{transform:translateY(-38px)}}' +
+    '#zcap-ar{position:sticky;bottom:-14px;height:0;display:flex;justify-content:flex-end;padding-inline-end:2px;pointer-events:none;z-index:3}' +
+    '#zcap-ar button{pointer-events:auto;transform:translateY(-22px);width:32px;height:32px;border-radius:50%;border:1.5px solid #99e2d9;background:#fff;color:#0d9488;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;transition:opacity .2s}' +
+    '#zcap-ar button svg{width:17px;height:17px}#zcap-ar.off button{opacity:0;pointer-events:none}' +
+    '#zcap-ar.bnc button{animation:zcapB 1s ease 2}@keyframes zcapB{0%,100%{transform:translateY(-22px)}50%{transform:translateY(-15px)}}' +
     '@media (prefers-reduced-motion:reduce){#zcap-ar.bnc button{animation:none}}' +
     '#zcap-st.off{display:none}}';
   document.head.appendChild(CC);
