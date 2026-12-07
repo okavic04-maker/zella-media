@@ -138,3 +138,31 @@
     '}';
   document.head.appendChild(st);
 })();
+
+/* 2026-12-07 (owner «انشر»): phones, product pages: BOTH buy buttons on the first screen (owner: like Tom Ford Tobacco Vanille) */
+(function () {
+  if (window.__zBoth) return; window.__zBoth = 1;
+  var R = '.p_details_container>div:first-child>div.relative';
+  var st = document.createElement('style'); st.id = 'zboth-css';
+  st.textContent = '@media (max-width:767px){' +
+    R + '>p.zgl-moved{display:none!important}' +
+    '.p_details_container{margin-top:8px!important}' +
+    '.p_details_container>div:first-child>div.mt-5.flex.flex-col{margin-top:12px!important}' +
+    '.p_details_container>div:first-child>div.mt-5.flex.flex-col>button{height:46px;padding-top:0;padding-bottom:0}' +
+    '#zgl2{font-size:14px;line-height:1.55;color:#778399;margin:10px 2px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}' +
+    '#zgl2.open{display:block;-webkit-line-clamp:unset}' +
+    '}';
+  document.head.appendChild(st);
+  function tick() {
+    if (innerWidth >= 768 || !/^\/products\//.test(location.pathname)) return;
+    var p = document.querySelector(R + '>p'), btns = document.querySelector('.p_details_container>div:first-child>div.mt-5.flex.flex-col');
+    var mine = document.getElementById('zgl2');
+    if (!p || !btns || !p.textContent.trim()) { if (mine) mine.remove(); return; }
+    var txt = p.textContent.replace(/…\s*المزيد\s*$/, '').trim();
+    p.classList.add('zgl-moved');
+    if (!mine) { mine = document.createElement('div'); mine.id = 'zgl2'; mine.onclick = function () { mine.classList.toggle('open'); }; }
+    if (mine.dataset.t !== txt) { mine.textContent = txt; mine.dataset.t = txt; mine.classList.remove('open'); }
+    if (mine.previousElementSibling !== btns) btns.after(mine);
+  }
+  setInterval(tick, 400); tick();
+})();
