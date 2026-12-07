@@ -138,11 +138,12 @@
     '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{opacity:.97;width:100%;height:100%;object-fit:cover}' +
     '.zbs-cf{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2147483001;animation:zbsCf .9s ease-out forwards}@keyframes zbsCf{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){#zbs,#zbs .zbs-c,#zbs .zbs-fl{transition:none!important}#zbs .zbs-buy:after{animation:none}}';
-  function ntLine(q, base) {   // (2026-12-07 owner «انشر») idea 1: «فيها …» = up to 3 notes, the ones shared with this perfume first (turquoise)
+  function ntLine(q, base, pref) {   // (2026-12-07 owner «انشر») idea 1: «فيها …» = up to 3 notes, the ones shared with this perfume first (turquoise)
     var N = window.__zNudgeNotes; if (!N || !N.p || !N.n) return '';
     var ids = function (s) { var v = N.p[String(s).toLowerCase()], o = []; if (v) v.split(/[|,]/).forEach(function (id) { if (id && o.indexOf(id) < 0) o.push(id); }); return o; };
     var mine = ids(base.s), all = ids(q.s); if (!all.length) return '';
-    var sh = all.filter(function (id) { return mine.indexOf(id) >= 0; }), rest = all.filter(function (id) { return mine.indexOf(id) < 0; });
+    var pf = all.filter(function (id) { return pref && pref.indexOf(+id) >= 0; });   // a notes search («فانيليا»): that note first
+    var sh = pf.concat(all.filter(function (id) { return pf.indexOf(id) < 0 && mine.indexOf(id) >= 0; })), rest = all.filter(function (id) { return sh.indexOf(id) < 0; });
     var nm = function (id) { var t = N.n[id] || ''; return t.indexOf(' ') < 0 ? t.replace(/^ال(?=..)/, '') : t; };
     var pick = sh.concat(rest).slice(0, 3).filter(function (id) { return N.n[id]; });
     if (!pick.length) return '';
@@ -280,19 +281,19 @@
       '<div class="zbs-tt"><div>الإجمالي <b class="zbs-tv">0</b> ج.م</div><span class="zbs-sv"></span></div>' +
       '<button type="button" class="zbs-buy">إتمام الطلب <i class="zbs-cn"></i></button><button type="button" class="zbs-alt">استمر في التسوق</button></div>';
     document.body.appendChild(o);
-    (function () {   // (2026-12-07 owner «انشر») idea 2: search inside the sheet (smart-search's own search; only offer perfumes that are in stock and not in the cart)
-      var inp = o.querySelector('.zbs-q input'), box = o.querySelector('.zbs-qr'), tm = 0, seq = 0;
+    (function () {   // (2026-12-07 owner «انشر») idea 2: search inside the sheet (smart-search's own searchAll = names + notes like the header search, owner: «فانليا» found nothing; only offer perfumes that are in stock and not in the cart)
+      var inp = o.querySelector('.zbs-q input'), box = o.querySelector('.zbs-qr'), tm = 0, seq = 0, pref = null;
       function rows(list, msg) {
         var keep = Object.keys(added).filter(function (k) { return c[k] && c[k]._q; }).map(function (k) { return +k; });
         var ids = keep.slice(); list.forEach(function (q) { var i = c.indexOf(q); if (i < 0) { q._q = 1; c.push(q); i = c.length - 1; } if (ids.indexOf(i) < 0) ids.push(i); });
-        box.innerHTML = ids.map(function (i) { var q = c[i]; return '<div class="zbs-c zbs-qi' + (added[i] ? ' on' : '') + '" data-i="' + i + '"><div class="zbs-im">' + pic(q) + '</div><div class="zbs-qt"><div class="zbs-n" dir="auto">' + esc(q.n) + '</div>' + ntLine(q, p) + '</div><div class="zbs-p"></div><button type="button" class="zbs-add" aria-label="أضف ' + esc(q.n) + '"></button></div>'; }).join('') + (msg ? '<div class="zbs-qm">' + msg + '</div>' : '');
+        box.innerHTML = ids.map(function (i) { var q = c[i]; return '<div class="zbs-c zbs-qi' + (added[i] ? ' on' : '') + '" data-i="' + i + '"><div class="zbs-im">' + pic(q) + '</div><div class="zbs-qt"><div class="zbs-n" dir="auto">' + esc(q.n) + '</div>' + ntLine(q, p, pref) + '</div><div class="zbs-p"></div><button type="button" class="zbs-add" aria-label="أضف ' + esc(q.n) + '"></button></div>'; }).join('') + (msg ? '<div class="zbs-qm">' + msg + '</div>' : '');
         upd();
       }
       function find(qs) {
         var L = window.__zNudgeList || [], inCart = {}; (sheet.cart || []).forEach(function (x) { inCart[x.product_id] = 1; });
         var ok = function (q) { return q && !q.out && !inCart[q.i] && q.i !== p.i && !/mini|ميني/i.test(q.n); };
         var z = window.__zss;
-        if (z && z.getCatalog && z.search) return z.getCatalog().then(function (cat) { return z.search(cat, qs, 20).map(function (x) { return L.filter(function (q) { return q.s.toLowerCase() === String(x.slug).toLowerCase(); })[0]; }).filter(ok).slice(0, 8); });
+        if (z && z.getCatalog && z.search) return Promise.all([z.getCatalog(), z.getNotes ? z.getNotes().catch(function () { return null; }) : null]).then(function (r) { var cat = r[0]; pref = null; try { var sq = r[1] && z.scentQuery && z.scentQuery(qs, cat); if (sq) { pref = []; sq.gs.forEach(function (g) { pref = pref.concat(g.ids || []); }); } } catch (er) {} return (z.searchAll && r[1] ? z.searchAll(cat, qs, 30, r[1]) : z.search(cat, qs, 20)).map(function (x) { return L.filter(function (q) { return q.s.toLowerCase() === String(x.slug).toLowerCase(); })[0]; }).filter(ok).slice(0, 8); });
         var w = qs.toLowerCase().split(/\s+/).filter(Boolean);
         return Promise.resolve(L.filter(function (q) { var n = q.n.toLowerCase(); return ok(q) && w.every(function (x) { return n.indexOf(x) >= 0; }); }).slice(0, 8));
       }
