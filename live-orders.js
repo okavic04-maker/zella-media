@@ -90,7 +90,7 @@
     var fresh = Date.now() - new Date(cur.t) < 3 * 36e5;
     box.innerHTML = '<div class="zl-im"><svg viewBox="0 0 40 40"><defs><linearGradient id="zlg"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
       '<circle class="zl-rb" cx="20" cy="20" r="18"/><circle class="zl-rf" cx="20" cy="20" r="18" style="animation-duration:' + SHOW + 'ms"/></svg>' +
-      '<div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' + (cur.n > 1 ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
+      '<div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' + (cur.n > 1 && !cur.own ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
       (cur.own
         ? '<div class="zl-t"><div class="zl-a">' + (fresh ? '<i class="zl-d"></i>' : '') + '<span>البرفيوم ده اتطلب ' + ago(cur.t) + '</span></div>' +
           '<div class="zl-p"><span class="zl-ok">✓</span> <b>' + esc(cur.fn) + '</b> من ' + esc(cur.gov) + '</div></div>'
