@@ -206,16 +206,30 @@
     if (sheet.pass) return;
     var btn = e.target.closest && e.target.closest('button'); if (!btn || !/اضغط هنا للشراء/.test(btn.textContent)) return;
     if (!/^\/products\//.test(location.pathname)) return;
-    try { if (sessionStorage.getItem('zbs-no')) return; } catch (er) {}
-    // only decide synchronously with data we already have; otherwise let the theme go on
-    if (!sheet.cart || !window.__zNudgeList) return;
-    var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return;
-    var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
-    if (!mode) return;
-    var skip = {}; Object.keys(st.inCart).forEach(function (k) { skip[k] = 1; }); skip[p.i] = 1;
-    var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return;
+    var slug = (location.pathname.match(/^\/products\/([^/?#]+)/) || [])[1] || '';
+    // 2026-12-07 (owner: Hug Scent went straight to checkout): once per PERFUME per visit (was once per visit for all),
+    // and when the list / cart are not loaded yet the tap waits for them (max 2.5 s) instead of skipping the sheet
+    try { if (sessionStorage.getItem('zbs-no-' + slug.toLowerCase())) return; } catch (er) {}
+    function decide() {
+      var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
+      var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
+      if (!mode) return null;
+      var skip = {}; Object.keys(st.inCart).forEach(function (k) { skip[k] = 1; }); skip[p.i] = 1;
+      var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return null;
+      return [p, mode, after, c];
+    }
+    if (sheet.cart && window.__zNudgeList) {
+      var d = decide(); if (!d) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      openSheet(btn, d[0], d[1], d[2], d[3]); return;
+    }
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    openSheet(btn, p, mode, after, c);
+    if (btn.dataset.zwait) return; btn.dataset.zwait = '1';
+    var gone = false, t0 = Date.now();
+    var fin = function (open) { if (gone) return; gone = true; delete btn.dataset.zwait; var d = open && decide(); if (d) openSheet(btn, d[0], d[1], d[2], d[3]); else go(btn); };
+    Promise.all([loadList().then(function (l) { window.__zNudgeList = window.__zNudgeList || l; }), loadNotes().then(function (n) { window.__zNudgeNotes = window.__zNudgeNotes || n; }), getCart().then(function (c) { sheet.cart = c; })])
+      .then(function () { fin(Date.now() - t0 < 2500); }, function () { fin(false); });
+    setTimeout(function () { fin(false); }, 2500);
   }, true);
   // owner 2026-12-07 («ابنيها»): the sheet is about FINISHING the order. Top = his perfume ✓, offer steps bar (طلبك ← التانية بنص التمن ← التالتة مجاناً),
   // 3 perfumes with a one-tap «+» (really added to the cart, picture flies in, total + «وفّرت» update), big «إتمام الطلب · N قطع», then «استمر في التسوق».
@@ -229,7 +243,7 @@
     preload([p].concat(picks(p, list, skip, window.__zNudgeNotes, 3)));
   }
   function openSheet(btn, p, mode, after, c) {
-    css(); clarity('sheet_show_' + mode); try { sessionStorage.setItem('zbs-no', '1'); } catch (er) {}   // once per visit
+    css(); clarity('sheet_show_' + mode); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); } catch (er) {}   // once per perfume per visit
     var o = document.createElement('div'); o.id = 'zbs-o';
     var base = after.slice(), added = {}, lastN = after.length;
     o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
