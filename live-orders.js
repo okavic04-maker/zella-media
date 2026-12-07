@@ -39,7 +39,8 @@
       '@media (prefers-reduced-motion:reduce){#zlive,#zlive.p1,#zlive.p2,#zlive.p3,#zlive.p4{transition:none!important}#zlive .zl-d{animation:none}}';
     document.head.appendChild(css);
     var box = document.createElement('div'); box.id = 'zlive'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box);
-    var shown = +(sessionStorage.getItem('zlive-n') || 0), off = sessionStorage.getItem('zlive-off'), i = shown % L.length, cur = null, timers = [], sx = null;
+    var shown = +(sessionStorage.getItem('zlive-n') || 0), off = sessionStorage.getItem('zlive-off'), cur = null, timers = [], sx = null;
+    var i = +(sessionStorage.getItem('zlive-i') || Math.floor(Math.random() * L.length));   // each visit starts at a different order
     function when(t) {
       var x = new Date(t), m = Math.max(1, Math.round((Date.now() - x) / 60000));
       if (m < 60) return m <= 2 ? 'من دقيقتين' : m <= 10 ? 'من ' + m + ' دقايق' : 'من ' + m + ' دقيقة';
@@ -49,26 +50,30 @@
     }
     function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     // on a product page, the first popup is the latest real order of THAT perfume (30 days)
-    var OWN = {}, ownDone = {}; try { ownDone = JSON.parse(sessionStorage.getItem('zlive-own') || '{}'); } catch (e) { }
+    var OWN = {}, OWNP = {}, ownDone = {}, waitOwn = 0; try { ownDone = JSON.parse(sessionStorage.getItem('zlive-own') || '{}'); } catch (e) { }
     function pslug() { var m = location.pathname.match(/^\/products\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
     function has(o, s) { return (o.ss && o.ss.length ? o.ss : [o.slug]).indexOf(s) >= 0; }
     function fetchOwn(s) {
-      if (!s || OWN[s]) return; OWN[s] = L.filter(function (o) { return has(o, s); });
+      if (!s || OWN[s]) return; OWN[s] = L.filter(function (o) { return has(o, s); }); OWNP[s] = 1;
       fetch(FEED + '?slug=' + encodeURIComponent(s)).then(function (r) { return r.ok ? r.json() : []; }).then(function (l) {
         l = (Array.isArray(l) ? l : []).filter(function (o) { return has(o, s) && Date.now() - new Date(o.t) < 30 * 864e5; });
         if (l.length) OWN[s] = l;
-      }).catch(function () { });
+      }).catch(function () { }).then(function () { OWNP[s] = 0; });
     }
     function blocked() {
       if (/^\/(checkout|thanks)/.test(location.pathname)) return true;
       var d = document.querySelector('[role=dialog]'); if (d && d.offsetParent) return true;
+      if (/^\/products\//.test(location.pathname) && innerWidth < 768) {   // never over «اضغط هنا للشراء» / «أضف للسلة»
+        var bs = document.querySelectorAll('.p_details_container .mt-5.flex.flex-col>button');
+        for (var k = 0; k < bs.length; k++) { var r = bs[k].getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < innerHeight) return true; }
+      }
       return document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     }
     // phones: sit just above the bottom menu, or above the moving add-to-cart bar when it shows
     function place() {
       if (innerWidth >= 768) return;
       var lim = innerHeight;
-      [document.querySelector('section.fixed .zck-mbar-show'), document.getElementById('tabs')].forEach(function (el) {
+      [document.querySelector('section.fixed .zck-mbar-show'), document.getElementById('tabs'), document.getElementById('zop-bar')].forEach(function (el) {
         if (!el || !el.offsetParent) return; var r = el.getBoundingClientRect(); if (r.top > innerHeight / 2 && r.top < lim) lim = r.top;
       });
       box.style.bottom = Math.round(innerHeight - lim + 10) + 'px';
@@ -81,11 +86,13 @@
     }
     function show() {
       if (off || shown >= MAX) return;
-      if (blocked() || document.hidden) { timers.push(setTimeout(show, 4000)); return; }
+      if (blocked() || document.hidden) { timers.push(setTimeout(show, 1500)); return; }
       var ps = pslug(); fetchOwn(ps);
+      if (ps && !ownDone[ps] && OWNP[ps] && waitOwn < 4) { waitOwn++; timers.push(setTimeout(show, 400)); return; }   // its own orders are still coming
+      waitOwn = 0;
       if (ps && !ownDone[ps] && OWN[ps] && OWN[ps].length) {
         cur = Object.assign({}, OWN[ps][0], { slug: ps, own: 1 }); ownDone[ps] = 1; try { sessionStorage.setItem('zlive-own', JSON.stringify(ownDone)); } catch (e) { }
-      } else { cur = L[i % L.length]; i++; if (ps && has(cur, ps) && L.length > 1) { cur = L[i % L.length]; i++; } }
+      } else { cur = L[i % L.length]; i++; if (ps && has(cur, ps) && L.length > 1) { cur = L[i % L.length]; i++; } try { sessionStorage.setItem('zlive-i', i % L.length); } catch (e) { } }
       var fresh = Date.now() - new Date(cur.t) < 3 * 36e5, w = (fresh ? '<i class="zl-d"></i>' : '') + '<span class="zl-w">' + when(cur.t) + '</span>';
       box.innerHTML = '<div class="zl-im"><div class="zl-av"><img alt="" src="' + BOT + encodeURIComponent(cur.slug) + '-bottle-s.webp"></div>' +
         (cur.n > 1 && !cur.own ? '<span class="zl-n" dir="ltr">+' + (cur.n - 1) + '</span>' : '') + '</div>' +
