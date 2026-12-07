@@ -14,6 +14,8 @@
   var API = 'https://api.easy-orders.net/api/v1/';
   var listP = null, notesP = null, qc = null;
   function clarity(ev) { try { if (window.clarity) window.clarity('event', ev); } catch (e) {} }
+  // 2026-12-07 (owner idea 2): session tags, so Clarity can compare visits that saw / used the sheet with the others (filter by tag)
+  function ctag(k, v) { try { if (window.clarity) window.clarity('set', k, v || 'yes'); } catch (e) {} }
   function guest() { try { return JSON.parse(localStorage.getItem('guest-id')).state || {}; } catch (e) { return {}; } }
   function money(n) { return Math.round(n).toLocaleString('en-US'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -128,6 +130,9 @@
     '#zbs .zbs-buy i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px}#zbs .zbs-buy.bump{animation:zbsBump .4s}@keyframes zbsBump{50%{transform:scale(1.05)}}' +
     '#zbs .zbs-alt{display:block;width:100%;margin-top:8px;height:42px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:800 14px Almarai,inherit;color:#0f172a;cursor:pointer}' +
     '#zbs .zbs-busy{opacity:.6;pointer-events:none}' +
+    '#zbs.zbs3 .zbs3-h{font-size:17px;font-weight:800;color:#0f172a;text-align:center;margin:2px 0 4px}#zbs.zbs3 .zbs3-h b{color:#f97316}#zbs.zbs3 .zbs3-s{font-size:13px;color:#475569;text-align:center;line-height:1.6;margin-bottom:10px}#zbs.zbs3 .zbs3-s b{color:#0f172a}' +
+    '#zbs.zbs3 .zbs3-r{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}#zbs.zbs3 .zbs3-i{flex:0 0 calc((100% - 16px)/3);border:1px solid #e2e8f0;border-radius:14px;padding:7px;text-align:center}#zbs.zbs3 .zbs3-i.me{border-color:#14b8a6;box-shadow:0 0 0 2px rgba(20,184,166,.2)}' +
+    '#zbs.zbs3 .zbs3-i .zbs-im{position:relative;width:100%;height:auto;aspect-ratio:1/1;border-radius:10px;overflow:hidden}#zbs.zbs3 .zbs3-new{position:absolute;top:5px;right:5px;background:#14b8a6;color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px}' +
     '#zbs .zbs-free{color:#16a34a;font-weight:800}#zbs .zbs-mp s{display:block;color:#94a3b8;font-weight:400;font-size:12px;text-align:left}' +
     '#zbs .zbs-c.full{opacity:.45!important;filter:grayscale(.6);pointer-events:none;transition-delay:0s!important}#zbs .zbs-c.full .zbs-add{border-color:#cbd5e1;color:#64748b}#zbs .zbs-c.full .zbs-add:after{content:"العرض كامل"}' +
     '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{opacity:.97;width:100%;height:100%;object-fit:cover}' +
@@ -215,7 +220,7 @@
     function decide() {
       var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
       var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
-      if (!mode) return null;
+      if (!mode) { if (after.length >= 3 && after.length % 3 === 0 && !st.inCart[p.i]) return [p, 'done', after, null]; return null; }
       var skip = {}; Object.keys(st.inCart).forEach(function (k) { skip[k] = 1; }); skip[p.i] = 1;
       var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return null;
       return [p, mode, after, c];
@@ -223,12 +228,12 @@
     if (sheet.cart && window.__zNudgeList) {
       var d = decide(); if (!d) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      openSheet(btn, d[0], d[1], d[2], d[3]); return;
+      openAny(btn, d); return;
     }
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (btn.dataset.zwait) return; btn.dataset.zwait = '1';
     var gone = false, t0 = Date.now();
-    var fin = function (open) { if (gone) return; gone = true; delete btn.dataset.zwait; var d = open && decide(); if (d) openSheet(btn, d[0], d[1], d[2], d[3]); else go(btn); };
+    var fin = function (open) { if (gone) return; gone = true; delete btn.dataset.zwait; var d = open && decide(); if (d) openAny(btn, d); else go(btn); };
     Promise.all([loadList().then(function (l) { window.__zNudgeList = window.__zNudgeList || l; }), loadNotes().then(function (n) { window.__zNudgeNotes = window.__zNudgeNotes || n; }), getCart().then(function (c) { sheet.cart = c; })])
       .then(function () { fin(Date.now() - t0 < 2500); }, function () { fin(false); });
     setTimeout(function () { fin(false); }, 2500);
@@ -245,7 +250,7 @@
     preload([p].concat(picks(p, list, skip, window.__zNudgeNotes, 3)));
   }
   function openSheet(btn, p, mode, after, c) {
-    css(); clarity('sheet_show_' + mode); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); } catch (er) {}   // once per perfume per visit
+    css(); clarity('sheet_show_' + mode); ctag('sheet_seen'); ctag('sheet_mode', mode); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); } catch (er) {}   // once per perfume per visit
     var o = document.createElement('div'); o.id = 'zbs-o';
     var base = after.slice(), added = {}, lastN = after.length;
     o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
@@ -298,7 +303,7 @@
     upd(); requestAnimationFrame(function () { o.classList.add('in'); });
     function busy(on) { $('#zbs .zbs-buy').classList.toggle('zbs-busy', on); $('#zbs .zbs-alt').classList.toggle('zbs-busy', on); }
     function finish(ev) {   // checkout: no extras = the theme's own buy-now; with extras = put this perfume in the cart too and open the checkout
-      clarity(ev); busy(true);
+      clarity(ev); ctag('sheet_checkout', String(Object.keys(added).length + 1)); busy(true);
       if (!Object.keys(added).length) { go(btn); return; }
       var inCart = sheet.cart && sheet.cart.some(function (x) { return x.product_id === p.i; });
       (inCart ? Promise.resolve() : addItem(p)).then(function () { refresh(); closeSheet(); try { if (window.next && window.next.router) { window.next.router.push('/checkout'); return; } } catch (er) {} location.href = '/checkout'; },
@@ -310,16 +315,46 @@
       var add = t.closest('.zbs-add'); if (add) {
         var card = add.closest('.zbs-c'), i = card.dataset.i, q = c[i]; card.classList.add('wait');
         if (added[i]) { removeItem(added[i]).then(function () { delete added[i]; card.classList.remove('on', 'wait'); refresh(); upd(); clarity('sheet_minus'); }, function () { card.classList.remove('wait'); }); return; }
-        addItem(q).then(function (id) { added[i] = id || 'x'; card.classList.remove('wait'); card.classList.add('on'); fly(card); refresh(); upd(); clarity('sheet_plus');
+        addItem(q).then(function (id) { added[i] = id || 'x'; card.classList.remove('wait'); card.classList.add('on'); fly(card); refresh(); upd(); clarity('sheet_plus'); ctag('sheet_added');
           if (!id) getCart().then(function (cc) { cc.forEach(function (x) { if (x.product_id === q.i) added[i] = x.id; }); }); }, function () { card.classList.remove('wait'); });
         return;
       }
       if (t.closest('.zbs-buy')) { finish('sheet_checkout_' + (Object.keys(added).length + 1)); return; }
       if (t.closest('.zbs-alt')) {   // keep shopping: this perfume goes in the cart, the sheet closes, the page stays
-        clarity('sheet_continue'); busy(true);
+        clarity('sheet_continue'); ctag('sheet_continue'); busy(true);
         var inCart = sheet.cart && sheet.cart.some(function (x) { return x.product_id === p.i; });
         (inCart ? Promise.resolve() : addItem(p)).then(function () { refresh(); closeSheet(); }, function () { busy(false); closeSheet(); });
       }
+    }, true);
+  }
+
+  function openAny(btn, d) { if (d[1] === 'done') openDone(btn, d[0]); else openSheet(btn, d[0], d[1], d[2], d[3]); }
+  // 2026-12-07 (owner idea 3): cart already has 2 offer pieces (or 5, 8…) and he taps «اضغط هنا للشراء» on another one = this piece
+  // completes a set. Small card: every piece with what EasyOrders charges for it (cheapest = «مجاناً»), total + «وفّرت», then checkout.
+  function openDone(btn, p) {
+    css(); clarity('sheet3_show'); ctag('sheet_seen'); ctag('sheet_mode', 'done'); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); } catch (er) {}
+    var list = window.__zNudgeList, byId = {}; list.forEach(function (q) { byId[q.i] = q; });
+    var its = []; (sheet.cart || []).forEach(function (x) { var q = byId[x.product_id]; if (!q) return; for (var k = 0; k < (x.quantity || 1); k++) its.push({ q: q, v: price(q), o: 0 }); });
+    its.push({ q: p, v: price(p), o: 1, me: 1 });
+    var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), nf = Math.floor(its.length / 3);
+    srt.forEach(function (x, i) { x.f = i < nf ? 0 : x.v; });
+    var sum = 0, tot = 0; its.forEach(function (x) { sum += x.v; tot += x.f; });
+    var me = its[its.length - 1], extra = me.f === 0 ? 0 : tot - (sum - me.v - disc(its.slice(0, -1).map(function (x) { return x.v; })));
+    var sub = me.f === 0 ? 'البرفيوم ده هو الأرخص، فهيبقى <b>مجاناً</b> 🎁' : 'هتدفع <b>' + money(extra) + ' ج.م</b> بس زيادة بدل ' + money(me.v) + '، والأرخص في الطلب بقى مجاناً 🎁';
+    var o = document.createElement('div'); o.id = 'zbs-o';
+    o.innerHTML = '<div id="zbs" class="zbs3" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
+      '<div class="zbs3-h">بكده <b>التالتة مجاناً</b> اتفعّلت ✓</div><div class="zbs3-s">' + sub + '</div><div class="zbs3-r">' +
+      its.map(function (x) { return '<div class="zbs3-i' + (x.me ? ' me' : '') + '"><div class="zbs-im">' + pic(x.q) + (x.me ? '<span class="zbs3-new">ده</span>' : '') + '</div><div class="zbs-n" dir="auto">' + esc(x.q.n) + '</div><div class="zbs-p">' + (x.f < x.v ? (x.f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(x.f)) + ' <s>' + money(x.v) + '</s>' : money(x.v)) + '</div></div>'; }).join('') +
+      '</div><div class="zbs-tt"><div>الإجمالي <b>' + money(tot) + '</b> ج.م</div><span class="zbs-sv on">وفّرت ' + money(sum - tot) + ' ج.م</span></div>' +
+      '<button type="button" class="zbs-buy">إتمام الطلب <i>' + its.length + ' قطع</i></button><button type="button" class="zbs-alt">استمر في التسوق</button></div>';
+    document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(function () { o.classList.add('in'); });
+    function busy(on) { [].forEach.call(o.querySelectorAll('.zbs-buy,.zbs-alt'), function (b) { b.classList.toggle('zbs-busy', on); }); }
+    o.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t === o) { clarity('sheet3_close'); closeSheet(); return; }
+      if (t.closest('.zbs-buy')) { clarity('sheet3_checkout'); ctag('sheet_checkout', 'done'); busy(true);
+        addItem(p).then(function () { refresh(); closeSheet(); try { if (window.next && window.next.router) { window.next.router.push('/checkout'); return; } } catch (er) {} location.href = '/checkout'; }, function () { busy(false); go(btn); }); return; }
+      if (t.closest('.zbs-alt')) { clarity('sheet3_continue'); ctag('sheet_continue'); busy(true); addItem(p).then(function () { refresh(); closeSheet(); }, function () { busy(false); closeSheet(); }); }
     }, true);
   }
 
