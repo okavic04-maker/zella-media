@@ -108,20 +108,21 @@
       timers.push(setTimeout(function () { box.classList.add('p2'); }, 550));
       timers.push(setTimeout(function () { close(true); }, 550 + 600 + OPEN));
       shown++; try { sessionStorage.setItem('zlive-n', shown); } catch (e) { }
-      if (window.clarity) try { clarity('event', cur.own ? 'live_show_own' : 'live_show'); } catch (e) { }
+      // Clarity: events + session tags, so sessions that saw the popup can be compared with those that did not
+      if (window.clarity) try { clarity('event', cur.own ? 'live_show_own' : 'live_show'); clarity('set', 'live_seen', 'yes'); if (cur.own) clarity('set', 'live_own', 'yes'); } catch (e) { }
     }
     box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
     box.addEventListener('touchend', function (e) {
       if (sx != null && sx - e.changedTouches[0].clientX > 40) {   // swipe back to the left = gone for this visit
         off = '1'; try { sessionStorage.setItem('zlive-off', '1'); } catch (x) { } box.dataset.sw = '1'; close(false);
-        if (window.clarity) try { clarity('event', 'live_close'); } catch (x) { }
+        if (window.clarity) try { clarity('event', 'live_close'); clarity('set', 'live_closed', 'yes'); } catch (x) { }
       } sx = null;
     });
     box.addEventListener('click', function () {
       if (box.dataset.sw) { delete box.dataset.sw; return; }
       if (!box.classList.contains('p2') || box.classList.contains('p3')) return;
       close(true);
-      if (cur && cur.slug && !cur.own) { if (window.clarity) try { clarity('event', 'live_click'); } catch (x) { } var u = '/products/' + encodeURIComponent(cur.slug); if (window.next && next.router) next.router.push(u); else location.href = u; }
+      if (cur && cur.slug && !cur.own) { if (window.clarity) try { clarity('event', 'live_click'); clarity('set', 'live_clicked', 'yes'); } catch (x) { } var u = '/products/' + encodeURIComponent(cur.slug); if (window.next && next.router) next.router.push(u); else location.href = u; }
     });
     fetchOwn(pslug());
     var started = 0; function start() { if (started) return; started = 1; removeEventListener('scroll', onSc); timers.push(setTimeout(show, FIRST || 3000)); }
