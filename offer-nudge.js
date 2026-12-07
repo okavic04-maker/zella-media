@@ -1,5 +1,5 @@
 /* Zella — offer-nudge (LIVE 2026-12-06, owner «الاتنين»). Two ways to turn a one-piece order into an offer order:
-   A) /checkout: one line right above «إتمام الطلب» with a tick box: «ضيف <perfume> بـ <what it really adds> ج.م بس 🎁»
+   A) (OFF since 2026-12-07, owner) /checkout: one line right above «إتمام الطلب» with a tick box: «ضيف <perfume> بـ <what it really adds> ج.م بس 🎁»
       (the price shown = how much the total goes up, after EasyOrders' discount). Tick = add to cart, untick = remove it.
    B) product page (v3 2026-12-07, see openSheet): tapping «اضغط هنا للشراء» with no offer piece in the cart first opens a sheet
       «عارف إن القطعة التانية بنص التمن؟» + 3 example perfumes with their real price; «اختار من الرجالي/الحريمي»
@@ -100,7 +100,7 @@
     '#zbs .zbs-g{width:42px;height:5px;border-radius:9px;background:#e2e8f0;margin:0 auto 10px}' +
     '#zbs .zbs-me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e2e8f0;border-radius:14px}' +
     '#zbs .zbs-im{position:relative;width:54px;height:54px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 70%,#fde7c7,#f4efe8 70%);display:flex;align-items:center;justify-content:center}' +
-    '#zbs .zbs-im{overflow:hidden}#zbs .zbs-im img.zth{opacity:.97;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform:scale(1.6)}' +
+    '#zbs .zbs-im{overflow:hidden}#zbs .zbs-im img.zth{opacity:.97;width:100%;height:100%;object-fit:cover}' +
     '#zbs .zbs-ok{position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#14b8a6;color:#fff;font:800 12px/20px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;transform:scale(0);transition:transform .35s .35s cubic-bezier(.2,.9,.3,1.6)}#zbs-o.in .zbs-ok{transform:scale(1)}' +
     '#zbs .zbs-mn{font-size:13px;font-weight:800;color:#0f172a;unicode-bidi:plaintext;text-align:right}#zbs .zbs-ms{font-size:11.5px;color:#64748b}#zbs .zbs-mp{margin-right:auto;font-weight:800;font-size:14px;white-space:nowrap}' +
     '#zbs .zbs-pr{margin:12px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#f0fdfa);border:1px solid #fde7c7}' +
@@ -116,7 +116,7 @@
     '#zbs .zbs-r{display:flex;gap:8px;padding:8px 0 2px}' +
     '#zbs .zbs-c{flex:1 1 0;min-width:0;border:1px solid #e2e8f0;border-radius:14px;padding:7px;text-align:center;position:relative;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s,border-color .2s,box-shadow .2s}' +
     '#zbs-o.in .zbs-c{opacity:1;transform:none}#zbs-o.in .zbs-c:nth-child(1){transition-delay:.3s}#zbs-o.in .zbs-c:nth-child(2){transition-delay:.4s}#zbs-o.in .zbs-c:nth-child(3){transition-delay:.5s}' +
-    '#zbs .zbs-c .zbs-im{width:auto;height:78px;border-radius:10px}' +
+    '#zbs .zbs-c .zbs-im{width:100%;height:auto;aspect-ratio:1/1;border-radius:10px}' +
     '#zbs .zbs-n{font-size:10.5px;font-weight:700;margin:5px 0 2px;height:28px;overflow:hidden;line-height:1.3;color:#0f172a;unicode-bidi:plaintext;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
     '#zbs .zbs-p{font-size:12px;font-weight:800;color:#f97316}#zbs .zbs-p s{color:#94a3b8;font-weight:400;font-size:10px;margin-right:3px}' +
     '#zbs .zbs-add{display:block;width:100%;margin-top:7px;height:32px;border-radius:10px;border:1.5px solid #0f172a;background:#fff;color:#0f172a;font:800 12.5px Almarai,inherit;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s}' +
@@ -128,7 +128,7 @@
     '#zbs .zbs-buy i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:13px}#zbs .zbs-buy.bump{animation:zbsBump .4s}@keyframes zbsBump{50%{transform:scale(1.05)}}' +
     '#zbs .zbs-alt{display:block;width:100%;margin-top:8px;height:42px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font:800 14px Almarai,inherit;color:#0f172a;cursor:pointer}' +
     '#zbs .zbs-busy{opacity:.6;pointer-events:none}' +
-    '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{opacity:.97;width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform:scale(1.6)}' +
+    '.zbs-fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:2147483001;transition:all .6s cubic-bezier(.5,-0.2,.3,1.2);pointer-events:none}.zbs-fly{overflow:hidden}.zbs-fly img{opacity:.97;width:100%;height:100%;object-fit:cover}' +
     '.zbs-cf{position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2147483001;animation:zbsCf .9s ease-out forwards}@keyframes zbsCf{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){#zbs,#zbs .zbs-c,#zbs .zbs-fl{transition:none!important}#zbs .zbs-buy:after{animation:none}}';
   function css() { if (document.getElementById('znudge-css')) return; var s = document.createElement('style'); s.id = 'znudge-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -145,7 +145,9 @@
   /* ---------- A) checkout line ---------- */
   var bump = { added: null, busy: false, key: '', last: 0 };
   function orderBtn() { return [].slice.call(document.querySelectorAll('button')).filter(function (b) { return /إتمام الطلب/.test(b.textContent) && !b.closest('#zbs'); }).pop(); }
+  var BUMP_OFF = true;   // owner 2026-12-07: the checkout line is not needed any more (the buy sheet does the job)
   function bumpRender() {
+    if (BUMP_OFF) { var ob = document.getElementById('zbump'); if (ob) ob.remove(); return; }
     if (!/^\/checkout/.test(location.pathname) || bump.busy) return;
     bump.busy = true; bump.last = Date.now();
     Promise.all([getCart(), loadList(), loadNotes()]).then(function (r) {
@@ -217,7 +219,7 @@
   }, true);
   // owner 2026-12-07 («ابنيها»): the sheet is about FINISHING the order. Top = his perfume ✓, offer steps bar (طلبك ← التانية بنص التمن ← التالتة مجاناً),
   // 3 perfumes with a one-tap «+» (really added to the cart, picture flies in, total + «وفّرت» update), big «إتمام الطلب · N قطع», then «استمر في التسوق».
-  // pictures = the product's own picture (always there, fast CDN), zoomed on the bottle; bottle cut-outs were missing for some products (blank boxes)
+  // pictures = the product's own picture, WHOLE (owner: the zoomed crop cut the bottles); bottle cut-outs were missing for some products (blank boxes)
   function pic(q) { return '<img alt="" class="zth" decoding="async" src="' + esc(q.t) + '">'; }
   var pre = {};
   function preload(list) { list.forEach(function (q) { if (q && q.t && !pre[q.t]) { pre[q.t] = 1; var im = new Image(); im.src = q.t; } }); }
