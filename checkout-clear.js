@@ -986,11 +986,17 @@
     cnt.className = 'zsp-cnt'; cnt.textContent = String(from);
     cnt.style.cssText = 'position:absolute;top:' + (rr.top - br.top) + 'px;right:' + (br.right - rr.right) + 'px;font:' + getComputedStyle(totEl).font + ';color:' + getComputedStyle(totEl).color + ';white-space:nowrap;pointer-events:none';
     if (getComputedStyle(tg).position === 'static') tg.style.position = 'relative'; tg.appendChild(cnt); totEl.style.visibility = 'hidden';
+    var done = 0;
+    function fin() {
+      if (done) return; done = 1; var t3 = [].find.call(tg.querySelectorAll('span,p,div'), function (e) { return !e.children.length && /^\d[\d,]*$/.test(e.textContent.trim()) && !e.closest('.zsm-c') && !e.classList.contains('zsp-cnt'); }); if (t3) t3.style.visibility = ''; totEl.style.visibility = ''; cnt.remove(); busy = 0; }
+    // safety: whatever happens to the animation frames (app switched, page not painting), the real amount is back by 1.7 s
+    setTimeout(fin, 1700);
     setTimeout(function () {
       requestAnimationFrame(function f(now) {
+        if (done) return;
         if (!t0) t0 = now; var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
         cnt.textContent = String(Math.round(from - save * e));
-        if (k < 1) requestAnimationFrame(f); else { var t3 = [].find.call(tg.querySelectorAll('span,p,div'), function (e) { return !e.children.length && /^\d[\d,]*$/.test(e.textContent.trim()) && !e.closest('.zsm-c') && !e.classList.contains('zsp-cnt'); }); if (t3) t3.style.visibility = ''; totEl.style.visibility = ''; cnt.remove(); busy = 0; }
+        if (k < 1) requestAnimationFrame(f); else fin();
       });
     }, 350);
     // (3) chip pop  (4) pill sweep
