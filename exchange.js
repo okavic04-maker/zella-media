@@ -1,0 +1,212 @@
+// zella-store.com exchange page (site chat #7, owner 2026-12-08). Opens on any page whose URL has ?exchange / #exchange,
+// or from window.zellaExchange(). Customer: phone + order number -> worker /exchange/lookup (the order, delivered time, Bosta fee)
+// -> pieces to send back + reason -> condition ticks + 2 photos -> replacement (Men/Women, in stock) with the live difference under
+// the order's own offer -> review -> POST /exchange. The owner approves in «فريق زيلا»; the worker re-checks every number.
+(function () {
+  function zexWanted() { return /[?&#]exchange\b/.test(location.search + location.hash); }
+  window.zellaExchange = function () { if (window.__zEx) return; window.__zEx = 1; start(); };
+  if (zexWanted()) { if (document.body) window.zellaExchange(); else document.addEventListener('DOMContentLoaded', window.zellaExchange); }
+  function start() {
+  // Bosta «تبديل» price, size small/medium, pickup Cairo, with 14% VAT (business.bosta.co → خطط الأسعار, read 2026-12-08), rounded UP to a whole pound
+  var EX_ZONES = [[108, /القاهر|الجيز/], [114, /الاسكندري|الإسكندري|البحير/], [124, /الدقهلي|القليوبي|الغربي|كفر الشيخ|المنوفي|الشرقي|دمياط|الاسماعيلي|الإسماعيلي|بورسعيد|بور سعيد|السويس/],
+    [141, /الفيوم|بني سويف|بنى سويف|المنيا|اسيوط|أسيوط|سوهاج/], [160, /قنا|الاقصر|الأقصر|اسوان|أسوان|البحر الاحمر|البحر الأحمر|مطروح/], [165, /الساحل/], [181, /سيناء|الوادي الجديد/]];
+  function zoneFee(g) { for (var i = 0; i < EX_ZONES.length; i++) if (EX_ZONES[i][1].test(g || '')) return EX_ZONES[i][0]; return EX_ZONES[0][0]; }
+  var EX_SHIP = 0;   // set from the order's governorate below; paid by the customer when he changed his mind (not our mistake)
+  var OFFERS = [{ k: 'bogo', name: 'اشتري 2 وخد التالتة مجاناً', from: '2026-11-01', to: null, cats: /men collection|women collection/i }];
+  // EasyOrders' rule: exactly 2 offer pieces = the cheaper at half; 3+ = one free per 3, the cheapest
+  function price(list) {   // EasyOrders BOGO over the offer pieces only (minis / original stay outside)
+    var L = list.map(function (x, i) { return { i: i, p: +x.price || 0, o: x.offer !== false }; }).filter(function (x) { return x.o; }).sort(function (a, b) { return a.p - b.p; });
+    var n = L.length, sum = L.reduce(function (a, x) { return a + x.p; }, 0), off = 0, tag = {};
+    if (n === 2) { off = L[0].p / 2; tag[L[0].i] = 'half'; }
+    else if (n >= 3) for (var j = 0; j < Math.floor(n / 3); j++) { off += L[j].p; tag[L[j].i] = 'free'; }
+    return { total: sum - off, tag: tag };
+  }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function el(h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
+  var css = document.createElement('style'); css.id = 'zex-css';
+  css.textContent =
+    '#zex{position:fixed;inset:0;z-index:9999;background:#f8fafc;direction:rtl;font-family:Almarai,sans-serif;color:#0f172a;display:flex;flex-direction:column}' +
+    '#zex .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0}#zex .hd b{flex:1;font-size:17px}#zex .hd button{border:0;background:#f1f5f9;border-radius:50%;width:34px;height:34px;font-size:18px}' +
+    '#zex .st{display:flex;gap:4px;padding:10px 16px 0}#zex .st i{flex:1;height:4px;border-radius:9px;background:#e2e8f0}#zex .st i.on{background:#14b8a6}' +
+    '#zex .bd{flex:1;overflow:auto;padding:14px 16px 140px}#zex h3{font-size:16px;margin:4px 0 10px}#zex p.s{color:#64748b;font-size:13px;margin:0 0 12px;line-height:1.6}' +
+    '#zex input[type=tel],#zex input[type=text],#zex textarea{width:100%;box-sizing:border-box;border:1.5px solid #e2e8f0;border-radius:14px;padding:13px 14px;font:600 15px Almarai,sans-serif;margin-bottom:10px;background:#fff}' +
+    '#zex .card{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:10px;display:flex;gap:10px;align-items:center;margin-bottom:10px}#zex .card img{width:62px;height:62px;border-radius:12px;object-fit:cover;background:#f1f5f9}' +
+    '#zex .card .t{flex:1;min-width:0}#zex .card .n{font-weight:800;font-size:14px}#zex .card .pr{font-size:12.5px;color:#64748b;margin-top:3px}#zex .card.sel{border-color:#14b8a6;background:#f0fdfa}#zex .card.dis{opacity:.5}' +
+    '#zex .tg{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-inline-start:6px}#zex .tg.free{background:#dcfce7;color:#15803d}#zex .tg.half{background:#ffedd5;color:#c2410c}' +
+    '#zex .chk{width:24px;height:24px;border-radius:8px;border:2px solid #cbd5e1;flex:none}#zex .sel .chk{background:#14b8a6;border-color:#14b8a6}' +
+    '#zex .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}#zex .chips span{border:1.5px solid #e2e8f0;background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700}#zex .chips span.on{border-color:#f97316;background:#fff7ed;color:#c2410c}' +
+    '#zex .rule{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:14px;font-weight:700}#zex .rule.on{border-color:#14b8a6;background:#f0fdfa}' +
+    '#zex .ph{display:flex;gap:10px;margin-top:6px}#zex .ph label{flex:1;aspect-ratio:1;border:2px dashed #cbd5e1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#64748b;background:#fff;background-size:cover;background-position:center;text-align:center;padding:6px}#zex .ph label.ok{border:2px solid #14b8a6;color:transparent}#zex .ph input{display:none}' +
+    '#zex img{opacity:.97}' + /* bottle-fx skips imgs under opacity .98 */
+    '#zex .d{direction:ltr;unicode-bidi:isolate;font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}#zex .d.up{background:#fff7ed;color:#c2410c}#zex .d.dn{background:#dcfce7;color:#15803d}#zex .d.eq{background:#f1f5f9;color:#475569}' +
+    '#zex .ft{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 16px 14px;box-shadow:0 -6px 20px rgba(15,23,42,.06)}' +
+    '#zex .money{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;margin-bottom:8px}#zex .money .v{font-size:17px}#zex .money .v.up{color:#c2410c}#zex .money .v.dn{color:#15803d}' +
+    '#zex .go{width:100%;border:0;border-radius:14px;padding:14px;font:800 16px Almarai,sans-serif;color:#fff;background:linear-gradient(135deg,#14b8a6,#0d9488)}#zex .go[disabled]{background:#cbd5e1}' +
+    '#zex .sum{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.9}#zex .sum b{color:#0f172a}#zex .sum .row{display:flex;justify-content:space-between}' +
+    '#zex .swap{display:flex;gap:10px;align-items:flex-start;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:16px;padding:12px;margin:12px 0;font-size:13.5px;line-height:1.7;color:#134e4a}#zex .swap .ic{flex:none;width:36px;height:36px;border-radius:50%;background:#14b8a6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}#zex .swap b{font-size:14.5px;color:#0f172a}' +
+    '#zex .sum .lh{font-size:12.5px;color:#64748b;font-weight:700}#zex .sum .li{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;line-height:1.4;margin-top:6px}#zex .sum .li img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}' +
+    '#zex .ok{text-align:center;padding-top:30px}#zex .ok .c{width:74px;height:74px;border-radius:50%;background:#14b8a6;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}' +
+    '#zex .pv{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;font:13px/1.7 monospace;white-space:pre-wrap;direction:rtl;text-align:right;margin-top:12px}';
+  document.head.appendChild(css);
+
+  // ---- sample order (real products, real prices) ----
+  var ORDER = { no: '', name: '', phone: '', gov: '', addr: '', items: [] }, WK = 'https://zella-cost-sync.amrxvv.workers.dev', WA = 'https://wa.me/6285659440745', busy = false, err = '';
+  var curK = null, CAT = [], picks = {}, reason = {}, repl = {}, rules = [0, 0, 0], photos = [0, 0], step = 0;
+  var root = el('<div id="zex"><div class="hd"><b>استبدال طلب</b><button type="button" aria-label="إغلاق">×</button></div><div class="st"><i></i><i></i><i></i><i></i><i></i></div><div class="bd"></div><div class="ft"></div></div>');
+  document.body.appendChild(root); root.querySelector('.hd button').onclick = function () { root.remove(); css.remove(); window.__zEx = 0; if (zexWanted()) try { history.replaceState(history.state, '', location.pathname); } catch (x) { } };
+  var bd = root.querySelector('.bd'), ft = root.querySelector('.ft');
+  setTimeout(draw, 0);
+
+  function catName(p) { return (p.categories || []).map(function (c) { return c.name; }).join(' '); }
+  function inOffer(p) { return OFFERS[0].cats.test(catName(p)) && !/mini|original/i.test(catName(p)); }
+  function avail(p) { return !(p.disable_orders_for_no_stock && p.quantity <= 0); }
+  function pr(p) { return +(p.sale_price || p.price); }
+  fetch('https://api.easy-orders.net/api/v1/products?join=categories&limit=1000').then(function (r) { return r.json(); }).then(function (j) {
+    var a = Array.isArray(j) ? j : j.data || [];
+    CAT = a.filter(function (p) { return inOffer(p) && avail(p) && !p.is_hidden && pr(p) > 0; }).map(function (p) { return { id: p.id, name: p.name, slug: p.slug, th: p.thumb, price: pr(p), g: /women/i.test(catName(p)) ? (/(^|\s)men collection/i.test(catName(p).replace(/women collection/ig, '')) ? 'mw' : 'w') : 'm' }; });
+    if (step === 3) draw();
+  });
+
+  function diffNow() {
+    var old = price(ORDER.items).total;
+    var nw = price(ORDER.items.map(function (x, i) { return picks[i] && repl[i] ? repl[i] : x; })).total;
+    return nw - old;
+  }
+  function feeNow() { return chosen().some(function (i) { return /مش عاجباني|مش مناسبة/.test(reason[i] || ''); }) ? EX_SHIP : 0; }
+  function netNow() { return diffNow() + feeNow(); }
+  function moneyLine() {
+    var d = netNow();
+    if (d > 0) return '<div class="money"><span>المندوب هياخد منك</span><span class="v up">' + fmt(d) + ' ج.م</span></div>';
+    if (d < 0) return '<div class="money"><span>المندوب هيرجعلك</span><span class="v dn">' + fmt(-d) + ' ج.م</span></div>';
+    return '<div class="money"><span>الفرق</span><span class="v">من غير أي فلوس ✓</span></div>';
+  }
+  function bar() { [].forEach.call(root.querySelectorAll('.st i'), function (x, i) { x.classList.toggle('on', i <= step); }); }
+  function foot(label, ok, next, money) { ft.innerHTML = (money ? moneyLine() : '') + '<button class="go" type="button"' + (ok ? '' : ' disabled') + '>' + label + '</button>'; ft.querySelector('.go').onclick = function () { if (ok) next(); }; }
+  function chosen() { return Object.keys(picks).filter(function (k) { return picks[k]; }); }
+
+  function draw() {
+    bar(); bd.scrollTop = 0;
+    if (step === 0) {
+      bd.innerHTML = '<h3>أهلاً بيك 👋</h3><p class="s">اكتب رقم موبايلك ورقم الأوردر (موجود في رسالة الواتساب)، وهنجيب طلبك على طول.</p>' + '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' +
+        '<input type="tel" id="zexph" inputmode="tel" placeholder="رقم الموبايل اللي طلبت بيه" value="' + ORDER.phone + '"><input type="text" id="zexno" inputmode="numeric" placeholder="رقم الأوردر، مثلاً 6812" value="' + ORDER.no + '">' +
+        (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') +
+        '<p class="s">الاستبدال متاح خلال 48 ساعة من الاستلام، والمبلغ اللي هتشوفه هو اللي هيتحسب بالظبط.</p>';
+      foot(busy ? 'لحظة…' : 'هات طلبي', !busy, lookup);
+    } else if (step === 1) {
+      var pz = price(ORDER.items);
+      bd.innerHTML = '<h3>أوردر رقم ' + ORDER.no + '</h3><p class="s">اتطلب بعرض «' + ORDER.offer + '». اختار البرفيوم اللي عايز تبدّله:</p>' +
+        ORDER.items.map(function (x, i) { return '<div class="card' + (picks[i] ? ' sel' : '') + (x.offer === false ? ' dis' : '') + '" data-i="' + i + '"><span class="chk"></span><img src="' + x.th + '"><div class="t"><div class="n">' + x.name + '</div><div class="pr">' + fmt(x.price) + ' ج.م' + (pz.tag[i] === 'free' ? '<span class="tg free">مجاناً في العرض</span>' : pz.tag[i] === 'half' ? '<span class="tg half">بنص التمن</span>' : '') + (x.offer === false ? '<span class="tg">مش داخلة في الاستبدال</span>' : '') + '</div></div></div>'; }).join('') +
+        (chosen().length ? '<h3 style="margin-top:16px">ليه عايز تبدّل؟</h3><div class="chips">' + ['مش عاجباني الريحة', 'مش مناسبة ليا', 'وصلني غلط', 'فيها عيب أو تسريب'].map(function (r) { var on = chosen().every(function (k) { return reason[k] === r; }); return '<span class="' + (on ? 'on' : '') + '">' + r + '</span>'; }).join('') + '</div>' : '') +
+        '<p class="s">الميني والأوريجينال مش داخلين في الاستبدال.</p>';
+      [].forEach.call(bd.querySelectorAll('.card'), function (c) { c.onclick = function () { if (c.classList.contains('dis')) return; var i = c.dataset.i; picks[i] = !picks[i]; if (!picks[i]) { delete repl[i]; } draw(); }; });
+      [].forEach.call(bd.querySelectorAll('.chips span'), function (s) { s.onclick = function () { chosen().forEach(function (k) { reason[k] = s.textContent; }); draw(); }; });
+      foot('التالي', chosen().length && chosen().every(function (k) { return reason[k]; }), function () { step = 2; draw(); });
+    } else if (step === 2) {
+      var dmg = chosen().some(function (k) { return /عيب|غلط/.test(reason[k]); });
+      var R = dmg ? [] : ['القطعة في علبتها الأصلية وكاملة', 'مفيش حاجة ناقصة (الغطا، الكرتونة، الهدية)', 'اتجرّبت بخّة أو اتنين بس'];
+      bd.innerHTML = '<h3>حالة القطعة</h3><p class="s">' + (dmg ? 'آسفين إن ده حصل 🙏 صوّرلنا المشكلة علشان نبعتلك البديل بسرعة، والشحن علينا.' : 'علشان نقدر نستبدلها لازم ترجع بنفس حالتها وقت الاستلام. أكّد على النقط دي:') + '</p>' +
+        R.map(function (r, i) { return '<div class="rule' + (rules[i] ? ' on' : '') + '" data-i="' + i + '"><span class="chk" style="' + (rules[i] ? 'background:#14b8a6;border-color:#14b8a6' : '') + '"></span>' + r + '</div>'; }).join('') +
+        '<h3 style="margin-top:14px">صورتين للقطعة</h3><div class="ph">' + (dmg ? ['صورة المشكلة', 'صورة العلبة'] : ['القزازة من الجنب (تبان الكمية)', 'العلبة']).map(function (t, i) { return '<label class="' + (photos[i] ? 'ok' : '') + '" style="' + (photos[i] ? 'background-image:url(' + photos[i] + ')' : '') + '"><span style="font-size:26px">📷</span>' + t + '<input type="file" accept="image/*" capture="environment" data-i="' + i + '"></label>'; }).join('') + '</div>';
+      [].forEach.call(bd.querySelectorAll('.rule'), function (r) { r.onclick = function () { rules[r.dataset.i] = !rules[r.dataset.i]; draw(); }; });
+      [].forEach.call(bd.querySelectorAll('.ph input'), function (inp) { inp.onchange = function () { var f = inp.files[0]; if (f) shrink(f, function (d) { photos[inp.dataset.i] = d; draw(); }); }; });
+      foot('التالي', (dmg || rules.slice(0, 3).every(Boolean)) && photos[0] && photos[1], function () { step = 3; draw(); });
+    } else if (step === 3) {
+      var ch = chosen(); if (ch.indexOf(String(curK)) < 0) curK = ch.filter(function (x) { return !repl[x]; })[0] || ch[0];
+      var k = curK, cur = ORDER.items[k], q = (bd.querySelector('#zexq') || {}).value || '';
+      var bad = /مش عاجباني/.test(reason[k] || '');
+      var list = CAT.filter(function (p) { return p.slug !== cur.slug && (p.g === cur.g || p.g === 'mw' || cur.g === 'mw'); });
+      if (q) { var w = q.toLowerCase().split(/\s+/); list = list.filter(function (p) { return w.every(function (x) { return p.name.toLowerCase().indexOf(x) >= 0; }); }); }
+      else list.sort(function (a, b) { return Math.abs(a.price - cur.price) - Math.abs(b.price - cur.price); });
+      list = list.slice(0, 12);
+      var base = price(ORDER.items).total;
+      bd.innerHTML = (ch.length > 1 ? '<div class="chips">' + ch.map(function (x, n) { return '<span data-k="' + x + '" class="' + (x == k ? 'on' : '') + '">' + (repl[x] ? '✓ ' : (n + 1) + '. ') + ORDER.items[x].name + '</span>'; }).join('') + '</div>' : '') + '<h3>اختار البديل لـ ' + cur.name + '</h3><p class="s">' + (bad ? 'جنب كل برفيوم مكتوب الفرق بالظبط بنفس عرض طلبك.' : 'جنب كل برفيوم مكتوب الفرق بالظبط بنفس عرض طلبك.') + '</p>' +
+        '<input type="text" id="zexq" placeholder="دوّر بالاسم…" value="' + q + '">' +
+        list.map(function (p) {
+          var items = ORDER.items.map(function (x, i) { return i == k ? p : (picks[i] && repl[i] ? repl[i] : x); });
+          var d = price(items).total - base, pz = price(items);
+          return '<div class="card' + (repl[k] && repl[k].id === p.id ? ' sel' : '') + '" data-id="' + p.id + '"><img src="' + p.th + '"><div class="t"><div class="n">' + p.name + '</div><div class="pr">' + fmt(p.price) + ' ج.م' + (pz.tag[k] === 'free' ? '<span class="tg free">هتبقى مجاناً</span>' : '') + '</div></div><span class="d ' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + (d > 0 ? '+' + fmt(d) : d < 0 ? '−' + fmt(-d) : 'نفس السعر') + '</span></div>';
+        }).join('');
+      var qi = bd.querySelector('#zexq'); qi.oninput = function () { var v = qi.value, pos = qi.selectionStart; draw(); var n = bd.querySelector('#zexq'); n.value = v; n.focus(); n.setSelectionRange(pos, pos); };
+      [].forEach.call(bd.querySelectorAll('.chips span[data-k]'), function (c) { c.onclick = function () { curK = c.dataset.k; draw(); }; });
+      [].forEach.call(bd.querySelectorAll('.card'), function (c) { c.onclick = function () { repl[k] = CAT.filter(function (p) { return p.id === c.dataset.id; })[0]; draw(); }; });
+      var left = ch.filter(function (x) { return !repl[x]; });
+      foot(left.length ? 'البديل اللي بعده' : 'التالي', !!repl[k], function () { if (left.length) { curK = left[0]; draw(); } else { step = 4; draw(); } }, true);
+    } else if (step === 4) {
+      var newItems = ORDER.items.map(function (x, i) { return picks[i] && repl[i] ? repl[i] : x; }), o = price(ORDER.items), n2 = price(newItems), dd = diffNow(), fe = feeNow(), d = dd + fe;
+      bd.innerHTML = '<h3>راجع طلب الاستبدال</h3>' +
+        '<div class="sum"><div class="lh">هتسلّم للمندوب</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + ORDER.items[k].th + '">' + ORDER.items[k].name + '</div>'; }).join('') + '<div class="lh" style="margin-top:8px">هيسلّمك</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + repl[k].th + '">' + repl[k].name + '</div>'; }).join('') + '</div>' +
+        '<div class="sum"><div class="row"><span>طلبك كان</span><span>' + fmt(o.total) + ' ج.م</span></div><div class="row"><span>بعد الاستبدال (بنفس العرض)</span><span>' + fmt(n2.total) + ' ج.م</span></div>' +
+        '<div class="row"><span>فرق البرفيومات</span><span class="d ' + (dd > 0 ? 'up' : dd < 0 ? 'dn' : 'eq') + '">' + (dd > 0 ? '+' + fmt(dd) : dd < 0 ? '−' + fmt(-dd) : '0') + '</span></div>' + (fe ? '<div class="row"><span>رسوم الاستبدال (شحن ' + ORDER.gov + ')</span><span class="d up">+' + fmt(fe) + '</span></div>' : '') + '<div class="row" style="border-top:1px dashed #e2e8f0;margin-top:4px;padding-top:4px"><b>' + (d > 0 ? 'هتدفع للمندوب' : d < 0 ? 'المندوب هيرجعلك' : 'الفرق') + '</b><b style="color:' + (d > 0 ? '#c2410c' : d < 0 ? '#15803d' : '#0f172a') + '">' + (d ? fmt(Math.abs(d)) + ' ج.م' : 'من غير أي فلوس') + '</b></div></div>' +
+        '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' + '<h3>العنوان</h3><textarea id="zexad" rows="2">' + ORDER.addr + '</textarea>' + (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') + '<p class="s">هنراجع طلبك ونرد عليك واتساب.</p>';
+      foot(busy ? 'بنبعت…' : 'ابعت طلب الاستبدال', !busy, submit, true);
+    } else {
+      var d2 = netNow();
+      var money = d2 > 0 ? 'هتدفع للمندوب ' + fmt(d2) + ' ج.م' : d2 < 0 ? 'المندوب هيرجعلك ' + fmt(-d2) + ' ج.م' : 'من غير أي فلوس';
+      bd.innerHTML = '<div class="ok"><div class="c">✓</div><h3>طلبك وصلنا</h3><p class="s">هنراجع الصور ونرد عليك واتساب خلال ساعات العمل. بعد الموافقة المندوب هييجي بالبديل ويستلم منك القطعة في نفس الزيارة، و' + money + '.</p></div>';
+      ft.innerHTML = '<button class="go" type="button">تمام</button>'; ft.querySelector('.go').onclick = function () { root.querySelector('.hd button').click(); };
+    }
+  }
+  function post(path, body) { return fetch(WK + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function waLine(t) { return t + ' <a href="' + WA + '" target="_blank" rel="noopener" style="color:#0d9488">كلّمنا واتساب</a>'; }
+  function lookup() {
+    var en = function (v) { return String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); };
+    var ph = en((bd.querySelector('#zexph') || {}).value), no = en((bd.querySelector('#zexno') || {}).value).replace(/\D/g, '');
+    ORDER.phone = ph; ORDER.no = no; err = '';
+    if (!/^(\+?20|0)?1[0125]\d{8}$/.test(ph.replace(/[^\d+]/g, ''))) { err = 'اكتب رقم الموبايل صح (11 رقم يبدأ بـ 01).'; return draw(); }
+    if (!/\d{2,}/.test(no)) { err = 'اكتب رقم الأوردر.'; return draw(); }
+    busy = true; draw();
+    post('/exchange/lookup', { phone: ph, no: no }).then(function (j) {
+      busy = false;
+      if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر بالرقمين دول. اتأكد منهم، أو'); return draw(); }
+      if (j.late) { err = waLine('عدّت 48 ساعة من استلام الأوردر، فمش هينفع نستبدله من هنا.'); return draw(); }
+      if (j.open) { err = waLine(j.open === 'new' ? 'عندك طلب استبدال للأوردر ده لسه بنراجعه.' : 'الأوردر ده اتوافق على استبداله قبل كده.'); return draw(); }
+      ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; EX_SHIP = +j.fee || 0;
+      ORDER.items = j.pieces.map(function (x) { return { id: 'o' + x.i, i: x.i, name: x.n, price: +x.p || 0, th: x.th, slug: x.slug, g: x.g, offer: !!x.offer }; });
+      if (!ORDER.items.some(function (x) { return x.offer; })) { err = waLine('القطع اللي في الأوردر ده مش داخلة في الاستبدال من الموقع.'); return draw(); }
+      picks = {}; reason = {}; repl = {}; step = 1; draw();
+    }).catch(function () { busy = false; err = 'النت فيه مشكلة، جرّب تاني.'; draw(); });
+  }
+  function shrink(f, cb) {   // ≤ 1080 px JPEG
+    var im = new Image(), u = URL.createObjectURL(f);
+    im.onload = function () { var k = Math.min(1, 1080 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); cb(c.toDataURL('image/jpeg', 0.8)); };
+    im.onerror = function () { URL.revokeObjectURL(u); };
+    im.src = u;
+  }
+  function submit() {
+    err = ''; busy = true;
+    var ad = (bd.querySelector('#zexad') || {}).value || ORDER.addr, r0 = reason[chosen()[0]];
+    ORDER.addr = ad; draw();
+    post('/exchange', { phone: ORDER.phone, no: ORDER.no, reason: r0, ticks: rules.slice(0, 3).map(Boolean), photos: photos, addr: ad, net: netNow(),
+      picks: chosen().map(function (k) { return { i: ORDER.items[k].i, slug: repl[k].slug }; }) }).then(function (j) {
+      busy = false;
+      if (!j.ok) { err = j.err === 'late' ? 'عدّت 48 ساعة من الاستلام.' : j.err === 'repl' ? 'البديل اللي اخترته خلص دلوقتي، اختار غيره.' : j.err === 'photo' ? 'الصور مش واضحة، صوّرها تاني.' : waLine('حصلت مشكلة ومقدرناش نبعت الطلب.'); return draw(); }
+      step = 5; draw();
+      try { window.clarity && window.clarity('event', 'exchange_sent'); } catch (x) { }
+    }).catch(function () { busy = false; err = 'النت فيه مشكلة، جرّب تاني.'; draw(); });
+  }
+  function groupMsg() {
+    var d = netNow();
+    return '🔁 استبدال · أوردر #' + ORDER.no + '\n' + ORDER.name + '\n' + ORDER.phone + '\nعنوان الشحن\n' + ORDER.addr + '\n\n' + ORDER.gov + '\n\n' +
+      (d > 0 ? d + ' (هنحصّله)' : d < 0 ? d + ' (هنرجعله)' : '0') + (feeNow() ? '\n(فرق ' + diffNow() + ' + رسوم ' + feeNow() + ')' : '') + '\nهنبعتله:\n' + chosen().map(function (k) { return '1 ' + repl[k].name; }).join('\n') + '\nهنرجع منه:\n' + chosen().map(function (k) { return '1 ' + ORDER.items[k].name; }).join('\n');
+  }
+  }
+})();
+// Links to the exchange page (owner «انشر» 2026-12-09): (1) product page row «الاستبدال والاسترجاع»
+// gets a button «ابدأ الاستبدال من هنا»; (2) the footer gets a line «استبدال أوردر». Both open window.zellaExchange().
+(function () {
+  if (window.__zExLinks) return; window.__zExLinks = 1;
+  var css = document.createElement('style'); css.id = 'zexl-css';
+  css.textContent = '.zexl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:14px;padding:10px 12px;font:700 13.5px Almarai,sans-serif;color:#134e4a;text-decoration:none;cursor:pointer}' +
+    '.zexl b{background:#14b8a6;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}' +
+    '.zexf{display:block;text-align:center;margin:14px auto 6px;font:700 14px Almarai,sans-serif;color:#14b8a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer}';
+  document.head.appendChild(css);
+  function open(e) { e.preventDefault(); if (window.zellaExchange) window.zellaExchange(); }
+  function tick() {
+    var d = document.querySelector('#zeta details[data-k="2"] .zm-b');
+    if (d && !d.querySelector('.zexl')) { var a = document.createElement('a'); a.className = 'zexl'; a.href = '/?exchange'; a.innerHTML = '<span>استلمت أوردرك وعايز تبدّل؟</span><b>ابدأ الاستبدال</b>'; a.onclick = open; d.appendChild(a); }
+    var f = document.querySelector('footer');
+    if (f && !f.querySelector('.zexf')) { var b = document.createElement('a'); b.className = 'zexf'; b.href = '/?exchange'; b.textContent = 'استبدال أوردر'; b.onclick = open; f.insertBefore(b, f.firstChild); }
+  }
+  tick(); setInterval(tick, 600);
+})();
