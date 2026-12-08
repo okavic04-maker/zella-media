@@ -4,7 +4,8 @@
 // the order's own offer -> review -> POST /exchange. The owner approves in «فريق زيلا»; the worker re-checks every number.
 (function () {
   function zexWanted() { return /[?&#]exchange\b/.test(location.search + location.hash); }
-  window.zellaExchange = function () { if (window.__zEx) return; window.__zEx = 1; start(); };
+  var PRE = {};   // «أوردراتي» opens the exchange with the phone + order already known
+  window.zellaExchange = function (ph, no) { if (window.__zEx) return; window.__zEx = 1; PRE = { ph: typeof ph === 'string' ? ph : '', no: typeof no === 'string' ? no : '' }; start(); };
   if (zexWanted()) { if (document.body) window.zellaExchange(); else document.addEventListener('DOMContentLoaded', window.zellaExchange); }
   function start() {
   // Bosta «تبديل» price, size small/medium, pickup Cairo, with 14% VAT (business.bosta.co → خطط الأسعار, read 2026-12-08), rounded UP to a whole pound
@@ -55,7 +56,8 @@
   var root = el('<div id="zex"><div class="hd"><b>استبدال طلب</b><button type="button" aria-label="إغلاق">×</button></div><div class="st"><i></i><i></i><i></i><i></i><i></i></div><div class="bd"></div><div class="ft"></div></div>');
   document.body.appendChild(root); root.querySelector('.hd button').onclick = function () { root.remove(); css.remove(); window.__zEx = 0; if (zexWanted()) try { history.replaceState(history.state, '', location.pathname); } catch (x) { } };
   var bd = root.querySelector('.bd'), ft = root.querySelector('.ft');
-  setTimeout(draw, 0);
+  if (PRE.ph) ORDER.phone = PRE.ph;
+  setTimeout(function () { draw(); if (PRE.ph) lookup(PRE.no); }, 0);
 
   function catName(p) { return (p.categories || []).map(function (c) { return c.name; }).join(' '); }
   function inOffer(p) { return OFFERS[0].cats.test(catName(p)) && !/mini|original/i.test(catName(p)); }
@@ -212,4 +214,175 @@
     if (f && !f.querySelector('.zexf')) { var b = document.createElement('a'); b.className = 'zexf'; b.href = '/?exchange'; b.textContent = 'استبدال أوردر'; b.onclick = open; f.insertBefore(b, f.firstChild); }
   }
   tick(); setInterval(tick, 600);
+})();
+// zella-store.com «أوردراتي» (site chat #7, owner 2026-12-09 «أيوه ابدأ»; idea from mavin-wear.com «Track your order», kept on our site).
+// Opens on ?orders / #orders or window.zellaOrders(). Phone -> worker POST /myorders -> each site order of the last 45 days:
+// pictures, journey اتطلب -> اتأكد -> اتشحن -> اتسلّم (from the shipping WhatsApp moments), expected day, amount at the door,
+// Bosta number, and after delivery (48 h) «ابدأ الاستبدال» (opens exchange.js with the phone + order filled) + the exchange status.
+(function () {
+  function want() { return /[?&#]orders\b/.test(location.search + location.hash); }
+  window.zellaOrders = function () { if (window.__zMo) return; window.__zMo = 1; start(); };
+  if (want()) { if (document.body) window.zellaOrders(); else document.addEventListener('DOMContentLoaded', window.zellaOrders); }
+  function start() {
+    var WK = window.__zmoWorker || 'https://zella-cost-sync.amrxvv.workers.dev', WA = 'https://wa.me/6285659440745';
+    var css = document.createElement('style'); css.id = 'zmo-css';
+    css.textContent =
+      '#zmo{position:fixed;inset:0;z-index:9998;background:#f8fafc;direction:rtl;font-family:Almarai,sans-serif;color:#0f172a;display:flex;flex-direction:column}' +
+      '#zmo .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0}#zmo .hd b{flex:1;font-size:17px}#zmo .hd button{border:0;background:#f1f5f9;border-radius:50%;width:34px;height:34px;font-size:18px}' +
+      '#zmo .bd{flex:1;overflow:auto;padding:14px 16px 40px}#zmo h3{font-size:16px;margin:4px 0 10px}#zmo p.s{color:#64748b;font-size:13px;margin:0 0 12px;line-height:1.6}' +
+      '#zmo input{width:100%;box-sizing:border-box;border:1.5px solid #e2e8f0;border-radius:14px;padding:13px 14px;font:600 15px Almarai,sans-serif;margin-bottom:10px;background:#fff}' +
+      '#zmo .go{width:100%;border:0;border-radius:14px;padding:14px;font:800 16px Almarai,sans-serif;color:#fff;background:linear-gradient(135deg,#14b8a6,#0d9488)}#zmo .go[disabled]{background:#cbd5e1}' +
+      '#zmo .oc{background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:14px}' +
+      '#zmo .top{display:flex;align-items:center;gap:8px}#zmo .top b{flex:1;font-size:15px}#zmo .top small{color:#64748b;font-size:12.5px}' +
+      '#zmo .pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}#zmo .pill.ok{background:#dcfce7;color:#15803d}#zmo .pill.go2{background:#fff7ed;color:#c2410c}#zmo .pill.wt{background:#f1f5f9;color:#475569}#zmo .pill.bad{background:#fee2e2;color:#b91c1c}' +
+      '#zmo .pics{display:flex;gap:8px;margin:12px 0 4px;overflow-x:auto}#zmo .pics img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#f1f5f9;flex:none;opacity:.97}' +
+      '#zmo .nms{font-size:12.5px;color:#475569;line-height:1.6}' +
+      '#zmo .trk{display:flex;margin:16px 0 6px;position:relative}#zmo .trk:before{content:"";position:absolute;top:13px;right:12.5%;left:12.5%;height:3px;background:#e2e8f0;border-radius:3px}' +
+      '#zmo .trk i.ln{position:absolute;top:13px;right:12.5%;height:3px;background:#14b8a6;border-radius:3px;transition:width .8s}' +
+      '#zmo .st{flex:1;text-align:center;position:relative;z-index:1}#zmo .st .d{width:28px;height:28px;border-radius:50%;margin:0 auto 6px;background:#fff;border:3px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:800;box-sizing:border-box}' +
+      '#zmo .st.on .d{background:#14b8a6;border-color:#14b8a6}#zmo .st.now .d{background:#fff;border-color:#f97316;box-shadow:0 0 0 4px #ffedd5}#zmo .st b{display:block;font-size:12px}#zmo .st small{display:block;font-size:11px;color:#64748b;margin-top:2px;direction:rtl}' +
+      '#zmo .line{background:#f8fafc;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;margin-top:10px}#zmo .line b{color:#0f172a}' +
+      '#zmo .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-top:10px;color:#475569}#zmo .row b{color:#0f172a}' +
+      '#zmo .tn{direction:ltr;unicode-bidi:isolate;font-weight:800;color:#0f172a}#zmo a.sm{color:#0d9488;font-size:12.5px;font-weight:700}' +
+      '#zmo .exb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:14px;padding:10px 12px;font-size:13px;color:#134e4a;font-weight:700}' +
+      '#zmo .exb button{border:0;background:#14b8a6;color:#fff;border-radius:999px;padding:8px 14px;font:800 13px Almarai,sans-serif;white-space:nowrap}' +
+      '#zmo .exs{margin-top:12px;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}#zmo .exs.new{background:#fff7ed;color:#9a3412}#zmo .exs.ok{background:#dcfce7;color:#166534}#zmo .exs.no{background:#fee2e2;color:#991b1b}' +
+      '#zmo .err{color:#c2410c;font-weight:700;font-size:13px;margin:0 0 10px}#zmo .err a{color:#0d9488}' +
+      '#zmo .chg{color:#0d9488;font-size:12.5px;font-weight:700;background:none;border:0;padding:0;font-family:inherit}';
+    document.head.appendChild(css);
+    var root = document.createElement('div'); root.id = 'zmo';
+    root.innerHTML = '<div class="hd"><b>أوردراتي</b><button type="button" aria-label="إغلاق">×</button></div><div class="bd"></div>';
+    document.body.appendChild(root);
+    var bd = root.querySelector('.bd');
+    root.querySelector('.hd button').onclick = function () { root.remove(); css.remove(); window.__zMo = 0; if (want()) try { history.replaceState(history.state, '', location.pathname); } catch (x) { } };
+    var ph = '', data = null, busy = false, err = '';
+    try { ph = localStorage.getItem('zmo-ph') || localStorage.getItem('zwa-phone') || sessionStorage.getItem('zwa-phone') || ''; } catch (x) { }
+    function M(n) { return Math.round(n || 0).toLocaleString('en-US'); }
+    function day(t) { return new Date(t).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); }
+    function dm(t) { return new Date(t).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }); }
+    function en(v) { return String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); }
+    function load() {
+      var p = en(ph).replace(/[^\d]/g, '').replace(/^(0020|20)(?=1)/, '0');
+      if (!/^01[0125]\d{8}$/.test(p)) { err = 'اكتب رقم الموبايل صح (11 رقم يبدأ بـ 01).'; return draw(); }
+      busy = true; err = ''; draw();
+      fetch(WK + '/myorders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: p }) }).then(function (r) { return r.json(); }).then(function (j) {
+        busy = false;
+        if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : 'مش لاقيين أوردرات من الموقع بالرقم ده في آخر 45 يوم. <a href="' + WA + '" target="_blank" rel="noopener">كلّمنا واتساب</a>'; data = null; return draw(); }
+        data = j.orders; try { localStorage.setItem('zmo-ph', p); } catch (x) { }
+        draw();
+        try { window.clarity && window.clarity('event', 'myorders_show'); } catch (x) { }
+      }).catch(function () { busy = false; err = 'النت فيه مشكلة، جرّب تاني.'; draw(); });
+    }
+    function card(o) {
+      var stage = o.del ? 3 : o.ship ? 2 : o.conf ? 1 : 0;
+      var pill = o.del ? '<span class="pill ok">اتسلّم ✓</span>' : o.fail ? '<span class="pill bad">محاولة ما نجحتش</span>' : o.out ? '<span class="pill go2">خارجلك النهارده</span>' : o.ship ? '<span class="pill go2">في الطريق</span>' : o.conf ? '<span class="pill wt">بنجهّزه</span>' : '<span class="pill wt">مستني تأكيدك</span>';
+      var S = [['اتطلب', o.at], ['اتأكد', o.conf > 1 ? o.conf : 0], ['اتشحن', o.ship], ['اتسلّم', o.del]];
+      var trk = '<div class="trk"><i class="ln" style="width:' + (stage / 3 * 75) + '%"></i>' + S.map(function (s, k) {
+        var on = k <= stage, now = k === stage + 1;
+        return '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><div class="d">' + (on ? '✓' : '') + '</div><b>' + s[0] + '</b><small>' + (k <= stage && s[1] > 1 ? dm(s[1]) : k === 3 && !o.del ? 'بحد أقصى ' + dm(Date.parse(o.eta)) : '') + '</small></div>'; }).join('') + '</div>';
+      var line = o.del ? 'اتسلّم ' + day(o.del) + '. نتمنى البرفيوم يعجبك 🤍'
+        : o.fail ? 'المندوب ماعرفش يوصلك. رد علينا على الواتساب بالميعاد اللي يناسبك وهنبعتهولك تاني.'
+        : o.out ? 'المندوب خارجلك النهارده، خلّي موبايلك جنبك 🛵'
+        : o.ship ? 'اتسلّم لشركة الشحن، وهيوصلك بحد أقصى <b>' + day(Date.parse(o.eta)) + '</b>.'
+        : o.conf ? 'أوردرك اتأكد وبنجهّزه للشحن، وهيوصلك بحد أقصى <b>' + day(Date.parse(o.eta)) + '</b>.'
+        : o.need ? 'طلبت تعديل على الأوردر، هنكلّمك نظبطه.'
+        : 'بعتنالك رسالة واتساب، رد بـ <b>1</b> علشان نأكد الأوردر ونشحنه.';
+      var ex = '';
+      if (o.ex) ex = o.ex.st === 'new' ? '<div class="exs new">طلب الاستبدال وصلنا وبنراجعه، هنرد عليك واتساب ⏳</div>'
+        : o.ex.st === 'ok' ? '<div class="exs ok">اتوافق على الاستبدال ✓ المندوب هييجي بالبديل ويستلم منك القطعة في نفس الزيارة.</div>'
+        : '<div class="exs no">طلب الاستبدال اترفض' + (o.ex.why ? ': ' + o.ex.why : '') + '.</div>';
+      else if (o.canEx) ex = '<div class="exb"><span>عايز تبدّل حاجة؟ لسه معاك ' + Math.max(1, Math.round(o.exLeft / 36e5)) + ' ساعة</span><button type="button" data-ex="' + o.no + '">ابدأ الاستبدال</button></div>';
+      return '<div class="oc"><div class="top"><b>أوردر رقم ' + o.no + '</b><small>' + dm(o.at) + '</small>' + pill + '</div>' +
+        '<div class="pics">' + o.items.map(function (i) { return i.th ? '<img src="' + i.th + '" alt="">' : ''; }).join('') + '</div>' +
+        '<div class="nms">' + o.items.map(function (i) { return i.n + (i.q > 1 ? ' ×' + i.q : ''); }).join(' · ') + '</div>' + trk +
+        '<div class="line">' + line + '</div>' +
+        (!o.del && o.amt ? '<div class="row"><span>المطلوب عند الاستلام</span><b>' + M(o.amt) + ' ج.م</b></div>' : '') +
+        (o.tn ? '<div class="row"><span>رقم الشحنة <span class="tn">' + o.tn + '</span></span><a class="sm" href="https://bosta.co/ar-eg/tracking-shipments?shipment-number=' + o.tn + '" target="_blank" rel="noopener">تتبّعها على بوسطة</a></div>' : '') + ex + '</div>';
+    }
+    function draw() {
+      if (!data) {
+        bd.innerHTML = '<h3>تابع أوردرك 📦</h3><p class="s">اكتب رقم الموبايل اللي طلبت بيه، وهتشوف أوردرك وصل لفين، ولو حابب تبدّل حاجة تبدأ من هنا.</p>' +
+          '<input type="tel" id="zmoph" inputmode="tel" placeholder="رقم الموبايل" value="' + ph + '">' + (err ? '<p class="err">' + err + '</p>' : '') +
+          '<button class="go" type="button"' + (busy ? ' disabled' : '') + '>' + (busy ? 'لحظة…' : 'هات أوردراتي') + '</button>';
+        bd.querySelector('#zmoph').oninput = function (e) { ph = e.target.value; };
+        bd.querySelector('.go').onclick = function () { if (!busy) load(); };
+        return;
+      }
+      bd.innerHTML = '<div class="row" style="margin:0 0 12px"><span>أوردرات <span class="tn">' + en(ph) + '</span></span><button class="chg" type="button">رقم تاني؟</button></div>' + data.map(card).join('') +
+        '<p class="s" style="text-align:center">عندك سؤال؟ <a class="sm" href="' + WA + '" target="_blank" rel="noopener">كلّمنا واتساب</a></p>';
+      bd.querySelector('.chg').onclick = function () { data = null; err = ''; try { localStorage.removeItem('zmo-ph'); } catch (x) { } draw(); };
+      [].forEach.call(bd.querySelectorAll('[data-ex]'), function (b) { b.onclick = function () { if (window.zellaExchange) window.zellaExchange(en(ph), b.dataset.ex); }; });
+    }
+    draw();
+    if (ph) load();
+  }
+  // footer line «أوردراتي» next to exchange.js's «استبدال أوردر»
+  var t = setInterval(function () {
+    var f = document.querySelector('footer'); if (!f || f.querySelector('.zmof')) return;
+    var a = document.createElement('a'); a.className = 'zmof'; a.href = '/?orders'; a.textContent = 'أوردراتي · تابع أوردرك';
+    a.style.cssText = 'display:block;text-align:center;margin:14px auto 6px;font:700 14px Almarai,sans-serif;color:#14b8a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer';
+    a.onclick = function (e) { e.preventDefault(); window.zellaOrders(); };
+    f.insertBefore(a, f.firstChild);
+  }, 700);
+})();
+// Side menu redesign (site chat #7, owner 2026-12-09: «حاسه بزيادة… طوّره… حط فيه الاستبدال وأوردراتي»).
+// bogo.js builds .zh-drawer (Home + header collection links + All Collections, English rows); here its links are replaced by:
+// offer strip, «تسوّق» picture tiles (رجالي / حريمي / ميني / أوريجينال + wide عروض وباكدجات), «طلبي» rows (أوردراتي ·
+// استبدال أوردر · واتساب) and a trust line. bogo.js keeps opening / closing it (.zh-close, .zh-overlay, .zh-drawer a).
+(function () {
+  if (window.__zMenuPlus) return; window.__zMenuPlus = 1;
+  var B = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@7d43f04b465f2b5428ff6e472972da28bc8343ab/bottles/', WA = 'https://wa.me/6285659440745';
+  var css = document.createElement('style'); css.id = 'zmp2-css';
+  css.textContent =
+    '.zh-drawer.zmn{direction:rtl;font-family:Almarai,sans-serif;display:flex;flex-direction:column;background:#f8fafc}' +
+    '.zh-drawer.zmn .zh-head span{font-family:Almarai,sans-serif}' +
+    '.zmn-b{flex:1;overflow:auto;padding:14px 16px 22px}' +
+    '.zmn-of{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa;border-radius:14px;padding:10px;font-weight:800;font-size:14px;margin-bottom:16px}' +
+    '.zmn-h{font-size:12.5px;font-weight:800;color:#64748b;margin:0 2px 8px;letter-spacing:.2px}' +
+    '.zmn-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}' +
+    '.zh-drawer.zmn a.zmn-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:16px;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(165deg,#f0fdfa 0%,#ffffff 55%,#f1f5f9 100%);border:1.5px solid #e2e8f0;padding:8px 6px 10px;text-decoration:none}' +
+    '.zmn-t .bt{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;min-height:0;width:100%}' +
+    '.zmn-t img{height:100%;max-height:96px;width:auto;object-fit:contain;opacity:.97;filter:drop-shadow(0 6px 8px rgba(15,23,42,.18))}' +
+    '.zmn-t b{margin-top:6px;color:#0f172a;font-size:15px;font-weight:800}' +
+    '.zh-drawer.zmn a.zmn-t.w{grid-column:1/-1;aspect-ratio:auto;height:118px;flex-direction:row;justify-content:space-between;padding:10px 16px;background:linear-gradient(135deg,#fff7ed,#ffffff 60%,#f0fdfa)}' +
+    '.zmn-t.w .bt{flex:none;width:auto;max-width:58%;height:96px;overflow:hidden}.zmn-t.w img{max-height:86px}.zmn-t.w b{margin:0;font-size:16px;text-align:right}.zmn-t.w b small{display:block;font-size:12px;color:#c2410c;margin-top:3px}' +
+    '.zh-drawer.zmn a.zmn-t:after,.zh-drawer.zmn a.zmn-r:after{display:none!important}' +
+    '.zmn-l{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;overflow:hidden;margin-bottom:14px}' +
+    '.zh-drawer.zmn a.zmn-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid #f1f5f9;color:#0f172a;text-decoration:none;font-size:14.5px;font-weight:800}' +
+    '.zh-drawer.zmn a.zmn-r:last-child{border-bottom:0}' +
+    '.zmn-r i{flex:none;width:36px;height:36px;border-radius:50%;background:#f0fdfa;color:#0d9488;display:flex;align-items:center;justify-content:center}' +
+    '.zmn-r span{flex:1}.zmn-r small{display:block;font-size:12px;color:#64748b;font-weight:700;margin-top:2px}' +
+    '.zmn-r em{font-style:normal;color:#94a3b8;font-size:18px}' +
+    '.zmn-tr{text-align:center;font-size:12.5px;color:#64748b;font-weight:700;line-height:1.8}';
+  document.head.appendChild(css);
+  var ic = function (p) { return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  var T = [['/collections/men?sort=created_at%2Cdesc', 'رجالي', 'sauvagehigh'], ['/collections/women?sort=created_at%2Cdesc', 'حريمي', 'Delina'],
+    ['/collections/minisize', 'ميني', 'noirmini'], ['/collections/arabicperfumes', 'أوريجينال', 'Kahilan']];
+  var img = function (s) { return '<img src="' + B + s + '-bottle-s.webp" alt="" loading="lazy">'; };
+  function body() {
+    return '<div class="zmn-b">' +
+      '<div class="zmn-of">اشتري 2 والتالتة مجاناً 🎁</div>' +
+      '<div class="zmn-h">تسوّق</div><div class="zmn-g">' +
+      T.map(function (t) { return '<a class="zmn-t" href="' + t[0] + '"><span class="bt">' + img(t[2]) + '</span><b>' + t[1] + '</b></a>'; }).join('') +
+      '<a class="zmn-t w" href="/collections/savingspackagesoffers"><b>عروض وباكدجات<small>باكدجات بسعر أقل</small></b><span class="bt">' + img('labelle1') + img('sauvagehigh') + '</span></a></div>' +
+      '<div class="zmn-h">طلبي</div><div class="zmn-l">' +
+      '<a class="zmn-r" href="/?orders" data-z="orders"><i>' + ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V4h8v3"/>') + '</i><span>أوردراتي<small>تابع أوردرك وصل لفين</small></span></a>' +
+      '<a class="zmn-r" href="/?exchange" data-z="exchange"><i>' + ic('<path d="M4 7h13l-3-3M20 17H7l3 3"/>') + '</i><span>استبدال أوردر<small>خلال 48 ساعة من الاستلام</small></span></a>' +
+      '<a class="zmn-r" href="' + WA + '" target="_blank" rel="noopener"><i>' + ic('<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>') + '</i><span>كلّمنا واتساب<small>بنرد عليك بسرعة</small></span></a>' +
+      '</div><div class="zmn-tr">الدفع عند الاستلام · معاينة قبل ما تدفع ✓</div></div>';
+  }
+  function fix() {
+    var d = document.querySelector('.zh-drawer'); if (!d || d.classList.contains('zmn')) return;
+    var head = d.querySelector('.zh-head'); if (!head) return;
+    [].slice.call(d.children).forEach(function (c) { if (c !== head) c.remove(); });
+    var s = head.querySelector('span'); if (s) s.textContent = 'القائمة';
+    d.insertAdjacentHTML('beforeend', body()); d.classList.add('zmn');
+    [].forEach.call(d.querySelectorAll('[data-z]'), function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); var z = a.dataset.z;
+        setTimeout(function () { if (z === 'orders' && window.zellaOrders) window.zellaOrders(); if (z === 'exchange' && window.zellaExchange) window.zellaExchange(); }, 250);
+        try { window.clarity && window.clarity('event', 'menu_' + z); } catch (x) { } });
+    });
+  }
+  new MutationObserver(fix).observe(document.body, { childList: true });
+  fix();
 })();
