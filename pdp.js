@@ -208,6 +208,7 @@
   function isProduct() { return /^\/products\/[^\/]+/.test(location.pathname); }
   function addCss() { if (!document.getElementById('zbe-css')) { var s = document.createElement('style'); s.id = 'zbe-css'; s.textContent = css; document.head.appendChild(s); } }
   function btns(re) { return [].filter.call(document.querySelectorAll('button'), function (b) { return re.test(b.textContent) && b.offsetParent; }); }
+  var openMem = { p: '', k: {} };   // rows the customer opened on this page (survives a theme redraw)
   function run() {
     var oe = document.getElementById('zeta'), ln = document.getElementById('zetl');
     if (!isProduct()) { if (oe) oe.remove(); if (ln) ln.remove(); return; }
@@ -225,13 +226,22 @@
       addCss();
       var open = oe ? [].map.call(oe.querySelectorAll('details[open]'), function (d) { return d.dataset.k; }) : [];
       if (oe && oe.dataset.k.split('|')[0] !== location.pathname) open = [];
+      /* (2026-12-08) the theme sometimes redraws the details column and drops #zeta (seen on the owner's phone ~1 s after
+         a tap): oe is then null and the row the customer just opened came back closed, so they tapped it again and again.
+         Open rows are remembered per page in openMem and restored. */
+      if (!oe && openMem.p === location.pathname) open = Object.keys(openMem.k);
       if (oe) oe.remove();
       oe = document.createElement('div'); oe.id = 'zeta'; oe.dataset.k = key;
       if (state === 'out') { oe.className = 'zeta-out'; oe.innerHTML = outHTML(name, slug); bindOut(oe, name, slug); }
       else {
         oe.innerHTML = inHTML(name, date, bogo);
-        open.forEach(function (k) { var d = oe.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; });
-        oe.addEventListener('toggle', function (e) { var d = e.target; if (d.open) try { window.clarity && window.clarity('event', 'deliv_info_' + d.dataset.k); } catch (x) { } }, true);
+        open.forEach(function (k) { var d = oe.querySelector('details[data-k="' + k + '"]'); if (d) { d.__zr = 1; d.open = true; } });
+        oe.addEventListener('toggle', function (e) {
+          var d = e.target; if (!d.dataset || d.dataset.k == null) return;
+          if (openMem.p !== location.pathname) openMem = { p: location.pathname, k: {} };
+          if (d.open) openMem.k[d.dataset.k] = 1; else delete openMem.k[d.dataset.k];
+          if (d.open) try { window.clarity && window.clarity('event', 'deliv_info_' + d.dataset.k); } catch (x) { }
+        }, true);
       }
     }
     var box = anchor.parentElement, det = document.querySelector('.p_details_container');
