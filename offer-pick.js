@@ -260,6 +260,10 @@
       if (!r.ok) throw 0;
       added[id] = 1;
       lastPost = Date.now();
+      // (2026-12-08) these adds sent no AddToCart (our own POST skips the theme's pixel call)
+      var pp = (products || []).filter(function (x) { return x.id === id; })[0], v = pp ? price(pp) : 0;
+      try { if (window.fbq && v) window.fbq('track', 'AddToCart', { content_ids: [id], content_type: 'product', value: v, currency: 'EGP' }); } catch (e) {}
+      try { if (window.ttq && v) window.ttq.track('AddToCart', { content_id: id, value: v, currency: 'EGP' }); } catch (e) {}
     });
   }
 
