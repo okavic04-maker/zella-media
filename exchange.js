@@ -325,3 +325,32 @@
     f.insertBefore(a, f.firstChild);
   }, 700);
 })();
+// Side menu, owner's pick «أ» (2026-12-09): bogo.js's .zh-drawer list stays as it is (English rows), minus «Home» and
+// «All Collections»; under it a small HELP block: My Orders (أوردراتي) · Exchange · WhatsApp. English only (owner).
+// bogo.js keeps opening / closing it (.zh-close, .zh-overlay, .zh-drawer a). Rejected before: picture tiles
+// (preview/exchange-2026-12-08/menu-plus.rejected-tiles.js).
+(function () {
+  if (window.__zMenuPlus) return; window.__zMenuPlus = 1;
+  var WA = 'https://wa.me/6285659440745';
+  var css = document.createElement('style'); css.id = 'zmp2-css';
+  css.textContent = '.zh-drawer .zmi-sec{margin:22px 20px 6px;font:800 12px system-ui,sans-serif;color:#94a3b8;letter-spacing:1px;direction:ltr;text-align:left}' +
+    '.zh-drawer a.zmi-h{display:flex;align-items:center;gap:12px}.zmi-h i{color:#0d9488;display:flex}.zmi-h small{color:#94a3b8;font-size:12px;margin-inline-start:auto}';
+  document.head.appendChild(css);
+  var ic = function (p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  var H = [['orders', 'My Orders', 'Track your order', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V4h8v3"/>', '/?orders'],
+    ['exchange', 'Exchange', 'Within 48 hours', '<path d="M4 7h13l-3-3M20 17H7l3 3"/>', '/?exchange'],
+    ['wa', 'WhatsApp', 'Chat with us', '<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>', WA]];
+  function fix() {
+    var d = document.querySelector('.zh-drawer'); if (!d || d.querySelector('.zmi-sec')) return;
+    [].forEach.call(d.querySelectorAll(':scope > a'), function (a) { var h = a.getAttribute('href'); if (h === '/' || h === '/collections') a.remove(); });
+    d.insertAdjacentHTML('beforeend', '<div class="zmi-sec">HELP</div>' + H.map(function (h) {
+      return '<a class="zmi-h" href="' + h[4] + '" data-z="' + h[0] + '"' + (h[0] === 'wa' ? ' target="_blank" rel="noopener"' : '') + '><i>' + ic(h[3]) + '</i>' + h[1] + '<small>' + h[2] + '</small></a>'; }).join(''));
+    [].forEach.call(d.querySelectorAll('[data-z]'), function (a) {
+      a.addEventListener('click', function (e) { var z = a.dataset.z; try { window.clarity && window.clarity('event', 'menu_' + z); } catch (x) { }
+        if (z === 'wa') return; e.preventDefault();
+        setTimeout(function () { if (z === 'orders' && window.zellaOrders) window.zellaOrders(); if (z === 'exchange' && window.zellaExchange) window.zellaExchange(); }, 250); });
+    });
+  }
+  new MutationObserver(fix).observe(document.body, { childList: true });
+  fix();
+})();
