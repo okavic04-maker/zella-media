@@ -45,6 +45,7 @@
     '#zex .go{width:100%;border:0;border-radius:14px;padding:14px;font:800 16px Almarai,sans-serif;color:#fff;background:linear-gradient(135deg,#14b8a6,#0d9488)}#zex .go[disabled]{background:#cbd5e1}' +
     '#zex .sum{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.9}#zex .sum b{color:#0f172a}#zex .sum .row{display:flex;justify-content:space-between}' +
     '#zex .swap{display:flex;gap:10px;align-items:flex-start;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:16px;padding:12px;margin:12px 0;font-size:13.5px;line-height:1.7;color:#134e4a}#zex .swap .ic{flex:none;width:36px;height:36px;border-radius:50%;background:#14b8a6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}#zex .swap b{font-size:14.5px;color:#0f172a}' +
+    '#zex .pr2{border:1px dashed #e2e8f0;border-radius:12px;padding:6px 10px;margin-top:8px}#zex .pr2 .ar{color:#14b8a6;font-size:16px;line-height:1;margin:2px 10px}#zex .sum .li span small{display:block;font-size:11px;color:#64748b;font-weight:700}' +
     '#zex .sum .lh{font-size:12.5px;color:#64748b;font-weight:700}#zex .sum .li{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;line-height:1.4;margin-top:6px}#zex .sum .li img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}' +
     '#zex .ok{text-align:center;padding-top:30px}#zex .ok .c{width:74px;height:74px;border-radius:50%;background:#14b8a6;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}' +
     '#zex .pv{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;font:13px/1.7 monospace;white-space:pre-wrap;direction:rtl;text-align:right;margin-top:12px}';
@@ -138,7 +139,7 @@
     } else if (step === 4) {
       var newItems = ORDER.items.map(function (x, i) { return picks[i] && repl[i] ? repl[i] : x; }), o = price(ORDER.items), n2 = price(newItems), dd = diffNow(), fe = feeNow(), d = dd + fe;
       bd.innerHTML = '<h3>راجع طلب الاستبدال</h3>' +
-        '<div class="sum"><div class="lh">هتسلّم للمندوب</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + ORDER.items[k].th + '">' + ORDER.items[k].name + '</div>'; }).join('') + '<div class="lh" style="margin-top:8px">هيسلّمك</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + repl[k].th + '">' + repl[k].name + '</div>'; }).join('') + '</div>' +
+        '<div class="sum"><div class="lh">هتبدّل</div>' + chosen().map(function (k) { return '<div class="pr2"><div class="li"><img src="' + ORDER.items[k].th + '"><span><small>هتسلّم</small>' + ORDER.items[k].name + '</span></div><div class="ar">⇣</div><div class="li"><img src="' + repl[k].th + '"><span><small>هتستلم</small>' + repl[k].name + '</span></div></div>'; }).join('') + '</div>' +
         '<div class="sum"><div class="row"><span>طلبك كان</span><span>' + fmt(o.total) + ' ج.م</span></div><div class="row"><span>بعد الاستبدال (بنفس العرض)</span><span>' + fmt(n2.total) + ' ج.م</span></div>' +
         '<div class="row"><span>فرق البرفيومات</span><span class="d ' + (dd > 0 ? 'up' : dd < 0 ? 'dn' : 'eq') + '">' + (dd > 0 ? '+' + fmt(dd) : dd < 0 ? '−' + fmt(-dd) : '0') + '</span></div>' + (fe ? '<div class="row"><span>رسوم الاستبدال (شحن ' + ORDER.gov + ')</span><span class="d up">+' + fmt(fe) + '</span></div>' : '') + '<div class="row" style="border-top:1px dashed #e2e8f0;margin-top:4px;padding-top:4px"><b>' + (d > 0 ? 'هتدفع للمندوب' : d < 0 ? 'المندوب هيرجعلك' : 'الفرق') + '</b><b style="color:' + (d > 0 ? '#c2410c' : d < 0 ? '#15803d' : '#0f172a') + '">' + (d ? fmt(Math.abs(d)) + ' ج.م' : 'من غير أي فلوس') + '</b></div></div>' +
         '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' + '<h3>العنوان</h3><p class="s">المندوب هييجي على نفس عنوان الأوردر. لو عايز عنوان تاني اكتبه هنا:</p><textarea id="zexad" rows="2" placeholder="عنوان تاني (اختياري)">' + ORDER.addr + '</textarea>' + (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') + '<p class="s">هنراجع طلبك ونرد عليك واتساب.</p>';
@@ -163,6 +164,7 @@
       if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر من الموقع بالرقم ده. اتأكد منه، أو'); return draw(); }
       if (j.pick) { ORDER.pick = j.pick; return draw(); }
       ORDER.pick = null;
+      if (j.transit) { err = 'أوردرك لسه في الطريق. الاستبدال بيبدأ بعد ما تستلمه، وبيفضل متاح 48 ساعة.'; return draw(); }
       if (j.late) { err = waLine('عدّت 48 ساعة من استلام الأوردر، فمش هينفع نستبدله من هنا.'); return draw(); }
       if (j.open) { err = waLine(j.open === 'new' ? 'عندك طلب استبدال للأوردر ده لسه بنراجعه.' : 'الأوردر ده اتوافق على استبداله قبل كده.'); return draw(); }
       ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; EX_SHIP = +j.fee || 0;
@@ -185,7 +187,7 @@
     post('/exchange', { phone: ORDER.phone, no: ORDER.no, reason: r0, ticks: rules.slice(0, 3).map(Boolean), photos: photos, addr: ad, net: netNow(),
       picks: chosen().map(function (k) { return { i: ORDER.items[k].i, slug: repl[k].slug }; }) }).then(function (j) {
       busy = false;
-      if (!j.ok) { err = j.err === 'late' ? 'عدّت 48 ساعة من الاستلام.' : j.err === 'repl' ? 'البديل اللي اخترته خلص دلوقتي، اختار غيره.' : j.err === 'photo' ? 'الصور مش واضحة، صوّرها تاني.' : waLine('حصلت مشكلة ومقدرناش نبعت الطلب.'); return draw(); }
+      if (!j.ok) { err = j.err === 'late' ? 'عدّت 48 ساعة من الاستلام.' : j.err === 'open' ? 'عندك طلب استبدال للأوردر ده وصلنا بالفعل، وبنراجعه ✓' : j.err === 'transit' ? 'أوردرك لسه في الطريق، الاستبدال بعد ما تستلمه.' : j.err === 'rate' ? 'بعت طلبات كتير، جرّب بعد شوية.' : j.err === 'repl' ? 'البديل اللي اخترته خلص دلوقتي، اختار غيره.' : j.err === 'photo' ? 'الصور مش واضحة، صوّرها تاني.' : waLine('حصلت مشكلة ومقدرناش نبعت الطلب.'); return draw(); }
       step = 5; draw();
       try { window.clarity && window.clarity('event', 'exchange_sent'); } catch (x) { }
     }).catch(function () { busy = false; err = 'النت فيه مشكلة، جرّب تاني.'; draw(); });
