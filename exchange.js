@@ -91,12 +91,13 @@
     bar(); bd.scrollTop = 0;
     if (step === 0) {
       bd.innerHTML = '<h3>أهلاً بيك 👋</h3><p class="s">اكتب رقم الموبايل اللي طلبت بيه، وهنجيب آخر أوردر ليك على طول.</p>' + '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' +
-        '<input type="tel" id="zexph" inputmode="tel" placeholder="رقم الموبايل اللي طلبت بيه" value="' + ORDER.phone + '">' +
+        '<input type="tel" id="zexph" inputmode="tel" enterkeyhint="search" placeholder="رقم الموبايل اللي طلبت بيه" value="' + ORDER.phone + '">' +
         (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') +
         (ORDER.pick ? '<h3 style="margin-top:6px">عندك كذا أوردر، اختار اللي عايز تبدّل منه:</h3>' + ORDER.pick.map(function (o) { return '<div class="card" data-no="' + o.no + '"><div class="t"><div class="n">أوردر رقم ' + o.no + ' · ' + new Date(o.at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }) + '</div><div class="pr">' + o.items.join('، ') + '</div></div></div>'; }).join('') : '') +
         '<p class="s">الاستبدال متاح خلال 48 ساعة من الاستلام، والمبلغ اللي هتشوفه هو اللي هيتحسب بالظبط.</p>';
       [].forEach.call(bd.querySelectorAll('.card[data-no]'), function (c) { c.onclick = function () { if (!busy) lookup(c.dataset.no); }; });
       foot(busy ? 'لحظة…' : 'هات طلبي', !busy, lookup);
+      bd.querySelector('#zexph').onkeydown = function (e) { if (e.key === 'Enter' && !busy) { e.preventDefault(); this.blur(); lookup(); } };   // keyboard ✓ / Enter (phone test 2026-12-09)
     } else if (step === 1) {
       var pz = price(ORDER.items);
       bd.innerHTML = '<h3>أوردر رقم ' + ORDER.no + '</h3><p class="s">اتطلب بعرض «' + ORDER.offer + '». اختار البرفيوم اللي عايز تبدّله:</p>' +
@@ -164,7 +165,7 @@
       if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر من الموقع بالرقم ده. اتأكد منه، أو'); return draw(); }
       if (j.pick) { ORDER.pick = j.pick; return draw(); }
       ORDER.pick = null;
-      if (j.transit) { err = 'أوردرك لسه في الطريق. الاستبدال بيبدأ بعد ما تستلمه، وبيفضل متاح 48 ساعة.'; return draw(); }
+      if (j.transit) { err = 'أوردرك لسه ما وصلكش. الاستبدال بيبدأ بعد ما تستلمه، وبيفضل متاح 48 ساعة.'; return draw(); }
       if (j.late) { err = waLine('عدّت 48 ساعة من استلام الأوردر، فمش هينفع نستبدله من هنا.'); return draw(); }
       if (j.open) { err = waLine(j.open === 'new' ? 'عندك طلب استبدال للأوردر ده لسه بنراجعه.' : 'الأوردر ده اتوافق على استبداله قبل كده.'); return draw(); }
       ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; EX_SHIP = +j.fee || 0;
@@ -303,9 +304,10 @@
     function draw() {
       if (!data) {
         bd.innerHTML = '<h3>تابع أوردرك 📦</h3><p class="s">اكتب رقم الموبايل اللي طلبت بيه، وهتشوف أوردرك وصل لفين، ولو حابب تبدّل حاجة تبدأ من هنا.</p>' +
-          '<input type="tel" id="zmoph" inputmode="tel" placeholder="رقم الموبايل" value="' + ph + '">' + (err ? '<p class="err">' + err + '</p>' : '') +
+          '<input type="tel" id="zmoph" inputmode="tel" enterkeyhint="search" placeholder="رقم الموبايل" value="' + ph + '">' + (err ? '<p class="err">' + err + '</p>' : '') +
           '<button class="go" type="button"' + (busy ? ' disabled' : '') + '>' + (busy ? 'لحظة…' : 'هات أوردراتي') + '</button>';
         bd.querySelector('#zmoph').oninput = function (e) { ph = e.target.value; };
+        bd.querySelector('#zmoph').onkeydown = function (e) { if (e.key === 'Enter' && !busy) { e.preventDefault(); this.blur(); load(); } };
         bd.querySelector('.go').onclick = function () { if (!busy) load(); };
         return;
       }
