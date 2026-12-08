@@ -384,7 +384,7 @@
 ;
 /* Zella: motion on the product page (owner 2026-11-27, from preview/anim-prev.js):
    - notes frame #znf: the first time it is well in view, top notes come in, then heart, then base (lines between draw);
-   - offer row #zeta details.zof: each time it opens, الأولى -> line -> التانية -> «أو» -> التالتة appear in turn, the gift shakes.
+   - offer row #zeta details.zof: each time it opens, الأولى -> line -> التانية -> «أو» -> التالتة appear in turn, the gift shakes. (2026-12-08: all in 0.55 s instead of 1.5 s — Clarity: TikTok visitors tapped the row again while it still looked empty, which closed it)
    2026-11-27 (owner: all of preview/anim2-prev.js except «اتضافت ✓»):
    - price: the old price is struck by a line that draws itself, the new price (#sale-price) glows once, the % pill pops;
    - row icons move when a row opens (truck drives, cash flips, arrows turn, gift shakes);
@@ -399,10 +399,10 @@
     '#znf.za.zdone .zn-tg .zn-n,#znf.za.zdone .zn-tg>hr{opacity:1!important;transform:none!important}' +   /* safety: shown even if the animation never ran */
     '@keyframes zan{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}@keyframes zah{from{transform:scaleX(0)}to{transform:scaleX(1)}}' +
     '#znf.za.zgo .zn-tg .zn-n img{animation:zag 1s ease-out calc(var(--d) + .3s) both}@keyframes zag{0%{box-shadow:0 0 0 0 rgba(20,184,166,.35),0 0 0 1px #e2e8f0}100%{box-shadow:0 0 0 10px rgba(20,184,166,0),0 0 0 1px #e2e8f0}}' +
-    '#zeta .zy.zgo>div{animation:zan .45s cubic-bezier(.2,.8,.2,1.2) both}#zeta .zy.zgo>div:nth-of-type(2){animation-delay:.5s}#zeta .zy.zgo>div:nth-of-type(3){animation-delay:1.05s}' +
-    '#zeta .zy.zgo>i{transform-origin:right;animation:zah .4s ease-out both}#zeta .zy.zgo>i:nth-of-type(1){animation-delay:.2s}#zeta .zy.zgo>i:nth-of-type(2){animation-delay:.75s}' +
-    '#zeta .zy.zgo>i u{display:inline-block;animation:zan .35s ease-out .85s both}' +
-    '#zeta .zy.zgo .g span{animation:zan .45s cubic-bezier(.2,.8,.2,1.2) 1.05s both,zas .6s ease-in-out 1.6s 2}@keyframes zas{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}' +
+    '#zeta .zy.zgo>div{animation:zan .3s cubic-bezier(.2,.8,.2,1.2) both}#zeta .zy.zgo>div:nth-of-type(2){animation-delay:.12s}#zeta .zy.zgo>div:nth-of-type(3){animation-delay:.24s}' +
+    '#zeta .zy.zgo>i{transform-origin:right;animation:zah .25s ease-out both}#zeta .zy.zgo>i:nth-of-type(1){animation-delay:.06s}#zeta .zy.zgo>i:nth-of-type(2){animation-delay:.18s}' +
+    '#zeta .zy.zgo>i u{display:inline-block;animation:zan .25s ease-out .2s both}' +
+    '#zeta .zy.zgo .g span{animation:zan .3s cubic-bezier(.2,.8,.2,1.2) .24s both,zas .6s ease-in-out .7s 1}@keyframes zas{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}' +
     '@media (prefers-reduced-motion:reduce){#znf.za .zn-tg .zn-n,#znf.za .zn-tg>hr{opacity:1!important;transform:none!important;animation:none!important}#zeta .zy.zgo *,#zeta .zy.zgo>*{animation:none!important}}';
   var st = document.createElement('style'); st.id = 'zanim-css'; st.textContent = css; document.head.appendChild(st);
   function notes() {
