@@ -214,9 +214,16 @@
     fetch('https://api.easy-orders.net/api/v1/cart-items/guest?guest_id=' + encodeURIComponent(g.guestId) + '&limit=100')
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var list = (j && (j.data || j)) || []; if (!list.length) return;
-        var q = list.reduce(function (a, x) { return a + (x.quantity || 0); }, 0);
-        if (!q || document.getElementById('zcap-ret') || document.querySelector('[data-cart="items-section"]')) return;
-        showRet(q);
+        /* (2026-12-08) count only rows whose product the store still shows: an old row of a hidden product stays in the
+           cart API but not in the side cart (owner's phone: card said 3 pieces, cart showed 2) */
+        var ids = list.map(function (x) { return x.product_id; }).filter(Boolean);
+        function count(ok) { return list.reduce(function (a, x) { return a + (!ok || ok[x.product_id] ? (x.quantity || 0) : 0); }, 0); }
+        function go(q) { if (!q || document.getElementById('zcap-ret') || document.querySelector('[data-cart="items-section"]')) return; showRet(q); }
+        fetch('https://api.easy-orders.net/api/v1/products?filter=id||$in||' + ids.join(',') + '&limit=100')
+          .then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+            var a = p && (p.data || p); if (!a || !a.length) return go(0);
+            var ok = {}; a.forEach(function (x) { ok[x.id] = 1; }); go(count(ok));
+          }).catch(function () { go(count(null)); });
       }).catch(function () { });
   }
   function showRet(q) {
