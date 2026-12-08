@@ -313,7 +313,7 @@
       }
       bd.innerHTML = '<div class="row" style="margin:0 0 12px"><span>أوردرات <span class="tn">' + en(ph) + '</span></span><button class="chg" type="button">رقم تاني؟</button></div>' + data.map(card).join('') +
         '<p class="s" style="text-align:center">عندك سؤال؟ <a class="sm" href="' + WA + '" target="_blank" rel="noopener">كلّمنا واتساب</a></p>';
-      bd.querySelector('.chg').onclick = function () { data = null; err = ''; try { localStorage.removeItem('zmo-ph'); } catch (x) { } draw(); };
+      bd.querySelector('.chg').onclick = function () { data = null; err = ''; ph = ''; try { localStorage.removeItem('zmo-ph'); } catch (x) { } draw(); var i = bd.querySelector('#zmoph'); if (i) i.focus(); };
       [].forEach.call(bd.querySelectorAll('[data-ex]'), function (b) { b.onclick = function () { if (window.zellaExchange) window.zellaExchange(en(ph), b.dataset.ex); }; });
     }
     draw();
