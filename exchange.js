@@ -87,10 +87,12 @@
   function draw() {
     bar(); bd.scrollTop = 0;
     if (step === 0) {
-      bd.innerHTML = '<h3>أهلاً بيك 👋</h3><p class="s">اكتب رقم موبايلك ورقم الأوردر (موجود في رسالة الواتساب)، وهنجيب طلبك على طول.</p>' + '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' +
-        '<input type="tel" id="zexph" inputmode="tel" placeholder="رقم الموبايل اللي طلبت بيه" value="' + ORDER.phone + '"><input type="text" id="zexno" inputmode="numeric" placeholder="رقم الأوردر، مثلاً 6812" value="' + ORDER.no + '">' +
+      bd.innerHTML = '<h3>أهلاً بيك 👋</h3><p class="s">اكتب رقم الموبايل اللي طلبت بيه، وهنجيب آخر أوردر ليك على طول.</p>' + '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' +
+        '<input type="tel" id="zexph" inputmode="tel" placeholder="رقم الموبايل اللي طلبت بيه" value="' + ORDER.phone + '">' +
         (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') +
+        (ORDER.pick ? '<h3 style="margin-top:6px">عندك كذا أوردر، اختار اللي عايز تبدّل منه:</h3>' + ORDER.pick.map(function (o) { return '<div class="card" data-no="' + o.no + '"><div class="t"><div class="n">أوردر رقم ' + o.no + ' · ' + new Date(o.at).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }) + '</div><div class="pr">' + o.items.join('، ') + '</div></div></div>'; }).join('') : '') +
         '<p class="s">الاستبدال متاح خلال 48 ساعة من الاستلام، والمبلغ اللي هتشوفه هو اللي هيتحسب بالظبط.</p>';
+      [].forEach.call(bd.querySelectorAll('.card[data-no]'), function (c) { c.onclick = function () { if (!busy) lookup(c.dataset.no); }; });
       foot(busy ? 'لحظة…' : 'هات طلبي', !busy, lookup);
     } else if (step === 1) {
       var pz = price(ORDER.items);
@@ -137,7 +139,7 @@
         '<div class="sum"><div class="lh">هتسلّم للمندوب</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + ORDER.items[k].th + '">' + ORDER.items[k].name + '</div>'; }).join('') + '<div class="lh" style="margin-top:8px">هيسلّمك</div>' + chosen().map(function (k) { return '<div class="li"><img src="' + repl[k].th + '">' + repl[k].name + '</div>'; }).join('') + '</div>' +
         '<div class="sum"><div class="row"><span>طلبك كان</span><span>' + fmt(o.total) + ' ج.م</span></div><div class="row"><span>بعد الاستبدال (بنفس العرض)</span><span>' + fmt(n2.total) + ' ج.م</span></div>' +
         '<div class="row"><span>فرق البرفيومات</span><span class="d ' + (dd > 0 ? 'up' : dd < 0 ? 'dn' : 'eq') + '">' + (dd > 0 ? '+' + fmt(dd) : dd < 0 ? '−' + fmt(-dd) : '0') + '</span></div>' + (fe ? '<div class="row"><span>رسوم الاستبدال (شحن ' + ORDER.gov + ')</span><span class="d up">+' + fmt(fe) + '</span></div>' : '') + '<div class="row" style="border-top:1px dashed #e2e8f0;margin-top:4px;padding-top:4px"><b>' + (d > 0 ? 'هتدفع للمندوب' : d < 0 ? 'المندوب هيرجعلك' : 'الفرق') + '</b><b style="color:' + (d > 0 ? '#c2410c' : d < 0 ? '#15803d' : '#0f172a') + '">' + (d ? fmt(Math.abs(d)) + ' ج.م' : 'من غير أي فلوس') + '</b></div></div>' +
-        '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' + '<h3>العنوان</h3><textarea id="zexad" rows="2">' + ORDER.addr + '</textarea>' + (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') + '<p class="s">هنراجع طلبك ونرد عليك واتساب.</p>';
+        '<div class="swap"><span class="ic">🔁</span><div><b>تبديل في نفس الزيارة</b><br>المندوب بييجي معاه البديل، يستلم منك القطعة ويسلّمك الجديدة في نفس اللحظة. مفيش مشوار تاني ولا هتستنى البديل يتبعت بعدين.</div></div>' + '<h3>العنوان</h3><p class="s">المندوب هييجي على نفس عنوان الأوردر. لو عايز عنوان تاني اكتبه هنا:</p><textarea id="zexad" rows="2" placeholder="عنوان تاني (اختياري)">' + ORDER.addr + '</textarea>' + (err ? '<p class="s" style="color:#c2410c;font-weight:700">' + err + '</p>' : '') + '<p class="s">هنراجع طلبك ونرد عليك واتساب.</p>';
       foot(busy ? 'بنبعت…' : 'ابعت طلب الاستبدال', !busy, submit, true);
     } else {
       var d2 = netNow();
@@ -148,16 +150,17 @@
   }
   function post(path, body) { return fetch(WK + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function waLine(t) { return t + ' <a href="' + WA + '" target="_blank" rel="noopener" style="color:#0d9488">كلّمنا واتساب</a>'; }
-  function lookup() {
+  function lookup(sel) {
     var en = function (v) { return String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); };
-    var ph = en((bd.querySelector('#zexph') || {}).value), no = en((bd.querySelector('#zexno') || {}).value).replace(/\D/g, '');
+    var ph = en((bd.querySelector('#zexph') || {}).value), no = typeof sel === 'string' ? sel : '';
     ORDER.phone = ph; ORDER.no = no; err = '';
     if (!/^(\+?20|0)?1[0125]\d{8}$/.test(ph.replace(/[^\d+]/g, ''))) { err = 'اكتب رقم الموبايل صح (11 رقم يبدأ بـ 01).'; return draw(); }
-    if (!/\d{2,}/.test(no)) { err = 'اكتب رقم الأوردر.'; return draw(); }
     busy = true; draw();
     post('/exchange/lookup', { phone: ph, no: no }).then(function (j) {
       busy = false;
-      if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر بالرقمين دول. اتأكد منهم، أو'); return draw(); }
+      if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر من الموقع بالرقم ده. اتأكد منه، أو'); return draw(); }
+      if (j.pick) { ORDER.pick = j.pick; return draw(); }
+      ORDER.pick = null;
       if (j.late) { err = waLine('عدّت 48 ساعة من استلام الأوردر، فمش هينفع نستبدله من هنا.'); return draw(); }
       if (j.open) { err = waLine(j.open === 'new' ? 'عندك طلب استبدال للأوردر ده لسه بنراجعه.' : 'الأوردر ده اتوافق على استبداله قبل كده.'); return draw(); }
       ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; EX_SHIP = +j.fee || 0;
@@ -175,7 +178,7 @@
   }
   function submit() {
     err = ''; busy = true;
-    var ad = (bd.querySelector('#zexad') || {}).value || ORDER.addr, r0 = reason[chosen()[0]];
+    var ad = ((bd.querySelector('#zexad') || {}).value || '').trim(), r0 = reason[chosen()[0]];
     ORDER.addr = ad; draw();
     post('/exchange', { phone: ORDER.phone, no: ORDER.no, reason: r0, ticks: rules.slice(0, 3).map(Boolean), photos: photos, addr: ad, net: netNow(),
       picks: chosen().map(function (k) { return { i: ORDER.items[k].i, slug: repl[k].slug }; }) }).then(function (j) {
