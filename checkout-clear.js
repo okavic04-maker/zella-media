@@ -854,3 +854,84 @@
   document.addEventListener('blur', function (e) { if (e.target.matches && e.target.matches('textarea.zckf-ta')) check(); }, true);
   window.__zGovHintFind = find; window.__zGovHintCheck = check;
 })();
+
+// (2026-12-08, owner «انشر») address field: orange «مطلوب» once name + phone are filled, an order press with an empty name/phone/address goes to that field (source preview/addr-2026-12-08/addr-prev.js)
+(function () {
+  if (window.__zAddr) return; window.__zAddr = 1;
+  var css = document.createElement('style'); css.id = 'zad-css';
+  css.textContent =
+    '.zckf-w.zad-need>.zckf-ta,.zckf-w.zad-need>input{border:2px dashed #f97316!important;background:#fff7ed!important}' +
+    '.zckf-w.zad-need>div.pointer-events-none>svg{background:#ffedd5!important;color:#f97316!important}' +
+    '.zad-tag{position:absolute;left:12px;top:8px;z-index:2;pointer-events:none;padding:4px 9px;border-radius:999px;background:#f97316;color:#fff;font:700 12px/1 Almarai,sans-serif;display:none}' +
+    '.zckf-w.zad-need .zad-tag{display:block}' +
+    '.zckf-w.zad-shake{animation:zadSh .5s}' +
+    '@keyframes zadSh{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}' +
+    '#zad-msg{display:none;margin:0 0 8px;padding:9px 12px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412;font:700 13.5px/1.5 Almarai,sans-serif;text-align:center;direction:rtl}' +
+    '#zad-msg.on{display:block}' +
+    '@media (prefers-reduced-motion:reduce){.zckf-w.zad-shake{animation:none}}';
+  (document.head || document.documentElement).appendChild(css);
+
+  function clar(e) { try { window.clarity && window.clarity('event', e); } catch (x) {} }
+  function el(id) { return document.getElementById(id); }
+  function addrBox() { var ta = document.querySelector('textarea.zckf-ta'); return ta || el('shipping-address'); }
+  function val(i) { return i ? String(i.value || '').trim() : ''; }
+  function addrVal() { var a = val(document.querySelector('textarea.zckf-ta')); return a || val(el('shipping-address')); }
+  var NAMES = { name: 'الاسم', tel: 'رقم الموبايل', address: 'العنوان' };
+  function missing() {
+    var m = [];
+    if (!val(el('shipping-name'))) m.push('name');
+    if (!val(el('shipping-tel'))) m.push('tel');
+    if (!addrVal()) m.push('address');
+    return m;
+  }
+  function fieldOf(k) { return k === 'address' ? addrBox() : el(k === 'name' ? 'shipping-name' : 'shipping-tel'); }
+  function wrapOf(i) { return i && (i.closest('.zckf-w') || i.parentElement); }
+
+  var shown = 0, blocked = 0;
+  function tick() {
+    if (!/^\/checkout/.test(location.pathname)) return;
+    var a = addrBox(); if (!a) return;
+    var w = wrapOf(a);
+    if (w && !w.querySelector('.zad-tag')) { var t = document.createElement('span'); t.className = 'zad-tag'; t.textContent = 'مطلوب'; w.appendChild(t); }
+    var need = !addrVal() && val(el('shipping-name')) && val(el('shipping-tel'));
+    if (w) w.classList.toggle('zad-need', !!need);
+    if (need && !shown) { shown = 1; clar('addr_need_show'); }
+    var msg = el('zad-msg');
+    if (msg && msg.classList.contains('on')) {
+      var m = missing();
+      if (!m.length) { msg.classList.remove('on'); if (blocked) { clar('addr_filled_after_block'); blocked = 0; } }
+      else msg.textContent = text(m);
+    }
+  }
+  function text(m) {
+    if (m.length === 1 && m[0] === 'address') return 'فاضل العنوان بس، اكتب المنطقة والشارع ✍️';
+    if (m.length === 1) return 'فاضل ' + NAMES[m[0]] + ' بس ✍️';
+    return 'فاضل: ' + m.map(function (k) { return NAMES[k]; }).join(' و') + ' ✍️';
+  }
+  function showMsg(m) {
+    var btn = document.querySelector('.checkout_button button.checkout_buy_now'); if (!btn) return;
+    var msg = el('zad-msg');
+    if (!msg) { msg = document.createElement('div'); msg.id = 'zad-msg'; btn.parentElement.insertBefore(msg, btn); }
+    msg.textContent = text(m); msg.classList.add('on');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.checkout_button button.checkout_buy_now'); if (!b) return;
+    var m = missing(); if (!m.length) return;
+    e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+    blocked = 1; clar('addr_block_' + m[0]);
+    showMsg(m);
+    var f = fieldOf(m[0]), w = wrapOf(f);
+    if (f) {
+      try { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { f.scrollIntoView(); }
+      if (w) { w.classList.remove('zad-shake'); void w.offsetWidth; w.classList.add('zad-shake'); setTimeout(function () { w.classList.remove('zad-shake'); }, 600); }
+      setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }, 380);
+    }
+  }, true);
+  // after a governorate pick, bring the (still empty) address to the middle of the screen
+  document.addEventListener('change', function (e) {
+    if (!/^\/checkout/.test(location.pathname) || !e.target.matches || !e.target.matches('form select')) return;
+    setTimeout(function () { var a = addrBox(); if (a && !addrVal()) { try { a.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} } }, 450);
+  }, true);
+  document.addEventListener('input', function () { setTimeout(tick, 0); }, true);
+  setInterval(tick, 400); tick();
+})();
