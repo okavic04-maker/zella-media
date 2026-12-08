@@ -210,8 +210,7 @@
   function tick() {
     var d = document.querySelector('#zeta details[data-k="2"] .zm-b');
     if (d && !d.querySelector('.zexl')) { var a = document.createElement('a'); a.className = 'zexl'; a.href = '/?exchange'; a.innerHTML = '<span>استلمت أوردرك وعايز تبدّل؟</span><b>ابدأ الاستبدال</b>'; a.onclick = open; d.appendChild(a); }
-    var f = document.querySelector('footer');
-    if (f && !f.querySelector('.zexf')) { var b = document.createElement('a'); b.className = 'zexf'; b.href = '/?exchange'; b.textContent = 'استبدال أوردر'; b.onclick = open; f.insertBefore(b, f.firstChild); }
+    // footer line «استبدال أوردر» removed 2026-12-09 (owner: «شيل دول»; the side menu has HELP → Exchange)
   }
   tick(); setInterval(tick, 600);
 })();
@@ -316,14 +315,7 @@
     draw();
     if (ph) load();
   }
-  // footer line «أوردراتي» next to exchange.js's «استبدال أوردر»
-  var t = setInterval(function () {
-    var f = document.querySelector('footer'); if (!f || f.querySelector('.zmof')) return;
-    var a = document.createElement('a'); a.className = 'zmof'; a.href = '/?orders'; a.textContent = 'أوردراتي · تابع أوردرك';
-    a.style.cssText = 'display:block;text-align:center;margin:14px auto 6px;font:700 14px Almarai,sans-serif;color:#14b8a6;text-decoration:underline;text-underline-offset:4px;cursor:pointer';
-    a.onclick = function (e) { e.preventDefault(); window.zellaOrders(); };
-    f.insertBefore(a, f.firstChild);
-  }, 700);
+  // footer line «أوردراتي» removed 2026-12-09 (owner: «شيل دول»; the side menu has HELP → My Orders)
 })();
 // Side menu, owner's pick «أ» (2026-12-09): bogo.js's .zh-drawer list stays as it is (English rows), minus «Home» and
 // «All Collections»; under it a small HELP block: My Orders (أوردراتي) · Exchange · WhatsApp. English only (owner).
