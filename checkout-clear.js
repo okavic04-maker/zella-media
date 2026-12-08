@@ -935,3 +935,67 @@
   document.addEventListener('input', function () { setTimeout(tick, 0); }, true);
   setInterval(tick, 400); tick();
 })();
+
+// (2026-12-08, owner «انشر») «إجمالي طلبك» deal motion, no new rows: struck old price above the total, total counts down once, «-N%» chip, light sweep on «وفّرت» (source preview/sum-2026-12-08/sum-prev.js)
+(function () {
+  if (window.__zSum) return; window.__zSum = 1;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var css = document.createElement('style'); css.id = 'zsp-css';
+  css.textContent =
+    '.zsp-op{position:relative}' +
+    '.zsp-old{position:absolute;left:0;bottom:100%;white-space:nowrap;font-size:12px;font-weight:700;color:#9ca3af;line-height:1.3;opacity:0;transition:opacity .35s}' +
+    '.zsp-old.in{opacity:1}' +
+    '.zsp-old:after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:1.5px;background:#ef4444;border-radius:2px;transform:scaleX(0);transform-origin:right;transition:transform .45s .15s ease-out}' +
+    '.zsp-old.in:after{transform:scaleX(1)}' +
+    '.zsp-pct{display:inline-block;margin-inline-end:6px;padding:2px 7px;border-radius:999px;background:#f97316;color:#fff;font:800 11px/1.4 Almarai,sans-serif;direction:ltr;vertical-align:middle;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}' +
+    '.zsp-pct.in{transform:scale(1)}' +
+    'button.checkout_mobile_total_toggle [data-zs].zsp-sh{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%)!important;background-size:250% 100%!important;background-repeat:no-repeat!important;animation:zspSh 1.1s .9s ease-in-out 1 both}' +
+    '@keyframes zspSh{from{background-position:130% 0}to{background-position:-30% 0}}' +
+    '@media (prefers-reduced-motion:reduce){.zsp-old,.zsp-old:after,.zsp-pct{transition:none}}';
+  document.head.appendChild(css);
+  function num(t) { var m = String(t || '').replace(/[,٬]/g, '').match(/\d+(\.\d+)?/); return m ? Math.round(+m[0]) : 0; }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  var busy = 0;
+  function run() {
+    if (!/^\/checkout/.test(location.pathname) || busy) return;
+    var tg = document.querySelector('button.checkout_mobile_total_toggle'); if (!tg) return;
+    var zs = tg.querySelector('[data-zs]'), save = zs ? num(zs.dataset.zs) : 0;
+    var totEl = [].find.call(tg.querySelectorAll('span,p,div'), function (e) { return !e.children.length && /^\d[\d,]*$/.test(e.textContent.trim()) && !e.closest('.zsm-c'); });
+    var total = totEl ? num(totEl.textContent) : 0;
+    var old = tg.querySelector('.zsp-old'), pc = tg.querySelector('.zsp-pct');
+    if (!(save > 0 && total)) { if (old) old.remove(); if (pc) pc.remove(); return; }
+    var sm = String(tg.textContent).match(/الشحن\s*([\d,]+)/), ship = sm ? num(sm[1]) : 0;
+    var before = total - ship + save, pct = before ? Math.round(save * 100 / before) : 0;
+    var box = totEl.parentElement; box.classList.add('zsp-op');
+    if (!old) { old = document.createElement('span'); old.className = 'zsp-old'; box.appendChild(old); }
+    var t1 = fmt(total + save); if (old.textContent !== t1) old.textContent = t1;
+    if (pct >= 5) {
+      if (!pc) { pc = document.createElement('span'); pc.className = 'zsp-pct'; box.insertBefore(pc, box.firstChild); }
+      var t2 = '-' + pct + '%'; if (pc.textContent !== t2) pc.textContent = t2;
+    } else if (pc) pc.remove();
+    var key = 'zsp-' + total, seen = 0; try { seen = sessionStorage.getItem(key); } catch (e) {}
+    var r = tg.getBoundingClientRect(), vis = r.top < innerHeight && r.bottom > 0;
+    if (seen || RM) { old.classList.add('in'); if (pc) pc.classList.add('in'); return; }
+    if (!vis || old.classList.contains('in')) return;
+    try { sessionStorage.setItem(key, 1); } catch (e) {}
+    busy = 1;
+    // (1) old price + strike
+    old.classList.add('in');
+    // (2) count down from old to real total: a copy laid over the real number (the theme/checkout-clear rewrite the real one)
+    var from = total + save, t0 = 0, D = 900, cnt = document.createElement('span'), rr = totEl.getBoundingClientRect(), br = tg.getBoundingClientRect();
+    cnt.className = 'zsp-cnt'; cnt.textContent = String(from);
+    cnt.style.cssText = 'position:absolute;top:' + (rr.top - br.top) + 'px;right:' + (br.right - rr.right) + 'px;font:' + getComputedStyle(totEl).font + ';color:' + getComputedStyle(totEl).color + ';white-space:nowrap;pointer-events:none';
+    if (getComputedStyle(tg).position === 'static') tg.style.position = 'relative'; tg.appendChild(cnt); totEl.style.visibility = 'hidden';
+    setTimeout(function () {
+      requestAnimationFrame(function f(now) {
+        if (!t0) t0 = now; var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        cnt.textContent = String(Math.round(from - save * e));
+        if (k < 1) requestAnimationFrame(f); else { var t3 = [].find.call(tg.querySelectorAll('span,p,div'), function (e) { return !e.children.length && /^\d[\d,]*$/.test(e.textContent.trim()) && !e.closest('.zsm-c') && !e.classList.contains('zsp-cnt'); }); if (t3) t3.style.visibility = ''; totEl.style.visibility = ''; cnt.remove(); busy = 0; }
+      });
+    }, 350);
+    // (3) chip pop  (4) pill sweep
+    setTimeout(function () { if (pc) pc.classList.add('in'); }, 1250);
+    if (zs) zs.classList.add('zsp-sh');
+  }
+  setInterval(run, 300); run();
+})();
