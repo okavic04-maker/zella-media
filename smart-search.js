@@ -92,7 +92,7 @@
     'باكارات': 'baccarat', 'بكرات': 'baccarat', 'روج': 'rouge', 'ميني': 'mini', 'الكسير': 'elixir', 'إليكسير': 'elixir', 'اليكسير': 'elixir',
     'انتنس': 'intense', 'إنتنس': 'intense', 'انتنسلي': 'intensely', 'ازارو': 'azzaro', 'أزارو': 'azzaro', 'وانتد': 'wanted', 'مونت بلانك': 'montblanc',
     'مونتبلانك': 'montblanc', 'ليجند': 'legend', 'امواج': 'amouage', 'أمواج': 'amouage', 'كريد': 'creed', 'افنتوس': 'aventus', 'أفنتوس': 'aventus',
-    'لطافة': 'lattafa', 'لطافه': 'lattafa', 'بديع العود': 'badee al oud', 'اسد': 'asad', 'خمرة': 'khamrah', 'خمره': 'khamrah',
+    'لطافة': 'lattafa', 'لطافه': 'lattafa', 'بديع العود': 'badee al oud', 'بديع': 'badee', 'ذا وان': 'the one', 'ذاوان': 'the one', 'ذا ون': 'the one', 'دا وان': 'the one', 'اومبريه': 'ombre', 'اومبري': 'ombre', 'امبريه': 'ombre', 'اومبرية': 'ombre', 'امبري': 'ombre', 'اسد': 'asad', 'خمرة': 'khamrah', 'خمره': 'khamrah',
     'دلشس': 'delicious', 'ديلشس': 'delicious', 'هاج': 'hug', 'سينت': 'scent', 'مانسيرا': 'mancera', 'توباكو': 'tobacco', 'توباكوا': 'tobacco',
     'فانيلا': 'vanilla', 'فانيليا': 'vanilla', 'بولجاري': 'bvlgari', 'بفلغاري': 'bvlgari', 'فالنتينو': 'valentino', 'بورن ان روما': 'born in roma',
     'كيليان': 'kilian', 'زيرجوف': 'xerjoff', 'اكسرجوف': 'xerjoff', 'اينيشيو': 'initio', 'جيرلان': 'guerlain', 'بويزن': 'poison', 'ألترا': 'ultra', 'الترا': 'ultra',
@@ -684,12 +684,20 @@
     dd.style.top = top + 'px';
     dd.style.maxHeight = Math.max(160, h) + 'px';
   }
+  // 2026-12-09: no results -> «الأكثر طلباً» (real order counts, last 30 days on 2026-12-07), only those in stock
+  var BEST = ['intensely', 'borninroma', 'layton', 'labelle1', 'sauvagehigh', 'bleuchanel'];
+  function bestHTML() {
+    var l = BEST.map(function (b) { return (catalog || []).filter(function (p) { return p.slug === b && p.qty > 0; })[0]; }).filter(Boolean);
+    if (!l.length) return '';
+    PHRASE = ''; WHY = {};
+    return '<div class="zss-t">الأكثر طلباً 👇</div>' + rows(l);
+  }
   function closeDD() { if (dd) { dd.remove(); dd = null; } }
   function ensureDD() { if (!dd) { dd = document.createElement('div'); dd.id = 'zdd'; document.body.appendChild(dd); } }
   function render(raw, list, waiting) {
     ensureDD();
     if (!list.length) {
-      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج للي اتكتب، جرّب اسم البرفيوم أو اختار من مكونات العطر.</div>' + chipsHTML();
+      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج للي اتكتب، جرّب اسم البرفيوم أو اختار من مكونات العطر.</div>' + bestHTML() + chipsHTML();
     } else {
       var q = allQuery(raw, list);
       dd.innerHTML = '<div id="zss" style="padding:0;border-radius:0">' + panelHTML(raw, list) + '</div>' +
@@ -839,11 +847,12 @@
         var list = a[0], res = searchAll(list, raw, special ? 8 : 6, a[1]);
         if (res.scent && res.length < 24) { var sq = scentQuery(raw, list); if (sq && !sq.rest.length) res = scentSearch(list, raw, sq.gs, a[1], 24); }
         if (!themeHas) clarity(res.length ? 'search_none' : 'search_empty', 'search_none', raw);
-        if (!res.length) return;
+        var best = res.length ? '' : bestHTML();
+        if (!res.length && !best) return;
         var p = document.getElementById('zss-page') || document.createElement('div');
         p.id = 'zss-page';
         p.dataset.q = raw;
-        p.innerHTML = '<div id="zss">' + (special || res.head ? '' : '<div class="zss-t">دي أقرب حاجة للي اتكتب 👇</div>') + panelHTML(raw, res) + '</div>';
+        p.innerHTML = '<div id="zss">' + (best ? '<div class="zss-t">مفيش نتايج للي اتكتب، ودي الأكثر طلباً عندنا 👇</div>' + best.replace('<div class="zss-t">الأكثر طلباً 👇</div>', '') : (special || res.head ? '' : '<div class="zss-t">دي أقرب حاجة للي اتكتب 👇</div>') + panelHTML(raw, res)) + '</div>';
         if (!p.isConnected) {
           // put it in place of the theme's empty state ("لم يتم العثور على نتائج"), else at the top of main
           var empty = Array.prototype.filter.call(main.querySelectorAll('p,span,div,h2,h3'), function (e) {
