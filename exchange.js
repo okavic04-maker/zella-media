@@ -109,8 +109,8 @@
       foot('التالي', chosen().length && chosen().every(function (k) { return reason[k]; }), function () { step = 2; draw(); });
     } else if (step === 2) {
       var dmg = chosen().some(function (k) { return /عيب|غلط/.test(reason[k]); });
-      var R = dmg ? [] : ['القطعة في علبتها الأصلية وكاملة', 'مفيش حاجة ناقصة (الغطا، الكرتونة، الهدية)', 'اتجرّبت بخّة أو اتنين بس'];
-      bd.innerHTML = '<h3>حالة القطعة</h3><p class="s">' + (dmg ? 'آسفين إن ده حصل 🙏 صوّرلنا المشكلة علشان نبعتلك البديل بسرعة، والشحن علينا.' : 'علشان نقدر نستبدلها لازم ترجع بنفس حالتها وقت الاستلام. أكّد على النقط دي:') + '</p>' +
+      var R = dmg ? [] : ['كاملة وفي علبتها', 'بنفس حالتها وقت الاستلام', 'اتجرّبت بخّة أو اتنين بس'];
+      bd.innerHTML = '<h3>حالة القطعة</h3><p class="s">' + (dmg ? 'آسفين إن ده حصل 🙏 صوّرلنا المشكلة علشان نبعتلك البديل بسرعة، والشحن علينا.' : 'قبل ما نكمّل، أكّد على حالة القطعة:') + '</p>' +
         R.map(function (r, i) { return '<div class="rule' + (rules[i] ? ' on' : '') + '" data-i="' + i + '"><span class="chk" style="' + (rules[i] ? 'background:#14b8a6;border-color:#14b8a6' : '') + '"></span>' + r + '</div>'; }).join('') +
         '<h3 style="margin-top:14px">صورتين للقطعة</h3><div class="ph">' + (dmg ? ['صورة المشكلة', 'صورة العلبة'] : ['القزازة من الجنب (تبان الكمية)', 'العلبة']).map(function (t, i) { return '<label class="' + (photos[i] ? 'ok' : '') + '" style="' + (photos[i] ? 'background-image:url(' + photos[i] + ')' : '') + '"><span style="font-size:26px">📷</span>' + t + '<input type="file" accept="image/*" capture="environment" data-i="' + i + '"></label>'; }).join('') + '</div>';
       [].forEach.call(bd.querySelectorAll('.rule'), function (r) { r.onclick = function () { rules[r.dataset.i] = !rules[r.dataset.i]; draw(); }; });
