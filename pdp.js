@@ -71,6 +71,7 @@
     '#zeta .zm-b{padding:2px 14px 16px;animation:zmo .25s ease-out}@keyframes zmo{from{opacity:0;transform:translateY(-4px)}}' +
     '#zeta .zm-d{display:flex;gap:12px;align-items:flex-start}#zeta .zm-d>i{flex:0 0 42px;height:42px;border-radius:50%;background:#fff;color:#0d9488;box-shadow:inset 0 0 0 1.5px #99f6e4;display:flex;align-items:center;justify-content:center;font-style:normal}' +
     '#zeta .zm-d b{display:block;font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.4}#zeta .zm-d p{margin:3px 0 7px;font-size:13.5px;line-height:1.55;color:#64748b}' +
+    '#zeta .zm-x{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.75;color:#334155}#zeta .zm-x li{position:relative;padding-inline-start:16px;margin-top:4px}#zeta .zm-x li:before{content:"";position:absolute;inset-inline-start:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:#14b8a6}#zeta .zm-x b{color:#0f172a}' +
     '#zeta .zm-n{display:inline;padding:1px 4px;font-size:13px;font-weight:800;color:#0f172a;background:linear-gradient(transparent 55%,#ccfbf1 55%)}' +
     '#zeta details.zof summary .zr-i{background:#ffedd5;color:#f97316}#zeta details.zof summary span{color:#9a3412}#zeta details.zof[open]{background:#fffaf5}#zeta details.zof .zm-b{padding:6px 10px 14px}' +
     '#zeta .zy{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 0}#zeta .zy>div{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
@@ -114,7 +115,7 @@
   function inHTML(name, date, bogo) {
     return row(0, TRUCK, 'الشحن والتوصيل', one(CAL, 'التوصيل خلال 3 أيام عمل كحد أقصى', 'يتواصل معك المندوب قبل الوصول.', 'التوصيل المتوقع: ' + date.s)) +
       row(1, HAND, 'الدفع عند الاستلام', one(HAND, 'الدفع نقداً عند الاستلام', 'بدون أي دفع إلكتروني مسبق.', 'يمكنك معاينة المنتج قبل الدفع')) +
-      row(2, SWAP, 'الاستبدال والاسترجاع', one(SHIELD, 'متاح خلال 48 ساعة من الاستلام', 'في حال وجود أي مشكلة بالمنتج.', 'مع إمكانية معاينة الطلب قبل الدفع')) +
+      row(2, SWAP, 'الاستبدال والاسترجاع', one(SHIELD, 'تقدر تبدّل خلال 48 ساعة من الاستلام', 'البرفيوم يرجع في علبته الأصلية كامل، ومسموح تكون جرّبته بخّة أو اتنين بس.', 'وتقدر تعاين طلبك قبل ما تدفع') + '<ul class="zm-x"><li><b>وصلك غلط أو فيه عيب؟</b> الاستبدال علينا بالكامل.</li><li><b>الريحة ما عجبتكش؟</b> بتدفع شحن الاستبدال بس، وفرق السعر لو البديل أغلى.</li><li><b>في نفس الزيارة:</b> المندوب بيجيب البديل ويستلم منك القطعة.</li></ul>') +
       (bogo ? row(3, GIFT, 'العرض الحالي 🎁', offer()).replace('<details ', '<details class="zof" ') : '') +
       '<a class="zm-ask" href="' + askLink(name) + '" target="_blank" rel="noopener"><i class="zr-i">' + ic(Q, 19) + '</i><span>لديك استفسار؟</span><b>' + waIcon(15) + 'تواصل معنا عبر واتساب</b></a>';
   }
