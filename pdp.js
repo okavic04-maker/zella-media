@@ -51,6 +51,7 @@
     /* idea 5 (owner 2026-11-27): the path is folded, opens by itself once when the card is seen, the header row folds / opens it */
     '#zetl .zt-pw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}#zetl .zt-pw>div{overflow:hidden;min-height:0}#zetl.zc .zt-pw{grid-template-rows:0fr}' +
     '#zetl .zt-p{transition:opacity .35s .1s,transform .35s .1s}#zetl.zc .zt-p{opacity:0;transform:translateY(-6px)}' +
+    '#zetl.zw .zt-p>i,#zetl.zw .zt-p>div,#zetl.zw .zt-car{opacity:0}' +
     '#zetl.zd .zt-p>i{transform-origin:right;animation:zpl .45s ease-out both}#zetl.zd .zt-p>i:nth-of-type(1){animation-delay:.25s}#zetl.zd .zt-p>i:nth-of-type(2){animation-delay:.75s}' +
     '#zetl.zd .zt-p>div{animation:zpd .35s ease-out both}#zetl.zd .zt-p>div:nth-of-type(2){animation-delay:.6s}#zetl.zd .zt-p>div:nth-of-type(3){animation-delay:1.1s}' +
     /* the little truck drives along the path while it draws, from today to the last day, then the last dot glows (owner 2026-11-27) */
@@ -129,13 +130,19 @@
     ln.classList.toggle('zc', !open); var h = ln.querySelector('.zt-h'); if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) { ln.classList.remove('zd'); void ln.offsetWidth; ln.classList.add('zd'); }
   }
-  function pathAuto(ln) {   // once per product page: opens by itself when the card is well in view
-    if (ln.dataset.p === location.pathname) return; ln.dataset.p = location.pathname; pathOpen(ln, false);
+  // 2026-12-09 (CLS): the path is OPEN from the start (unfolding it while the customer scrolled pushed everything under it
+  // down 73 px = layout shift); only its stations / truck wait (.zw) and draw in once the card is well in view.
+  function pathAuto(ln) {   // once per product page
+    if (ln.dataset.p === location.pathname) return; ln.dataset.p = location.pathname;
+    ln.classList.remove('zc', 'zd'); var hh = ln.querySelector('.zt-h'); if (hh) hh.setAttribute('aria-expanded', 'true');
     if (ln.__io) ln.__io.disconnect();
-    if (!('IntersectionObserver' in window)) { pathOpen(ln, true); return; }
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    ln.classList.add('zw');
+    var go = function () { if (!ln.classList.contains('zw')) return; ln.classList.remove('zw'); if (ln.dataset.p === location.pathname && !ln.classList.contains('zc')) pathOpen(ln, true); };
+    setTimeout(go, 9000);   // safety: never left hidden
     ln.__io = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting || es[0].intersectionRatio < .6) return;
-      ln.__io.disconnect(); setTimeout(function () { if (ln.dataset.p === location.pathname) pathOpen(ln, true); }, 350);
+      ln.__io.disconnect(); setTimeout(go, 250);
     }, { threshold: [0, .6, 1] });
     ln.__io.observe(ln);
   }
@@ -251,7 +258,7 @@
         ln = document.createElement('div'); ln.id = 'zetl';
         ln.addEventListener('click', function (e) {   // the header row folds / opens the path
           if (!e.target.closest('.zt-h')) return;
-          if (ln.__io) ln.__io.disconnect();
+          if (ln.__io) ln.__io.disconnect(); ln.classList.remove('zw');
           var open = ln.classList.contains('zc'); pathOpen(ln, open);
           if (open) try { window.clarity && window.clarity('event', 'deliv_path_open'); } catch (x) { }
         });
@@ -265,7 +272,10 @@
       if (oe.previousElementSibling !== box) box.insertAdjacentElement('afterend', oe);   // sold out: right under the buttons, above #zalt
     }
   }
-  setInterval(run, 400); run();
+  // 2026-12-09: wait until React has finished hydrating the server HTML; adding our nodes before that made React throw
+  // #418/#423 («Script error.» in Clarity) and redraw the whole page on the phone (slower + the big jump ~12 s on slow phones)
+  function zAfterHyd(f){var t0=Date.now();(function w(){var r=document.getElementById('__next'),c=r&&r.firstElementChild;if(c&&Object.keys(c).some(function(k){return k.indexOf('__reactFiber')===0})||Date.now()-t0>25000)return setTimeout(f,0);setTimeout(w,40)})()}
+  zAfterHyd(function () { setInterval(run, 400); run(); });
 })();
 ;
 /* Zella: notes frame on the product page (owner 2026-11-25). One fixed-size card «مكونات البرفيوم» for every product,
@@ -338,7 +348,10 @@
     var more = rest.some(function (c) { return c.textContent.replace(/\s+/g, '').length > 20 || c.querySelector('img,iframe,video'); });
     return more ? hold[0] : null;
   }
-  setInterval(run, 500); run();
+  // 2026-12-09: wait until React has finished hydrating the server HTML; adding our nodes before that made React throw
+  // #418/#423 («Script error.» in Clarity) and redraw the whole page on the phone (slower + the big jump ~12 s on slow phones)
+  function zAfterHyd(f){var t0=Date.now();(function w(){var r=document.getElementById('__next'),c=r&&r.firstElementChild;if(c&&Object.keys(c).some(function(k){return k.indexOf('__reactFiber')===0})||Date.now()-t0>25000)return setTimeout(f,0);setTimeout(w,40)})()}
+  zAfterHyd(function () { setInterval(run, 500); run(); });
 })();
 ;
 /* Zella: calmer product page (owner, 2026-11-25). CSS only, no moves of theme nodes (the theme's React keeps them).
