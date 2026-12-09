@@ -347,6 +347,13 @@
         setTimeout(function () { if (z === 'orders' && window.zellaOrders) window.zellaOrders(); if (z === 'exchange' && window.zellaExchange) window.zellaExchange(); }, 250); });
     });
   }
+  // 2026-12-09 owner: tapping «Mini Collection» opened the page but the menu stayed open — unbox.js catches men/women/minisize
+  // links (capture + stopPropagation) before bogo.js's close handler. Close the menu first, on window capture.
+  window.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.zh-drawer a'); if (!a) return;
+    var d = document.querySelector('.zh-drawer'), o = document.querySelector('.zh-overlay');
+    if (d) d.classList.remove('on'); if (o) o.classList.remove('on');
+  }, true);
   new MutationObserver(fix).observe(document.body, { childList: true });
   fix();
 })();
