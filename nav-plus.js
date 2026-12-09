@@ -73,30 +73,7 @@
     }
   }
   setInterval(emojiEnd, 1000);
-  // 2026-12-01 (owner «السطر الرمادي»): phones: the grey line under the price (meta_description, 22 products have 4+ lines) pushed
-  // «اضغط هنا للشراء» under the bottom menu. It shows 2 lines (1 when the button still would not fit) + «… المزيد»; a tap opens it.
-  var GL = '.p_details_container p.text-sm[class*="778399"]';
-  var glc = document.createElement('style'); glc.id = 'znp-gl';
-  glc.textContent = '@media (max-width:767px){' + GL + '{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;position:relative}' +
-    GL + '.zgl1{-webkit-line-clamp:1;margin-top:8px!important;margin-bottom:10px!important}' + GL + '.zgl-open{display:block;-webkit-line-clamp:unset}' +
-    GL + '.zgl-more{cursor:pointer}' + GL + '.zgl-more:not(.zgl-open)::after{content:"… المزيد";position:absolute;left:0;bottom:0;padding-right:34px;background:linear-gradient(to right,#fff 62%,rgba(255,255,255,0));color:#0d9488;font-weight:700}}';
-  document.head.appendChild(glc);
-  function greyLine() {
-    if (!/^\/products\//.test(location.pathname) || innerWidth > 767) return;
-    var p = document.querySelector(GL); if (!p) return;
-    if (p.dataset.zglPath !== location.pathname) { p.dataset.zglPath = location.pathname; delete p.dataset.zglFit; p.classList.remove('zgl1', 'zgl-open', 'zgl-more'); }   // React may reuse the node on an in-site move
-    if (p.classList.contains('zgl-open')) return;
-    if (!p.dataset.zgl) {
-      p.dataset.zgl = '1';
-      p.addEventListener('click', function () { if (p.classList.contains('zgl-more')) { p.classList.add('zgl-open'); var c = window.clarity; if (typeof c === 'function') c('event', 'grey_more'); } });
-    }
-    if (!p.dataset.zglFit && scrollY < 5) {
-      var buy = [].find.call(document.querySelectorAll('.p_details_container button'), function (b) { return /اضغط هنا للشراء|اشتري الآن/.test(b.innerText); }), tabs = document.getElementById('tabs');
-      if (buy && tabs && buy.getBoundingClientRect().height) { p.dataset.zglFit = '1'; if (buy.getBoundingClientRect().bottom > tabs.getBoundingClientRect().top - 4) p.classList.add('zgl1'); }
-    }
-    p.classList.toggle('zgl-more', p.scrollHeight > p.clientHeight + 2);
-  }
-  setInterval(greyLine, 400);
+  // (2026-12-01 grey-line clamp «… المزيد» removed 2026-12-09: since 12-07 the line sits under the buttons, clamped by the Header CSS)
   tick(); colons(); setInterval(colons, 1000); setInterval(tick, 500);
 })();
 
@@ -120,53 +97,18 @@
   addEventListener('scroll', tick, { passive: true }); setInterval(tick, 300); tick();
 })();
 
-/* 2026-12-07 (owner «انشر»): phones, product pages: tighter gaps + rating next to the tag pill, so «اضغط هنا للشراء» is on the first screen (Brave 376x689: Intensely 718 -> 684) */
-(function () {
-  if (document.getElementById('zcmp-css')) return;
-  var R = '.p_details_container>div:first-child>div.relative';
-  var st = document.createElement('style'); st.id = 'zcmp-css';
-  st.textContent = '@media (max-width:767px){' +
-    R + '>div.gap-2\\.5{margin-top:8px!important}' +
-    R + '>div.mt-3{margin-top:8px!important}' +
-    R + '>p{margin-top:6px!important;margin-bottom:6px!important}' +
-    '.p_details_container>div.mt-5.flex.flex-col{margin-top:12px!important}' +
-    R + ':has(>a):has(>div.gap-2\\.5){display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}' +
-    R + ':has(>a):has(>div.gap-2\\.5)>a{order:1}' +
-    R + ':has(>a):has(>div.gap-2\\.5)>div.gap-2\\.5{order:2;margin-top:0!important}' +
-    R + ':has(>a):has(>div.gap-2\\.5)>div.items-start{order:3;flex-basis:100%;margin-top:4px}' +
-    R + ':has(>a):has(>div.gap-2\\.5)>div.mt-3,' + R + ':has(>a):has(>div.gap-2\\.5)>p{order:4;flex-basis:100%}' +
-    '}';
-  document.head.appendChild(st);
-})();
-
-/* 2026-12-07 (owner «انشر»): phones, product pages: BOTH buy buttons on the first screen (owner: like Tom Ford Tobacco Vanille) */
+/* 2026-12-07 (owner «انشر»): phones, product pages: tighter gaps + rating next to the tag pill, both buy buttons on the
+   first screen, the grey line under the buttons (2 lines, tap = full).
+   2026-12-09 (CLS): all of it is now CSS in the Header layout <style> (#zpdp0 rules), applied from the first paint; this
+   script used to move the grey line into its own #zgl2 under the buttons ~12 s after a slow-phone load, so the buttons
+   jumped ~130 px. Here only the tap that opens the line is left. */
 (function () {
   if (window.__zBoth) return; window.__zBoth = 1;
-  var R = '.p_details_container>div:first-child>div.relative';
-  var st = document.createElement('style'); st.id = 'zboth-css';
-  st.textContent = '@media (max-width:767px){' +
-    R + '>p.zgl-moved{display:none!important}' +
-    '.p_details_container{margin-top:8px!important}' +
-    '.p_details_container>div:first-child>div.mt-5.flex.flex-col{margin-top:12px!important}' +
-    '.p_details_container>div:first-child>div.mt-5.flex.flex-col>button{height:46px;padding-top:0;padding-bottom:0}' +
-    '#zgl2{font-size:14px;line-height:1.55;color:#778399;margin:10px 2px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}' +
-    '#zgl2.open{display:block;-webkit-line-clamp:unset}' +
-    '}';
-  document.head.appendChild(st);
-  function tick() {
-    if (innerWidth >= 768 || !/^\/products\//.test(location.pathname)) return;
-    var p = document.querySelector(R + '>p'), btns = document.querySelector('.p_details_container>div:first-child>div.mt-5.flex.flex-col');
-    var mine = document.getElementById('zgl2');
-    if (!p || !btns || !p.textContent.trim()) { if (mine) mine.remove(); return; }
-    var txt = p.textContent.replace(/…\s*المزيد\s*$/, '').trim();
-    p.classList.add('zgl-moved');
-    if (!mine) { mine = document.createElement('div'); mine.id = 'zgl2'; mine.onclick = function () { mine.classList.toggle('open'); }; }
-    if (mine.dataset.t !== txt) { mine.textContent = txt; mine.dataset.t = txt; mine.classList.remove('open'); }
-    // 2026-12-07: unbox.js #zub-pp (and offer-pick #zop under it) also want the spot right under the buttons; they moved each other
-    // every ~400 ms on Sauvage (owner's phone: video card + line kept jumping). The line now goes AFTER them.
-    var at = btns, nx = btns.nextElementSibling;
-    while (nx && (nx === mine || nx.id === 'zub-pp' || nx.id === 'zop')) { if (nx !== mine) at = nx; nx = nx.nextElementSibling; }
-    if (mine.previousElementSibling !== at) at.after(mine);
-  }
-  setInterval(tick, 400); tick();
+  var old = document.getElementById('zgl2'); if (old) old.remove();
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest && e.target.closest('.p_details_container>div:first-child>div.relative>p');
+    if (!p || innerWidth >= 768) return;
+    p.classList.toggle('zgl-open');
+    if (p.classList.contains('zgl-open')) try { window.clarity && window.clarity('event', 'grey_more'); } catch (x) { }
+  });
 })();
