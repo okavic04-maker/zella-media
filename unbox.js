@@ -292,8 +292,21 @@
   function go() { // start as soon as React has taken over the page (or at load), so its first render isn't disturbed
     if (gone) return;
     var m = document.querySelector('main');
-    if (document.readyState === 'complete' || (m && Object.keys(m).some(function (k) { return k.indexOf('__reactFiber') === 0; }))) { gone = 1; setTimeout(start, 30); }
+    // 2026-12-09: wait until React has FINISHED hydrating (the root element gets its fiber last); main got its fiber at the
+    // start, and a node added in between made React throw #418/#423 and redraw the whole page
+    var r0 = document.getElementById('__next'), c0 = r0 && r0.firstElementChild;
+    if ((document.readyState === 'complete' && Date.now() - T0 > 25000) || (c0 && Object.keys(c0).some(function (k) { return k.indexOf('__reactFiber') === 0; }))) { gone = 1; setTimeout(start, 30); }
     else setTimeout(go, 50);
   }
+  var T0 = Date.now();
+  // 2026-12-09 (CLS): the video card #zub-pp can only be added after React is done (~15-20 s on a slow phone); its place under
+  // the buy buttons is kept free from the start on pages that have a video, so nothing jumps when it comes in.
+  (function () {
+    var st = document.createElement('style'); st.id = 'zub-res';
+    st.textContent = '@media (max-width:767px){html.zvidpp .p_details_container>div:first-child>div.mt-5.flex.flex-col:not(:has(~#zub-pp)){margin-bottom:94px!important}}';
+    document.head.appendChild(st);
+    function upd() { var m = location.pathname.match(/^\/products\/([^\/?#]+)/), s = m && decodeURIComponent(m[1]); document.documentElement.classList.toggle('zvidpp', !!(s && VIDS.some(function (x) { return onPage(x, s); }))); }
+    upd(); setInterval(upd, 300);
+  })();
   go();
 })();
