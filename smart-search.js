@@ -127,7 +127,11 @@
     'باسيفيك': 'pacific', 'باسفيك': 'pacific', 'باسيفي': 'pacific', 'بينك': 'pink', 'دايموند': 'diamond', 'دايمون': 'diamond',
     'خمر': 'khamrah', 'قصه': 'gissah', 'جيسه': 'gissah', 'لافيرن': 'laverne', 'لافيرين': 'laverne', 'بكرا': 'baccarat', 'بكارات': 'baccarat',
     'امير العرب': 'ameerat al arab', 'اميره العرب': 'ameerat al arab', 'امير': 'ameerat', 'اميره': 'ameerat',
-    'ناين بي ام': '9pm', 'ناين اوت': '9pm night out', 'نايت اوت': 'night out', 'ناين': '9'
+    'ناين بي ام': '9pm', 'ناين اوت': '9pm night out', 'نايت اوت': 'night out', 'ناين': '9',
+    // from empty searches (Clarity, weekly review 2026-12-12)
+    'كيالي': 'kayali', 'بولغاري': 'bvlgari', 'بلغاري': 'bvlgari', 'بولقاري': 'bvlgari', 'فلانتينو': 'valentino', 'فالانتينو': 'valentino',
+    'كارتير': 'cartier', 'كارتييه': 'cartier', 'كارتيه': 'cartier', 'سبايس بومب': 'spicebomb', 'سبايسبومب': 'spicebomb',
+    'سترونج': 'stronger', 'ويز': 'with', 'سجنتشار': 'signature', 'سجنتشر': 'signature', 'سيجنتشر': 'signature', 'سيجنيتشر': 'signature', 'فريزاتشي': 'versace'
   };
   var AR_KEYS = Object.keys(AR).sort(function (a, b) { return b.length - a.length; });
 
@@ -140,7 +144,10 @@
     azar: 'azzaro', azaro: 'azzaro', azzaro: 'azzaro', insence: 'incense', insense: 'incense', insenc: 'incense', dukhoon: 'dkhoon', dakhoon: 'dkhoon',
     // weekly review 2026-12-05
     suvag: 'sauvage', suvage: 'sauvage', sovaj: 'sauvage', tomford: 'tom ford', tomfor: 'tom ford', tomfo: 'tom ford',
-    pual: 'paul', pacora: 'paco', pacorabanne: 'paco rabanne', lv: 'louis vuitton'
+    pual: 'paul', pacora: 'paco', pacorabanne: 'paco rabanne', lv: 'louis vuitton',
+    // weekly review 2026-12-12
+    dekhon: 'dkhoon', dekhoon: 'dkhoon', dokhon: 'dkhoon', arogat: 'arrogate', arogate: 'arrogate', arrogat: 'arrogate',
+    gentell: 'gentleman', gentelll: 'gentleman', gentlman: 'gentleman', saint: 'ysl', laurent: 'ysl', loran: 'ysl', spicebom: 'spicebomb'
   };
 
   // line word(s) -> brand word(s) added to that product's search words
