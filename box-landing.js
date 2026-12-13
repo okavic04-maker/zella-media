@@ -38,6 +38,32 @@
   tick(); setInterval(tick, 400);
 })();
 
+/* /thanks after a box-landing order: a card with the box, the chosen gift and «الهدية في الأوردر» (sessionStorage zbx-gift). */
+(function () {
+  if (!/^\/thanks/.test(location.pathname) || window.__zbxThx) return; window.__zbxThx = 1;
+  var g; try { g = JSON.parse(sessionStorage.getItem('zbx-gift') || 'null'); } catch (e) {}
+  if (!g || !g.n || !g.at || Date.now() - g.at > 2 * 3600e3) return;
+  var css = document.createElement('style'); css.id = 'zbx-thx-css';
+  css.textContent = '#zbx-thx{direction:rtl;font-family:Almarai,system-ui,sans-serif;max-width:420px;margin:12px auto 4px;background:#fff;border:1px solid #f0e6db;border-radius:16px;padding:12px;box-shadow:0 2px 12px rgba(120,80,40,.06);text-align:right}' +
+    '#zbx-thx h4{margin:0 0 8px;font-size:15px;color:#0f766e}#zbx-thx .im{display:flex;gap:6px;margin-bottom:8px}#zbx-thx .im img{width:33%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;opacity:0;animation:zbxIn .4s ease forwards}' +
+    '#zbx-thx .im img:nth-child(2){animation-delay:.1s}#zbx-thx .im img:nth-child(3){animation-delay:.2s}@keyframes zbxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+    '#zbx-thx .ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;padding:6px 0;border-top:1px solid #f0e6db}#zbx-thx .ln em{font-style:normal;font-size:11px;color:#0f766e;background:#ecfdf8;border-radius:10px;padding:2px 8px;white-space:nowrap}#zbx-thx .ln.g em{color:#c2410c;background:#fff4ea}' +
+    '@media (prefers-reduced-motion:reduce){#zbx-thx .im img{animation:none;opacity:1}}';
+  document.head.appendChild(css);
+  function put() {
+    if (document.getElementById('zbx-thx')) return true;
+    var box = document.querySelector('.thanks_content'); if (!box) return false;
+    var c = document.createElement('div'); c.id = 'zbx-thx';
+    c.innerHTML = '<h4>بوكس الفيديو جاهز للتجهيز ✓</h4><div class="im"><img src="https://files.easy-orders.net/1797003579849906492.webp" alt=""><img src="https://files.easy-orders.net/1796502651731427047.webp" alt="">' + (g.t ? '<img src="' + g.t + '" alt="">' : '') + '</div>' +
+      '<div class="ln"><span>سوفاج أو دو بارفان</span><em>كبير 100 مل</em></div><div class="ln"><span>هاج سنت</span><em>كبير 100 مل</em></div><div class="ln g"><span>' + g.n + '</span><em>صغير 30 مل · هدية 🎁</em></div>';
+    var te = document.getElementById('zmp-te');
+    if (te && te.parentNode === box) box.insertBefore(c, te); else box.appendChild(c);
+    try { window.clarity && clarity('event', 'lp_thanks'); } catch (e) {}
+    return true;
+  }
+  var n = 0, iv = setInterval(function () { if (put() || ++n > 40) clearInterval(iv); }, 250);
+})();
+
 /* Zella — TikTok video box landing (/products/box-video). Built from preview/box-2026-12-13/view2.html by build-live.py; edit the preview, rebuild.
    Takes over the hidden product page box-video: the theme page is hidden (html.zboxlp, set early by the header line) and #zbx is drawn on <body>.
    Order hand-off: box product -> guest cart, form -> sessionStorage znudge-form (offer-nudge restoreForm fills /checkout), gift at the end of the address. */
@@ -194,6 +220,9 @@ function openDt(k){var d=DT[k];
 document.addEventListener('click',function(e){var c=e.target.closest('[data-d]');if(c){e.preventDefault();openDt(c.dataset.d)}});
 $('#dty').onclick=function(){$('#dt').classList.remove('open')};
 $('#dt').onclick=function(e){if(e.target==this)this.classList.remove('open')};
+/* which ad / video brought the visitor: ?v=<name> (or utm_content / utm_campaign) -> Clarity tag lp_ad, kept for the visit */
+var AD=(function(){var q=new URLSearchParams(location.search),v=q.get('v')||q.get('utm_content')||q.get('utm_campaign')||'';try{if(v)sessionStorage.setItem('zbx-ad',v);else v=sessionStorage.getItem('zbx-ad')||''}catch(e){}return v.slice(0,40)})();
+try{window.clarity&&AD&&clarity('set','lp_ad',AD)}catch(e){}
 function ev(n){try{window.clarity&&clarity('event',n)}catch(e){}}
 function renderM(){var q=nz($('#q').value);$('#mg').innerHTML=M.filter(function(m){return (!q||nz(m[1]).indexOf(q)>=0||nz(m[5]).indexOf(q)>=0)&&(!flt||m[4]==flt||(flt!='u'&&m[4]=='u'))}).map(function(m){var s=pick.some(function(p){return p&&p[0]==m[0]});var o=isOut(m),o2=!o&&NG>1&&pick[1-cur]&&pick[1-cur][0]==m[0];return '<div class="mc home_grid_section_card'+(s?' sel':'')+(o?' out':'')+(o2?' dup':'')+'" data-s="'+m[0]+'"><div class="pic"><img class="t" loading="lazy" decoding="async" src="'+bot(m)+'">'+(o?'<span class="oo">خلصت دلوقتي</span>':'')+'</div><div class="mn">'+m[5]+'</div><div class="pp">صغير 30 مل</div>'+(NT[m[0]]?'<div class="nt3">'+NT[m[0]]+'</div>':'')+'</div>'}).join('')}
 $('#q').oninput=renderM;
@@ -238,7 +267,7 @@ function namesOf(items){if(!LIVE)return Promise.resolve(items.map(function(x){re
 var ocDecided=false;
 function goCheckout(){var f=v(),gifts=pick.map(function(p){return p[5]}).join(' + '),addr=f.av+' | '+(NG==1?'الهدية':'الهدايا')+': '+gifts;
   var o={'shipping-name':f.nv,'shipping-tel':f.pv,'shipping-region':GOVID[f.gv]||'','shipping-address':addr,'zckf-ta':addr};
-  try{sessionStorage.setItem('zck-back','1');sessionStorage.setItem('znudge-form',JSON.stringify(o));sessionStorage.setItem('zbx-gift',JSON.stringify({n:gifts,t:pick[0]?img(pick[0][3]):''}))}catch(e){}
+  try{sessionStorage.setItem('zck-back','1');sessionStorage.setItem('znudge-form',JSON.stringify(o));sessionStorage.setItem('zbx-gift',JSON.stringify({n:gifts,t:pick[0]?img(pick[0][3]):'',at:Date.now(),ad:AD}))}catch(e){}
   ev('lp_checkout_go');if(!LIVE){$('#oc').classList.remove('open');thx();$('#cf').classList.remove('open');$('#dn').classList.add('open');done=true;return}
   location.href='/checkout'}
 function orderFail(){var b=$('#cfy');b.disabled=false;b.textContent='أيوه، اطلب';toastCf('حصلت مشكلة في النت، دوس «أيوه، اطلب» تاني 🙏');ev('lp_order_fail')}
