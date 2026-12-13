@@ -116,8 +116,8 @@
       '<div class="h"><span>' + ic(DROP, 22) + '</span><b>التانية</b><small>خصم 50%</small><em>عند شراء قطعتين</em></div><i class="o"><u>أو</u></i>' +
       '<div class="g"><span>' + ic(GIFT, 22) + '</span><b>التالتة</b><small>مجاناً</small><em>عند شراء 3 قطع</em></div></div>';
   }
-  function miniLine() { return '<div class="zof-m"><b>ميني سايز هدية علي عرض العيلة 🎁</b><span>مع كل 3 قطع من العرض، ضيف أي ميني (ماعدا اللي بـ 350) وهتبقى مجاناً.</span></div>'; }
-  function miniBody() { return '<div class="zof-m"><b>الميني دي ممكن تبقى هدية 🎁</b><span>اشتري 3 برفيومز من عرض العيلة (اشتري 2 وخد 1، رجالي وحريمي) وضيف الميني دي، هتبقى مجاناً.</span><a href="/collections/men?sort=created_at%2Cdesc">رجالي</a><a href="/collections/women?sort=created_at%2Cdesc">حريمي</a></div>'; }
+  function miniLine() { return '<div class="zof-m"><b>ميني سايز هدية علي عرض العيلة 🎁</b><span>مع كل 3 قطع من العرض، ضيف أي ميني (ماعدا اللي بـ 350) وهتبقى مجاناً. ولو ضفت أكتر من ميني، الأرخص فيهم هي الهدية.</span></div>'; }
+  function miniBody() { return '<div class="zof-m"><b>الميني دي ممكن تبقى هدية 🎁</b><span>اشتري 3 برفيومز من عرض العيلة (اشتري 2 وخد 1، رجالي وحريمي) وضيف الميني دي، هتبقى مجاناً. ولو ضفت أكتر من ميني، الأرخص فيهم هي الهدية.</span><a href="/collections/men?sort=created_at%2Cdesc">رجالي</a><a href="/collections/women?sort=created_at%2Cdesc">حريمي</a></div>'; }
   function inHTML(name, date, bogo, mini) {
     return row(0, TRUCK, 'الشحن والتوصيل', one(CAL, 'التوصيل خلال 3 أيام عمل كحد أقصى', 'يتواصل معك المندوب قبل الوصول.', 'التوصيل المتوقع: ' + date.s)) +
       row(1, HAND, 'الدفع عند الاستلام', one(HAND, 'الدفع نقداً عند الاستلام', 'بدون أي دفع إلكتروني مسبق.', 'يمكنك معاينة المنتج قبل الدفع')) +
