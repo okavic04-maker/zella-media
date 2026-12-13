@@ -835,9 +835,11 @@
   setInterval(function () { var u = location.pathname + location.search; if (u !== lastUrl) { lastUrl = u; closeDD(); } }, 300);
 
   // /search?q= page with no results
-  var pageQ = '';
+  var pageQ = '', hidGrid = null;
   function searchPage() {
     var old = document.getElementById('zss-page');
+    // give the theme list back when our box is gone or belongs to another search
+    if (hidGrid && (!old || !old.isConnected || location.pathname !== '/search' || old.dataset.q !== (new URLSearchParams(location.search).get('q') || '').trim())) { hidGrid.style.display = ''; hidGrid = null; }
     if (location.pathname !== '/search') { if (old) old.remove(); return; }
     var raw = (new URLSearchParams(location.search).get('q') || '').trim();
     var main = document.querySelector('main');
@@ -854,6 +856,12 @@
         var list = a[0], res = searchAll(list, raw, special ? 8 : 6, a[1]);
         if (res.scent && res.length < 24) { var sq = scentQuery(raw, list); if (sq && !sq.rest.length) res = scentSearch(list, raw, sq.gs, a[1], 24); }
         if (!themeHas) clarity(res.length ? 'search_none' : 'search_empty', 'search_none', raw);
+        // 2026-12-13: on a slow phone the theme empties its grid for a moment while it redraws, and this box
+        // (674 px) was added above the results, then removed 0.1 s later (CLS 1.2). For ordinary words it now
+        // shows only when the theme itself says «لم يتم العثور» and has no product cards right now.
+        if (!special && (main.querySelector('a[href^="/products/"]:not(.zss-r)') || !Array.prototype.some.call(main.querySelectorAll('p,span,div,h2,h3'), function (e) {
+          return e.children.length === 0 && /لم يتم العثور/.test(e.textContent);
+        }))) { pageQ = ''; return; }
         var best = res.length ? '' : bestHTML();
         if (!res.length && !best) return;
         var p = document.getElementById('zss-page') || document.createElement('div');
@@ -867,7 +875,14 @@
           })[0];
           var blk = empty;
           while (blk && blk.parentElement && blk.parentElement !== main && blk.parentElement.children.length < 3) blk = blk.parentElement;
-          if (blk && blk.parentElement) { blk.parentElement.insertBefore(p, blk); blk.style.display = 'none'; } else main.prepend(p);
+          var tl = main.querySelector('a[href^="/products/"]:not(.zss-r)'), grid = null;
+          if (!blk && tl && res.length) {   // 2026-12-13: theme list shown (e.g. Arabic bundle offers for «ديور»): our box takes ITS place instead of pushing it down (CLS 0.63)
+            grid = tl; while (grid.parentElement && grid.parentElement !== main && !grid.parentElement.querySelector(':scope > [data-search="container"]')) grid = grid.parentElement;
+            if (!grid.parentElement || !grid.parentElement.querySelector(':scope > [data-search="container"]')) grid = null;
+          }
+          if (blk && blk.parentElement) { blk.parentElement.insertBefore(p, blk); blk.style.display = 'none'; }
+          else if (grid) { grid.parentElement.insertBefore(p, grid); grid.style.display = 'none'; hidGrid = grid; }
+          else main.prepend(p);
         }
       });
     }, 1500);
