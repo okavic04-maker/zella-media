@@ -35,7 +35,11 @@
   var C26b97fe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@26b97fea65beb59af6c0ad2c7ebd0a23efd22e3e/bottles/';
   var C7976f57 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@7976f57301090ebe5931f7402180a5e3bd5c6895/bottles/';
   var C0cb4be0 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@0cb4be0756c86439a7ac36e21c000baa6bfb8330/bottles/';
+  var C76438de = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@76438dec9fc6f71a42de8e94e36021114b1a45c7/bottles/';
   var B = {
+    "laFolie": { id: '1797175341082403009', b: C76438de + 'laFolie-bottle.webp', bg: C76438de + 'laFolie-bg.webp', s: C76438de + 'laFolie-bottle-s.webp', x: 240 / 1080, y: 456 / 1080, w: 600 / 1080, h: 350 / 1080 },
+    "olypmeaparfum": { id: '1797175354539832606', b: C76438de + 'olypmeaparfum-bottle.webp', bg: C76438de + 'olypmeaparfum-bg.webp', s: C76438de + 'olypmeaparfum-bottle-s.webp', x: 240 / 1080, y: 424 / 1080, w: 600 / 1080, h: 382 / 1080 },
+    "Decadence": { id: '1797175368588381698', b: C76438de + 'Decadence-bottle.webp', bg: C76438de + 'Decadence-bg.webp', s: C76438de + 'Decadence-bottle-s.webp', x: 250 / 1080, y: 382 / 1080, w: 608 / 1080, h: 304 / 1080 },
     "noirmini": { id: '1797156095216252194', b: C0cb4be0 + 'noirmini-bottle.webp', bg: C0cb4be0 + 'noirmini-bg.webp', s: C0cb4be0 + 'noirmini-bottle-s.webp', x: 352 / 1080, y: 176 / 1080, w: 377 / 1080, h: 630 / 1080 },
     "sat1": { id: '1797156108638879876', b: C0cb4be0 + 'sat1-bottle.webp', bg: C0cb4be0 + 'sat1-bg.webp', s: C0cb4be0 + 'sat1-bottle-s.webp', x: 426 / 1080, y: 176 / 1080, w: 228 / 1080, h: 630 / 1080 },
     "BadBoy": { id: '1797152950438978858', b: C7976f57 + 'BadBoy-bottle.webp', bg: C7976f57 + 'BadBoy-bg.webp', s: C7976f57 + 'BadBoy-bottle-s.webp', x: 240 / 1080, y: 222 / 1080, w: 600 / 1080, h: 584 / 1080 },
@@ -190,14 +194,12 @@
     "tob50": { id: '1796615618242695264', b: C708e128 + 'tob50-bottle.webp', bg: C708e128 + 'tob50-bg.webp', s: C708e128 + 'tob50-bottle-s.webp', x: 310 / 1080, y: 176 / 1080, w: 460 / 1080, h: 630 / 1080 },
     "mRoyal": { id: '1796615631661050988', b: C708e128 + 'mRoyal-bottle.webp', bg: C708e128 + 'mRoyal-bg.webp', s: C708e128 + 'mRoyal-bottle-s.webp', x: 286 / 1080, y: 176 / 1080, w: 509 / 1080, h: 630 / 1080 },
     "Prick": { id: '1796615753905764436', b: C708e128 + 'Prick-bottle.webp', bg: C708e128 + 'Prick-bg.webp', s: C708e128 + 'Prick-bottle-s.webp', x: 240 / 1080, y: 219 / 1080, w: 600 / 1080, h: 587 / 1080 },
-    "olypmeaparfum": { id: '1796615794020007266', b: C708e128 + 'olypmeaparfum-bottle.webp', bg: C708e128 + 'olypmeaparfum-bg.webp', s: C708e128 + 'olypmeaparfum-bottle-s.webp', x: 240 / 1080, y: 424 / 1080, w: 600 / 1080, h: 382 / 1080 },
     "Oriana": { id: '1796615808346726276', b: C708e128 + 'Oriana-bottle.webp', bg: C708e128 + 'Oriana-bg.webp', s: C708e128 + 'Oriana-bottle-s.webp', x: 240 / 1080, y: 185 / 1080, w: 600 / 1080, h: 621 / 1080 },
     "AlienMugler": { id: '1796615821711955935', b: C708e128 + 'AlienMugler-bottle.webp', bg: C708e128 + 'AlienMugler-bg.webp', s: C708e128 + 'AlienMugler-bottle-s.webp', x: 241 / 1080, y: 176 / 1080, w: 598 / 1080, h: 630 / 1080 },
     "mill": { id: '1796615861898296757', b: C708e128 + 'mill-bottle.webp', bg: C708e128 + 'mill-bg.webp', s: C708e128 + 'mill-bottle-s.webp', x: 271 / 1080, y: 176 / 1080, w: 538 / 1080, h: 630 / 1080 },
     "Editionxmas": { id: '1796594645592869659', b: C70a1fd1 + 'Editionxmas-bottle.webp', bg: C70a1fd1 + 'Editionxmas-bg.webp', s: C70a1fd1 + 'Editionxmas-bottle-s.webp', x: 240 / 1080, y: 177 / 1080, w: 600 / 1080, h: 629 / 1080 },
     "dgRose": { id: '1796584805858874503', b: C18e02b8 + 'dgRose-bottle.webp', bg: C18e02b8 + 'dgRose-bg.webp', s: C18e02b8 + 'dgRose-bottle-s.webp', x: 240 / 1080, y: 532 / 1080, w: 600 / 1080, h: 274 / 1080 },
     "the1women": { id: '1796584225918096708', b: Cc6d94a1 + 'the1women-bottle.webp', bg: Cc6d94a1 + 'the1women-bg.webp', s: Cc6d94a1 + 'the1women-bottle-s.webp', x: 241 / 1080, y: 510 / 1080, w: 599 / 1080, h: 296 / 1080 },
-    "Decadence": { id: '1796584239694105252', b: Cc6d94a1 + 'Decadence-bottle.webp', bg: Cc6d94a1 + 'Decadence-bg.webp', s: Cc6d94a1 + 'Decadence-bottle-s.webp', x: 250 / 1080, y: 382 / 1080, w: 608 / 1080, h: 304 / 1080 },
     "olympeahigh": { id: '1796568823131222697', b: C01f45e9 + 'olympeahigh-bottle.webp', bg: C01f45e9 + 'olympeahigh-bg.webp', s: C01f45e9 + 'olympeahigh-bottle-s.webp', x: 240 / 1080, y: 351 / 1080, w: 600 / 1080, h: 455 / 1080 },
     "siblack1": { id: '1796568836620570292', b: C01f45e9 + 'siblack1-bottle.webp', bg: C01f45e9 + 'siblack1-bg.webp', s: C01f45e9 + 'siblack1-bottle-s.webp', x: 260 / 1080, y: 176 / 1080, w: 560 / 1080, h: 630 / 1080 },
     "Absolujpg": { id: '1796568850189836497', b: C01f45e9 + 'Absolujpg-bottle.webp', bg: C01f45e9 + 'Absolujpg-bg.webp', s: C01f45e9 + 'Absolujpg-bottle-s.webp', x: 399 / 1080, y: 176 / 1080, w: 282 / 1080, h: 630 / 1080 },
@@ -400,7 +402,6 @@
     "Burberry": { id: '1796531943583085103', b: C0dbff3b + 'Burberry-bottle.webp', bg: C0dbff3b + 'Burberry-bg.webp', s: C0dbff3b + 'Burberry-bottle-s.webp', x: 240 / 1080, y: 429 / 1080, w: 600 / 1080, h: 377 / 1080 },
     "adore": { id: '1796531957117122090', b: C0dbff3b + 'adore-bottle.webp', bg: C0dbff3b + 'adore-bg.webp', s: C0dbff3b + 'adore-bottle-s.webp', x: 340 / 1080, y: 176 / 1080, w: 400 / 1080, h: 630 / 1080 },
     "Invictus0": { id: '1796531970633008604', b: C0dbff3b + 'Invictus0-bottle.webp', bg: C0dbff3b + 'Invictus0-bg.webp', s: C0dbff3b + 'Invictus0-bottle-s.webp', x: 359 / 1080, y: 272 / 1080, w: 363 / 1080, h: 534 / 1080 },
-    "laFolie": { id: '1796532027121392794', b: C0dbff3b + 'laFolie-bottle.webp', bg: C0dbff3b + 'laFolie-bg.webp', s: C0dbff3b + 'laFolie-bottle-s.webp', x: 240 / 1080, y: 458 / 1080, w: 600 / 1080, h: 348 / 1080 },
     "Gardenia": { id: '1796532040848664797', b: C0dbff3b + 'Gardenia-bottle.webp', bg: C0dbff3b + 'Gardenia-bg.webp', s: C0dbff3b + 'Gardenia-bottle-s.webp', x: 247 / 1080, y: 176 / 1080, w: 586 / 1080, h: 630 / 1080 },
     "Phantom": { id: '1796532054336891663', b: C0dbff3b + 'Phantom-bottle.webp', bg: C0dbff3b + 'Phantom-bg.webp', s: C0dbff3b + 'Phantom-bottle-s.webp', x: 240 / 1080, y: 322 / 1080, w: 600 / 1080, h: 484 / 1080 },
     "Acqua0": { id: '1796532068068358053', b: C0dbff3b + 'Acqua0-bottle.webp', bg: C0dbff3b + 'Acqua0-bg.webp', s: C0dbff3b + 'Acqua0-bottle-s.webp', x: 421 / 1080, y: 354 / 1080, w: 238 / 1080, h: 452 / 1080 },
