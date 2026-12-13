@@ -215,6 +215,8 @@ $('#nm').addEventListener('keydown',function(e){if(e.key=='Enter'){e.preventDefa
 $('#ph').addEventListener('keydown',function(e){if(e.key=='Enter'){e.preventDefault();if(!$('#gv').value)$('#gvb').click();else $('#ad').focus()}});
 $('#ad').addEventListener('keydown',function(e){if(e.key=='Enter'){e.preventDefault();this.blur()}});
 document.addEventListener('focusin',function(e){if(e.target.matches&&e.target.matches('#zbx input:not([type=hidden]),#zbx textarea,input#nm,input#ph,textarea#ad'))document.documentElement.classList.add('zbx-typ')});document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName))document.documentElement.classList.remove('zbx-typ')},150)});
+/* Android Back closes the keyboard but keeps the field focused: bring the bars back when the keyboard is gone */
+var kbSeen=false;if(window.visualViewport)visualViewport.addEventListener('resize',function(){var open=visualViewport.height<innerHeight*0.8;if(open){kbSeen=true;return}if(kbSeen&&document.documentElement.classList.contains('zbx-typ')){kbSeen=false;document.documentElement.classList.remove('zbx-typ');var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))ae.blur()}});
 $('#ad').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight+2,120)+'px'});
 document.addEventListener('click',function(e){if(e.target.closest('#sum1 button')){open1=true;draw();$('#s1').scrollIntoView({behavior:'smooth',block:'start'})}});
 ['#nm','#ph','#ad'].forEach(function(s){$(s).addEventListener('input',draw);$(s).addEventListener('change',draw)});
