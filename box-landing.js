@@ -45,7 +45,7 @@
   if (!g || !g.n || !g.at || Date.now() - g.at > 2 * 3600e3) return;
   var css = document.createElement('style'); css.id = 'zbx-thx-css';
   css.textContent = '#zbx-thx{direction:rtl;font-family:Almarai,system-ui,sans-serif;max-width:420px;margin:12px auto 4px;background:#fff;border:1px solid #f0e6db;border-radius:16px;padding:12px;box-shadow:0 2px 12px rgba(120,80,40,.06);text-align:right}' +
-    '#zbx-thx h4{margin:0 0 8px;font-size:15px;color:#0f766e}#zbx-thx .im{display:flex;gap:6px;margin-bottom:8px}#zbx-thx .im img{width:33%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;opacity:0;animation:zbxIn .4s ease forwards}' +
+    '#zbx-thx h4{margin:0 0 2px;font-size:16px!important;font-size:15px;color:#0f766e}#zbx-thx .sb{margin:0 0 10px;font-size:12.5px;color:#7a7066}#zbx-thx .im{display:flex;gap:6px;margin-bottom:8px}#zbx-thx .im img{width:33%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;opacity:0;animation:zbxIn .4s ease forwards}' +
     '#zbx-thx .im img:nth-child(2){animation-delay:.1s}#zbx-thx .im img:nth-child(3){animation-delay:.2s}@keyframes zbxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
     '#zbx-thx .ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;padding:6px 0;border-top:1px solid #f0e6db}#zbx-thx .ln em{font-style:normal;font-size:11px;color:#0f766e;background:#ecfdf8;border-radius:10px;padding:2px 8px;white-space:nowrap}#zbx-thx .ln.g em{color:#c2410c;background:#fff4ea}' +
     '@media (prefers-reduced-motion:reduce){#zbx-thx .im img{animation:none;opacity:1}}';
@@ -54,7 +54,7 @@
     if (document.getElementById('zbx-thx')) return true;
     var box = document.querySelector('.thanks_content'); if (!box) return false;
     var c = document.createElement('div'); c.id = 'zbx-thx';
-    c.innerHTML = '<h4>بوكس الفيديو جاهز للتجهيز ✓</h4><div class="im"><img src="https://files.easy-orders.net/1797003579849906492.webp" alt=""><img src="https://files.easy-orders.net/1796502651731427047.webp" alt="">' + (g.t ? '<img src="' + g.t + '" alt="">' : '') + '</div>' +
+    c.innerHTML = '<h4>بوكسك اتحجز باسمك ✓</h4><p class="sb">هنغلّفه بعناية ويوصلك لحد باب البيت 🎁</p><div class="im"><img src="https://files.easy-orders.net/1797003579849906492.webp" alt=""><img src="https://files.easy-orders.net/1796502651731427047.webp" alt="">' + (g.t ? '<img src="' + g.t + '" alt="">' : '') + '</div>' +
       '<div class="ln"><span>سوفاج أو دو بارفان</span><em>كبير 100 مل</em></div><div class="ln"><span>هاج سنت</span><em>كبير 100 مل</em></div><div class="ln g"><span>' + g.n + '</span><em>صغير 30 مل · هدية 🎁</em></div>';
     var te = document.getElementById('zmp-te');
     if (te && te.parentNode === box) box.insertBefore(c, te); else box.appendChild(c);
