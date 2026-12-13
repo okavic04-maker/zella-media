@@ -33,6 +33,14 @@
     '[data-cart="panel-inner"] li.cart-item{padding-top:12px!important;padding-bottom:12px!important}' +
     '[data-cart="panel-inner"]>div:first-child{padding-top:14px!important}' +
     '#zella-bogo-bar .zb-msg .zb-ok{display:none!important}' +
+    '.zb-tag-gift{display:inline-block;background:#dcfce7;color:#15803d;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px}' +
+    '.zb-tag-mini{display:inline-block;background:#fff7ed;color:#c2410c;font-weight:700;font-size:11.5px;padding:2px 8px;border-radius:999px}' +
+    /* 2026-12-13 mini gift line in the offer bar (bogo.js .zb-mini) */
+    '#zella-bogo-bar .zb-mini{font-size:12px;font-weight:700;color:#c2410c;margin-top:4px;line-height:1.5}' +
+    '#zella-bogo-bar .zb-mini-ok{color:#15803d}' +
+    '#zella-bogo-bar .zb-mini-need{background:#fff7ed;border:1px dashed #fb923c;border-radius:10px;padding:5px 8px;color:#9a3412}' +
+    '#zella-bogo-bar .zb-mini small{display:block;font-size:11px;font-weight:600;color:#78716c;margin-top:1px}' +
+    '#zella-bogo-bar .zb-mini a{color:#f97316;text-decoration:underline;font-weight:800}' +
     '@media (prefers-reduced-motion:reduce){.zcap-pop{animation:none}}';
   document.head.appendChild(css);
 
@@ -55,12 +63,13 @@
       if (cls === 'zb-tag-free') { var m = t.match(/^(\d+) من (\d+) مجاناً$/); want = (m && m[1] === m[2] ? (m[1] === '2' ? 'الاتنين' : 'الـ' + m[1]) + ' مجاناً' : t) + ' 🎁'; }
       else if (cls === 'zb-tag-offer') want = anyFree ? 'في العرض ✓' : t + ' 🏷️';
       else if (cls === 'zb-tag-half') want = t + ' 🏷️';
+      else if (cls === 'zb-tag-gift' || cls === 'zb-tag-mini') want = t + ' 🎁';
       else want = t;
       var mine = tag.nextElementSibling && tag.nextElementSibling.classList.contains('zcap-t') ? tag.nextElementSibling : null;
       if (!mine) { mine = document.createElement('div'); mine.className = 'zb-tag zcap-t'; tag.insertAdjacentElement('afterend', mine); }
       var html = '<span class="' + cls + '">' + want + '</span>';
       if (mine.innerHTML !== html) {
-        var pop = cls === 'zb-tag-free' && mine.dataset.c !== 'zb-tag-free' && !RM;
+        var pop = (cls === 'zb-tag-free' || cls === 'zb-tag-gift') && mine.dataset.c !== 'zb-tag-free' && !RM;
         mine.innerHTML = html; mine.dataset.c = cls;
         if (pop) mine.firstChild.classList.add('zcap-pop');
       }
