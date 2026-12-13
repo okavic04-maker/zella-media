@@ -1,3 +1,43 @@
+/* checkout part of box-landing: show the chosen gift next to the box and say «3 عطور» instead of «قطعة واحدة».
+   Data from sessionStorage zbx-gift {n: Arabic name, t: thumb url} written by the landing right before /checkout. */
+(function () {
+  if (!/^\/checkout/.test(location.pathname) || window.__zbxCk) return; window.__zbxCk = 1;
+  var g; try { g = JSON.parse(sessionStorage.getItem('zbx-gift') || 'null'); } catch (e) {}
+  if (!g || !g.n) return;
+  var css = document.createElement('style'); css.id = 'zbx-ck-css';
+  css.textContent = '.zbx-gb{position:absolute;left:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3;background:#fff}' +
+    '.zbx-gl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:700;color:#0f766e}.zbx-gl img{width:26px;height:26px;border-radius:8px;object-fit:cover}.zbx-cnt{font-size:0!important}.zbx-cnt::before{content:attr(data-zt);font-size:12px}.zbx-gl em{font-style:normal;background:#fff4ea;color:#c2410c;border-radius:8px;padding:1px 6px;font-size:11px}';
+  document.head.appendChild(css);
+  function boxImgs() {
+    return [].filter.call(document.querySelectorAll('img'), function (i) {
+      var a = i.closest('a'); return (a && /\/products\/box-video/.test(a.getAttribute('href') || '')) || /1797161223859105934/.test(i.src);
+    });
+  }
+  function tick() {
+    var imgs = boxImgs(); if (!imgs.length) return;
+    imgs.forEach(function (i) {
+      var host = i.closest('a,span.absolute') || i.parentElement; if (host.querySelector('.zbx-gb')) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.style.overflow = 'visible';
+      var b = new Image(); b.className = 'zbx-gb'; b.src = g.t; b.alt = ''; host.appendChild(b);
+    });
+    [].forEach.call(document.querySelectorAll('li.checkout_cart_item'), function (li) {
+      if (!li.querySelector('a[href*="/products/box-video"]') || li.querySelector('.zbx-gl')) return;
+      var name = li.querySelector('h3,h4,p,a+div') || li; var d = document.createElement('div'); d.className = 'zbx-gl';
+      d.innerHTML = '<img src="' + g.t + '" alt=""><span>الهدية: ' + g.n + '</span><em>30 مل 🎁</em>';
+      (li.querySelector('a+div') || li).appendChild(d);
+    });
+    var onlyBox = document.querySelectorAll('li.checkout_cart_item').length <= 2 && imgs.length; // mobile + desktop list
+    /* checkout-clear rewrites this line all the time, so the new words are shown by CSS (::before) and the real text is kept */
+    [].forEach.call(document.querySelectorAll('span'), function (s) {
+      if (s.children.length || !onlyBox) return;
+      if (/^قطعة واحدة/.test(s.textContent)) { var t = s.textContent.replace(/^قطعة واحدة/, '3 عطور (2 كبار + هدية)'); if (s.dataset.zt !== t) s.dataset.zt = t; s.classList.add('zbx-cnt'); }
+      else if (s.classList.contains('zbx-cnt')) s.classList.remove('zbx-cnt');
+    });
+  }
+  tick(); setInterval(tick, 400);
+})();
+
 /* Zella — TikTok video box landing (/products/box-video). Built from preview/box-2026-12-13/view2.html by build-live.py; edit the preview, rebuild.
    Takes over the hidden product page box-video: the theme page is hidden (html.zboxlp, set early by the header line) and #zbx is drawn on <body>.
    Order hand-off: box product -> guest cart, form -> sessionStorage znudge-form (offer-nudge restoreForm fills /checkout), gift at the end of the address. */
@@ -195,7 +235,7 @@ function namesOf(items){if(!LIVE)return Promise.resolve(items.map(function(x){re
 var ocDecided=false;
 function goCheckout(){var f=v(),gifts=pick.map(function(p){return p[5]}).join(' + '),addr=f.av+' | '+(NG==1?'الهدية':'الهدايا')+': '+gifts;
   var o={'shipping-name':f.nv,'shipping-tel':f.pv,'shipping-region':GOVID[f.gv]||'','shipping-address':addr,'zckf-ta':addr};
-  try{sessionStorage.setItem('znudge-form',JSON.stringify(o))}catch(e){}
+  try{sessionStorage.setItem('znudge-form',JSON.stringify(o));sessionStorage.setItem('zbx-gift',JSON.stringify({n:gifts,t:pick[0]?img(pick[0][3]):''}))}catch(e){}
   ev('lp_checkout_go');if(!LIVE){$('#oc').classList.remove('open');thx();$('#cf').classList.remove('open');$('#dn').classList.add('open');done=true;return}
   location.href='/checkout'}
 function orderFail(){var b=$('#cfy');b.disabled=false;b.textContent='أيوه، اطلب';toastCf('حصلت مشكلة في النت، دوس «أيوه، اطلب» تاني 🙏');ev('lp_order_fail')}
