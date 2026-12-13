@@ -75,6 +75,9 @@
     '#zeta .zm-x{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.75;color:#334155}#zeta .zm-x li{position:relative;padding-inline-start:16px;margin-top:4px}#zeta .zm-x li:before{content:"";position:absolute;inset-inline-start:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:#14b8a6}#zeta .zm-x b{color:#0f172a}' +
     '#zeta .zm-n{display:inline;padding:1px 4px;font-size:13px;font-weight:800;color:#0f172a;background:linear-gradient(transparent 55%,#ccfbf1 55%)}' +
     '#zeta details.zof summary .zr-i{background:#ffedd5;color:#f97316}#zeta details.zof summary span{color:#9a3412}#zeta details.zof[open]{background:#fffaf5}#zeta details.zof .zm-b{padding:6px 10px 14px}' +
+    '#zeta .zof-s{display:block;font-size:11.5px;font-weight:700;color:#f97316;margin-top:2px}' +
+    '#zeta .zof-m{margin-top:10px;background:#fff;border:1px dashed #fb923c;border-radius:12px;padding:9px 11px;text-align:center}#zeta .zof-m b{display:block;color:#9a3412;font-size:13.5px}#zeta .zof-m span{display:block;color:#57534e;font-size:12.5px;margin-top:3px;line-height:1.6}' +
+    '#zeta .zof-m a{display:inline-block;margin:8px 4px 0;padding:6px 16px;border-radius:999px;background:#14b8a6;color:#fff;font-weight:800;font-size:12.5px;text-decoration:none}' +
     '#zeta .zy{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 0}#zeta .zy>div{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
     '#zeta .zy>i{flex:1;margin-top:24px;height:2px;background:#99f6e4;display:flex;align-items:center;justify-content:center}#zeta .zy>i.o{background:none;border-top:2px dashed #fdba74;height:0}' +
     '#zeta .zy>i u{text-decoration:none;margin-top:-1px;padding:2px 9px;border-radius:999px;background:#fff;border:1.5px solid #fdba74;color:#c2410c;font-size:12px;font-weight:800;font-style:normal;line-height:1.3}' +
@@ -113,11 +116,14 @@
       '<div class="h"><span>' + ic(DROP, 22) + '</span><b>التانية</b><small>خصم 50%</small><em>عند شراء قطعتين</em></div><i class="o"><u>أو</u></i>' +
       '<div class="g"><span>' + ic(GIFT, 22) + '</span><b>التالتة</b><small>مجاناً</small><em>عند شراء 3 قطع</em></div></div>';
   }
-  function inHTML(name, date, bogo) {
+  function miniLine() { return '<div class="zof-m"><b>ميني سايز هدية علي عرض العيلة 🎁</b><span>مع كل 3 قطع من العرض، ضيف أي ميني (ماعدا اللي بـ 350) وهتبقى مجاناً.</span></div>'; }
+  function miniBody() { return '<div class="zof-m"><b>الميني دي ممكن تبقى هدية 🎁</b><span>اشتري 3 برفيومز من عرض العيلة (اشتري 2 وخد 1، رجالي وحريمي) وضيف الميني دي، هتبقى مجاناً.</span><a href="/collections/men?sort=created_at%2Cdesc">رجالي</a><a href="/collections/women?sort=created_at%2Cdesc">حريمي</a></div>'; }
+  function inHTML(name, date, bogo, mini) {
     return row(0, TRUCK, 'الشحن والتوصيل', one(CAL, 'التوصيل خلال 3 أيام عمل كحد أقصى', 'يتواصل معك المندوب قبل الوصول.', 'التوصيل المتوقع: ' + date.s)) +
       row(1, HAND, 'الدفع عند الاستلام', one(HAND, 'الدفع نقداً عند الاستلام', 'بدون أي دفع إلكتروني مسبق.', 'يمكنك معاينة المنتج قبل الدفع')) +
       row(2, SWAP, 'الاستبدال والاسترجاع', one(SHIELD, 'تقدر تبدّل خلال 48 ساعة من الاستلام', 'يرجع البرفيوم بنفس حالته وقت الاستلام، كامل وفي علبته. جرّبته بخّة أو اتنين؟ مفيش أي مشكلة.', 'وتقدر تعاين طلبك قبل ما تدفع') + '<ul class="zm-x"><li><b>وصلك غلط أو فيه عيب؟</b> نبدّله أو نرجّعه، والمصاريف كلها علينا.</li><li><b>الريحة ما عجبتكش؟</b> تختار بديل بنفس عرض أوردرك، وبتدفع شحن الاستبدال بس وفرق السعر لو البديل أغلى.</li><li><b>في نفس الزيارة:</b> المندوب بيجيب البديل ويستلم منك القطعة.</li></ul>') +
-      (bogo ? row(3, GIFT, 'العرض الحالي 🎁', offer()).replace('<details ', '<details class="zof" ') : '') +
+      (mini ? row(3, GIFT, 'ميني سايز هدية علي عرض العيلة 🎁', miniBody()).replace('<details ', '<details class="zof" ')
+        : bogo ? row(3, GIFT, 'العرض الحالي 🎁', offer() + miniLine()).replace('<details ', '<details class="zof" ').replace('العرض الحالي 🎁</span>', 'العرض الحالي 🎁<small class="zof-s">+ ميني سايز هدية علي عرض العيلة 🎁</small></span>') : '') +
       '<a class="zm-ask" href="' + askLink(name) + '" target="_blank" rel="noopener"><i class="zr-i">' + ic(Q, 19) + '</i><span>لديك استفسار؟</span><b>' + waIcon(15) + 'تواصل معنا عبر واتساب</b></a>';
   }
   function lineHTML(d) {   // owner 2026-11-27: only «التوصيل المتوقع» (like his Estimated Delivery example) + the folding path (idea 5)
@@ -205,10 +211,12 @@
   function bogoOf(slug) {
     if (slug in cats) return cats[slug];
     cats[slug] = null;
-    fetch('https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug&limit=5&filter=slug||$in||' + encodeURIComponent(slug))
+    fetch('https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug,price,sale_price&limit=5&filter=slug||$in||' + encodeURIComponent(slug))
       .then(function (r) { return r.json(); }).then(function (j) {
         var p = (Array.isArray(j) ? j : (j && j.data) || []).filter(function (x) { return String(x.slug).toLowerCase() === slug.toLowerCase(); })[0];
         cats[slug] = !!(p && (p.categories || []).some(function (c) { return /^(men|women) collection$/i.test((c.name || '').trim()); }));
+        /* 2026-12-13: a Mini Size (not the 350 ones) is the family-offer gift: 'mini' */
+        if (p && !cats[slug] && (p.categories || []).some(function (c) { return /^mini/i.test((c.name || '').trim()) || c.slug === 'minisize'; }) && (p.sale_price || p.price) && (p.sale_price || p.price) !== 350) cats[slug] = 'mini';
         run();
       }).catch(function () { cats[slug] = false; });
     return null;
@@ -228,7 +236,7 @@
     var buy = own(/^\s*(اضغط هنا للشراء|إتمام الطلب)\s*$/)[0] || btns(/اضغط هنا للشراء/)[0], out = own(/نفذ المخزون/)[0] || btns(/نفذ المخزون/)[0];
     var anchor = buy || out; if (!anchor || !anchor.parentElement || !name) { if (oe) oe.remove(); if (ln) ln.remove(); return; }
     var slug = decodeURIComponent(location.pathname.split('/')[2] || '');
-    var state = (out && !buy) ? 'out' : 'in', date = range(), bogo = state === 'in' && bogoOf(slug) === true;
+    var state = (out && !buy) ? 'out' : 'in', date = range(), bk = state === 'in' ? bogoOf(slug) : false, bogo = bk === true || bk === 'mini';
     var key = location.pathname + '|' + state + '|' + name + '|' + date.s + '|' + bogo;
     if (!oe || oe.dataset.k !== key || !document.body.contains(oe)) {
       addCss();
@@ -242,7 +250,7 @@
       oe = document.createElement('div'); oe.id = 'zeta'; oe.dataset.k = key;
       if (state === 'out') { oe.className = 'zeta-out'; oe.innerHTML = outHTML(name, slug); bindOut(oe, name, slug); }
       else {
-        oe.innerHTML = inHTML(name, date, bogo);
+        oe.innerHTML = inHTML(name, date, bogo && bk !== 'mini', bk === 'mini');
         open.forEach(function (k) { var d = oe.querySelector('details[data-k="' + k + '"]'); if (d) { d.__zr = 1; d.open = true; } });
         oe.addEventListener('toggle', function (e) {
           var d = e.target; if (!d.dataset || d.dataset.k == null) return;
