@@ -40,7 +40,11 @@
 
 /* /thanks after a box-landing order: a card with the box, the chosen gift and «الهدية في الأوردر» (sessionStorage zbx-gift). */
 (function () {
-  if (!/^\/thanks/.test(location.pathname) || window.__zbxThx) return; window.__zbxThx = 1;
+  /* /thanks is reached by an in-site move from /checkout (no new page load), so watch the path from /checkout too */
+  if (window.__zbxThx || !/^\/(checkout|thanks)/.test(location.pathname)) return; window.__zbxThx = 1;
+  var w = setInterval(function () { if (/^\/thanks/.test(location.pathname)) { clearInterval(w); start(); } }, 300);
+  setTimeout(function () { clearInterval(w); }, 30 * 60e3);
+  function start() {
   var g; try { g = JSON.parse(sessionStorage.getItem('zbx-gift') || 'null'); } catch (e) {}
   if (!g || !g.n || !g.at || Date.now() - g.at > 2 * 3600e3) return;
   var css = document.createElement('style'); css.id = 'zbx-thx-css';
@@ -62,6 +66,7 @@
     return true;
   }
   var n = 0, iv = setInterval(function () { if (put() || ++n > 40) clearInterval(iv); }, 250);
+  }
 })();
 
 /* Zella — TikTok video box landing (/products/box-video). Built from preview/box-2026-12-13/view2.html by build-live.py; edit the preview, rebuild.
