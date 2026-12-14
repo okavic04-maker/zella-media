@@ -11,31 +11,31 @@
 (function () {
   if (window.__zBfx) return; window.__zBfx = 1;
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var C2 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@73a73a2ee32d1a5f3e2f4869f51c84eac54189ad/bottles/';
-  var C17332ec = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@17332ecd2b44e336ab971f43f01edfcce5d96f79/bottles/';
-  var C296afec = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@296afecffeaf5b5cd3cda9f2a71a93166e6ab2ae/bottles/';
-  var C9037cbe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@9037cbe79264f664723e70aba5e0cea3816b2ee9/bottles/';
-  var C887284c = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@887284c92298b07d90b51358d7588cfc8bab0f7d/bottles/';
-  var C19f3976 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@19f3976c2f03cd26b342f4dfc2d59ef69ec6eb86/bottles/';
-  var C3d05672 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@3d05672f2b1c5fbdb082443b06f948cf7d1956d4/bottles/';
-  var C0dbff3b = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@0dbff3b434e4f382173cff901bff93fd2adc929a/bottles/';
-  var Ca5af65d = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@a5af65da966f0e8ed7fdfe3586d24db81354b029/bottles/';
-  var Cacd2f26 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@acd2f2610476b7dfa3033679569c25911e4b30d5/bottles/';
-  var C3272ea4 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@3272ea4847b9dd1ef93b7586ba8170dc2abac304/bottles/';
-  var Ccdfdce3 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@cdfdce37844fa7e67e0470758f450f08ea6a9bbd/bottles/';
-  var C82d2054 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@82d2054a055573b5f8084ffd51476cadf7f9385a/bottles/';
-  var Cd183ed9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@d183ed980844bf040912896f92f26695abc43b3d/bottles/';
-  var C1c6d279 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@1c6d2797bce727a8db6f5af47b067c8c865c8d8c/bottles/';
-  var C01f45e9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@01f45e9304808630ff10c88f705b74b1660fe652/bottles/';
-  var Cc6d94a1 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@c6d94a1737a18420dae4c473135c20259eaef51e/bottles/';
-  var C18e02b8 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@18e02b82a5cc6679e97ac162290b0182246e92ba/bottles/';
-  var C70a1fd1 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@70a1fd1741f7140ddd4e89182343c76777c08e79/bottles/';
-  var C5d44f81 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@5d44f812643c1cccf2535b7d8a7522c4ea0059e7/bottles/';
-  var C708e128 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@708e128bb916fba203c760645aa2c1154d00d6b6/bottles/';
-  var C26b97fe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@26b97fea65beb59af6c0ad2c7ebd0a23efd22e3e/bottles/';
-  var C7976f57 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@7976f57301090ebe5931f7402180a5e3bd5c6895/bottles/';
-  var C0cb4be0 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@0cb4be0756c86439a7ac36e21c000baa6bfb8330/bottles/';
-  var C76438de = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@76438dec9fc6f71a42de8e94e36021114b1a45c7/bottles/';
+  var C2 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C17332ec = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C296afec = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C9037cbe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C887284c = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C19f3976 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C3d05672 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C0dbff3b = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Ca5af65d = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Cacd2f26 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C3272ea4 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Ccdfdce3 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C82d2054 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Cd183ed9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C1c6d279 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C01f45e9 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Cc6d94a1 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C18e02b8 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C70a1fd1 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C5d44f81 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C708e128 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C26b97fe = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C7976f57 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C0cb4be0 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var C76438de = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
   var B = {
     "laFolie": { id: '1797175341082403009', b: C76438de + 'laFolie-bottle.webp', bg: C76438de + 'laFolie-bg.webp', s: C76438de + 'laFolie-bottle-s.webp', x: 240 / 1080, y: 456 / 1080, w: 600 / 1080, h: 350 / 1080 },
     "olypmeaparfum": { id: '1797175354539832606', b: C76438de + 'olypmeaparfum-bottle.webp', bg: C76438de + 'olypmeaparfum-bg.webp', s: C76438de + 'olypmeaparfum-bottle-s.webp', x: 240 / 1080, y: 424 / 1080, w: 600 / 1080, h: 382 / 1080 },
@@ -502,7 +502,7 @@
     "GoldenOud": { id: '1796505994349123873', b: C2 + 'GoldenOud-bottle.webp', bg: C2 + 'GoldenOud-bg.webp', s: C2 + 'GoldenOud-bottle-s.webp', x: 252 / 1080, y: 176 / 1080, w: 577 / 1080, h: 630 / 1080 },
     "Gorgeous": { id: '1796506007987981011', b: C2 + 'Gorgeous-bottle.webp', bg: C2 + 'Gorgeous-bg.webp', s: C2 + 'Gorgeous-bottle-s.webp', x: 278 / 1080, y: 176 / 1080, w: 524 / 1080, h: 630 / 1080 },
     "afgano": { id: '1796506021563827635', b: C2 + 'afgano-bottle.webp', bg: C2 + 'afgano-bg.webp', s: C2 + 'afgano-bottle-s.webp', x: 249 / 1080, y: 176 / 1080, w: 582 / 1080, h: 630 / 1080 },
-    hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@4155db1169cdc82425f1586e79d8422bffead294/bottles/hugscent-bg.webp', s: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@60e4973c6eb323ae6f559cbbacc000cca42111e4/bottles/hugscent-bottle-s.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
+    hugscent: { id: '1796502651731427047', b: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/hugscent-bottle.webp', bg: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/hugscent-bg.webp', s: 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/hugscent-bottle-s.webp', x: 341 / 1080, y: 171 / 1080, w: 399 / 1080, h: 635 / 1080 } };
   function byId(src) { for (var k in B) if (src && src.indexOf(B[k].id) > -1) return B[k]; return null; }
   var css = document.createElement('style'); css.id = 'zbf-css';
   css.textContent =

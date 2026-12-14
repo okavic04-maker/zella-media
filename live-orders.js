@@ -12,7 +12,7 @@
     var L = (list || []).filter(function (o) { return Date.now() - new Date(o.t) < 7 * 864e5 && o.pn && o.fn; });
     if (!L.length) return;
     var FIRST = window.__zLiveFirst || 0, EVERY = 25000, OPEN = 5000, MAX = 3;
-    var BOT = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@main/bottles/';
+    var BOT = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@main/bottles/';
     var css = document.createElement('style'); css.id = 'zlive-css';
     css.textContent =
       '#zlive{position:fixed;left:0;bottom:76px;z-index:60;height:50px;display:flex;align-items:center;direction:ltr;cursor:pointer;' +
