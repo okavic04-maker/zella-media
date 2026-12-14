@@ -155,7 +155,7 @@ function v(){
 function draw(){
   R.querySelectorAll('.slot,.mini').forEach(function(el){
     var i=+el.dataset.i,p=pick[i];
-    if(!p){if(el.className=='it slot'&&el.querySelector('.sbg'))return;el.className='it slot';el.innerHTML='<div class="sbg">'+slotBg(i)+'</div><div class="plus">+</div><div class="t">'+gname(i)+'</div><div class="s">اختار من '+M.length+' برفيوم صغير</div>'}
+    if(!p){if(el.className=='it slot'&&el.querySelector('.sbg'))return;el.className='it slot';el.innerHTML='<div class="sbg">'+slotBg(i)+'</div><div class="plus">+</div><div class="t">'+gname(i)+'</div><div class="s">اختار من '+M.length+' برفيوم</div>'}
     else{el.className='it mini home_grid_section_card';el.innerHTML='<div class="pic"><img class="t" src="'+bot(p)+'">'+(NT[p[0]]?'<div class="nt2">'+NT[p[0]]+'</div>':'')+'</div><div class="kh"><span>'+(i?'النوع الرابع':'النوع التالت')+' <em>هدية 🎁</em></span><u>تغيير</u></div><div class="nm">'+p[5]+'</div><div class="pr"><s>'+p[2]+' ج.م</s> · '+ML(p)+' مل'+(MFK[p[0]]?' <i class="gt u">للجنسين</i>':'')+'</div>'}
   });
   var k=pick.filter(Boolean).length,mini=pick.reduce(function(s,p){return s+(p?p[2]:200)},0),all=1700+mini;
