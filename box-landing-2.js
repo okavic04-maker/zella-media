@@ -75,7 +75,7 @@
     var box = document.querySelector('.thanks_content'); if (!box) return false;
     var c = document.createElement('div'); c.id = 'zbx-thx';
     c.innerHTML = '<h4>بوكسك اتحجز باسمك ✓</h4><p class="sb">هنغلّفه بعناية ويوصلك لحد باب البيت 🎁</p><div class="im"><img src="https://files.easy-orders.net/1796546349909346135.webp" alt=""><img src="https://files.easy-orders.net/1796567833634483881.webp" alt="">' + (g.t ? '<img src="' + g.t + '" alt="">' : '') + '</div>' +
-      '<div class="ln"><span>ليبر إنتنس</span><em>كبير</em></div><div class="ln"><span>إيروس أو دو بارفان</span><em>كبير</em></div><div class="ln g"><span>' + g.n + '</span><em>2 صغير · هدايا 🎁</em></div>';
+      '<div class="ln"><span>ليبر إنتنس</span><em>حريمي</em></div><div class="ln"><span>إيروس أو دو بارفان</span><em>رجالي</em></div><div class="ln g"><span>' + g.n + '</span><em>2 صغير · هدايا 🎁</em></div>';
     var te = document.getElementById('zmp-te');
     if (te && te.parentNode === box) box.insertBefore(c, te); else box.appendChild(c);
     try { window.clarity && clarity('event', 'lp_thanks'); } catch (e) {}
@@ -189,7 +189,7 @@ function draw(){
   $('#s3').className='card st '+(s1&&s2?'now':'wait');
   $('#s1 .n').textContent=s1?'✓':'1';$('#s2 .n').textContent=s1&&s2?'✓':'2';
   $('#rv').innerHTML=['1796546349909346135','1796567833634483881'].map(function(s){return '<img src="'+img(s)+'">'}).concat(pick.map(function(p){return p?'<img src="'+bot(p)+'"'+fb(p)+'>':'<img style="opacity:.25">'})).join('');
-  $('#rb').innerHTML='<li><span>ليبر إنتنس</span><em>كبير</em></li><li><span>إيروس أو دو بارفان</span><em>كبير</em></li>'+pick.map(function(p,j){return '<li class="'+(p?'':'no')+'"><span>'+(p?p[5]:gname(j)+': لسه ما اخترتش')+'</span><em>'+(p?''+ML(p)+' مل · هدية 🎁':'')+'</em></li>'}).join('');
+  $('#rb').innerHTML='<li><span>ليبر إنتنس</span><em>حريمي</em></li><li><span>إيروس أو دو بارفان</span><em>رجالي</em></li>'+pick.map(function(p,j){return '<li class="'+(p?'':'no')+'"><span>'+(p?p[5]:gname(j)+': لسه ما اخترتش')+'</span><em>'+(p?''+ML(p)+' مل · هدية 🎁':'')+'</em></li>'}).join('');
   $('#rn').textContent=f.nv||'—';$('#rp').textContent=f.pv||'—';$('#ra').textContent=f.gv||f.av?(f.gv+(f.av?'، '+f.av:'')):'—';
   var st=!s1?0:!s2?1:2;
   var b=$('#next');b.className=st==2?'ready':'';$('#pl').classList.toggle('on',st==2);
@@ -235,12 +235,12 @@ function thx(){var n=$('#nm').value.trim().split(' ')[0];
   $('#dn').querySelector('h2').textContent='طلبك وصلنا يا '+n+' ✓';
   var ims=['1796546349909346135','1796567833634483881'].map(img).concat(pick.map(bot));
   var old=$('#dn').querySelector('.tbx');if(old)old.remove();
-  $('#dn').querySelector('h2').insertAdjacentHTML('afterend','<div class="tbx"><div class="tim">'+ims.map(function(u){return '<img src="'+u+'">'}).join('')+'</div><div class="tl3"><span>ليبر إنتنس + إيروس</span><em>كبير</em></div><div class="tl3"><span>'+pick.map(function(p){return p[5]}).join(' + ')+'</span><em>هدية 🎁</em></div><div class="tdt">التوصيل المتوقع: <b>'+RNG+'</b></div></div>')}
+  $('#dn').querySelector('h2').insertAdjacentHTML('afterend','<div class="tbx"><div class="tim">'+ims.map(function(u){return '<img src="'+u+'">'}).join('')+'</div><div class="tl3"><span>ليبر إنتنس + إيروس</span><em>حريمي + رجالي</em></div><div class="tl3"><span>'+pick.map(function(p){return p[5]}).join(' + ')+'</span><em>هدية 🎁</em></div><div class="tdt">التوصيل المتوقع: <b>'+RNG+'</b></div></div>')}
 var FI='https://fimgs.net/mdimg/sastojci/t.';
-var DT={libre:{n:'ليبر إنتنس',img:'1796546349909346135',k:'النوع الأول',was:850,g:[[[1,'الخزامي'],[82,'الماندرين'],[75,'البرغموت']],[[16,'زهر البرتقال'],[14,'ياسمين سامباك'],[154,'الأوركيد']],[[74,'الفانيليا'],[73,'حبوب التونكا'],[524,'العنبر']]]},
-  eros:{n:'إيروس أو دو بارفان',img:'1796567833634483881',k:'النوع التاني',was:800,g:[[[160,'النعناع'],[1813,'التفاح'],[77,'الليمون']],[[563,'الأمبروكسان'],[21,'إبرة الراعي'],[52,'المريمية']],[[74,'الفانيليا'],[41,'خشب الأرز'],[33,'خشب الصندل']]]}};
+var DT={libre:{n:'ليبر إنتنس',img:'1796546349909346135',k:'النوع الأول',sx:'حريمي',was:850,g:[[[1,'الخزامي'],[82,'الماندرين'],[75,'البرغموت']],[[16,'زهر البرتقال'],[14,'ياسمين سامباك'],[154,'الأوركيد']],[[74,'الفانيليا'],[73,'حبوب التونكا'],[524,'العنبر']]]},
+  eros:{n:'إيروس أو دو بارفان',img:'1796567833634483881',k:'النوع التاني',sx:'رجالي',was:800,g:[[[160,'النعناع'],[1813,'التفاح'],[77,'الليمون']],[[563,'الأمبروكسان'],[21,'إبرة الراعي'],[52,'المريمية']],[[74,'الفانيليا'],[41,'خشب الأرز'],[33,'خشب الصندل']]]}};
 function openDt(k){var d=DT[k];
-  $('#dtb').innerHTML='<img class="dim" src="'+img(d.img)+'"><h3>'+d.n+'</h3><div class="dch"><span>'+d.k+'</span><span>كبير</span></div><p class="dpr">لوحده بـ <s>'+d.was+' ج.م</s> · في البوكس <b>4 عطور بـ 999 ج.م</b></p><div class="dnf"><p class="dnh">مكونات العطر</p>'+d.g.map(function(gr){return '<div class="dng">'+gr.map(function(n){return '<div class="dnn"><img loading="lazy" src="'+FI+n[0]+'.jpg" onerror="this.style.visibility=\'hidden\'"><span>'+n[1]+'</span></div>'}).join('')+'</div>'}).join('<i class="dsep"></i>')+'</div>';
+  $('#dtb').innerHTML='<img class="dim" src="'+img(d.img)+'"><h3>'+d.n+'</h3><div class="dch"><span>'+d.k+'</span><span>'+d.sx+'</span></div><p class="dpr">لوحده بـ <s>'+d.was+' ج.م</s> · في البوكس <b>4 عطور بـ 999 ج.م</b></p><div class="dnf"><p class="dnh">مكونات العطر</p>'+d.g.map(function(gr){return '<div class="dng">'+gr.map(function(n){return '<div class="dnn"><img loading="lazy" src="'+FI+n[0]+'.jpg" onerror="this.style.visibility=\'hidden\'"><span>'+n[1]+'</span></div>'}).join('')+'</div>'}).join('<i class="dsep"></i>')+'</div>';
   $('#dt').classList.add('open');ev('lp_detail_'+k)}
 document.addEventListener('click',function(e){var c=e.target.closest('[data-d]');if(c){e.preventDefault();openDt(c.dataset.d)}});
 $('#dty').onclick=function(){$('#dt').classList.remove('open')};
