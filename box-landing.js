@@ -248,6 +248,12 @@ $('#dt').onclick=function(e){if(e.target==this)this.classList.remove('open')};
 /* which ad / video brought the visitor: ?v=<name> (or utm_content / utm_campaign) -> Clarity tag lp_ad, kept for the visit */
 var AD=(function(){var q=new URLSearchParams(location.search),v=q.get('v')||q.get('utm_content')||q.get('utm_campaign')||'';try{if(v)sessionStorage.setItem('zbx-ad',v);else v=sessionStorage.getItem('zbx-ad')||''}catch(e){}return v.slice(0,40)})();
 try{window.clarity&&AD&&clarity('set','lp_ad',AD)}catch(e){}
+/* caption under the video by where the visitor came from (v / utm_source / click ids) */
+(function(){var q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase(),a=(AD||'').toLowerCase(),src='';
+if(/^video|^tt|^tiktok/.test(a)||/tiktok/.test(s)||q.get('ttclid'))src='tt';else if(/^fb|^ig|^meta/.test(a)||/facebook|instagram|^ig$|^fb$|meta/.test(s)||q.get('fbclid'))src='fb';else if(/^msg|^ms/.test(a)||/messenger/.test(s))src='msg';
+try{if(src)sessionStorage.setItem('zbx-src',src);else src=sessionStorage.getItem('zbx-src')||''}catch(e){}
+var t={tt:'الفيديو اللي شفته على تيك توك',fb:'الفيديو اللي شفته في الإعلان',msg:'شوف البوكس في الفيديو'}[src]||'شوف البوكس في الفيديو';
+var el=$('.views');if(el)el.textContent=t;try{window.clarity&&src&&clarity('set','lp_src',src)}catch(e){}})();
 function ev(n){try{window.clarity&&clarity('event',n)}catch(e){}}
 /* «للجنسين» pill: a tap explains it (never picks the card under it) */
 document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.gt.u');if(!g)return;e.stopPropagation();e.preventDefault();
