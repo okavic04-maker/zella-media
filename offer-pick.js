@@ -70,7 +70,7 @@
   var ADD = 'أضف للسلة‌';
   var ALL_HTML = 'ضيف التلاتة للسلة بضغطة <i class="zop-cart">🛒</i>';
   // Under the box title.
-  var SUB = 'اشتري 2 والتالتة هدية 🎁';
+  var SUB = 'برفيوم 750 · 2 بـ 1,250 · 3 بـ 1,650 ✨';
   var TRUST = [['💵', 'الدفع عند<br>الاستلام'], ['🔄', 'استبدال واسترجاع<br>مضمون'], ['🚚', 'توصيل خلال<br>2-3 أيام عمل']];
   // Card that gets the "best seller" badge.
   var BEST = O.best;
@@ -408,7 +408,7 @@
     if (!bar || !have.length || !miss.length) { if (cs) cs.remove(); return; }
     var p = miss[0];
     // One more piece completes a set of three, so the next one is the free one.
-    var text = pieces % 3 === 2 ? 'ضيف ' + p.name + ' وخده هدية 🎁' : 'كمّل أنواع الفيديو: ' + p.name;
+    var text = pieces === 2 ? 'ضيف ' + p.name + ' والـ 3 بـ 1,650 ج.م ✨' : 'كمّل أنواع الفيديو: ' + p.name;
     var html = '<img src="' + p.thumb + '" alt=""><div>' + text + '</div><button type="button" data-id="' + p.id + '">أضف</button>';
     if (cs && cs.previousElementSibling === bar && cs.getAttribute('data-k') === p.id + text) return;
     if (cs) cs.remove();
@@ -420,18 +420,21 @@
     bar.parentNode.insertBefore(cs, bar.nextSibling);
   }
 
-  // This card's share of the 3-piece price (cheapest free), spread in proportion to each price.
+  // 2026-12-16 offer: perfumes priced exactly 750 are in it; 2 of them = 1,250, 3 = 1,650 (one set). Premium ones keep their price.
+  function setOff(ps) { var n = ps.filter(function (x) { return x === 750; }).length; return n >= 3 ? 600 : n === 2 ? 250 : 0; }
+  // This card's share of the 3-piece price, spread in proportion to each price.
   function deal(p) {
     if (!products || products.length < 3 || slugPage()) return 0;
-    var ps = products.map(price), sum = ps.reduce(function (a, b) { return a + b; }, 0);
-    return Math.round(price(p) * (sum - Math.min.apply(null, ps)) / sum);
+    var ps = products.map(price), sum = ps.reduce(function (a, b) { return a + b; }, 0), off = setOff(ps);
+    return 0;   // owner 2026-12-15: never a per-piece offer price (no «550»); the set price is shown once
   }
   function slugPage() { return !!pageSlug(); }
   // Box title = a hook with the real saving of this creative's 3 perfumes (the cheapest one is the free one).
   function hook() {
     if (O.hook) return O.hook;
     if (!products || products.length < 3) return 'الأنواع اللي في الفيديو 🎬';
-    return 'خد التلاتة ووفّر ' + Math.min.apply(null, products.map(price)) + ' ج.م 🔥';
+    var off = setOff(products.map(price));
+    return off ? 'خد التلاتة ووفّر ' + off + ' ج.م 🔥' : 'الأنواع اللي في الفيديو 🎬';
   }
   function price(p) { return +(p.sale_price || p.price) || 0; }
 
@@ -439,12 +442,11 @@
   function saving() {
     if (products.length < 3) return '';
     var ps = products.map(price);
-    var sum = ps.reduce(function (a, b) { return a + b; }, 0), free = Math.min.apply(null, ps);
+    var sum = ps.reduce(function (a, b) { return a + b; }, 0), free = setOff(ps);
+    if (!free) return '';
     // Lead with the price per piece when taking all three, next to the highest single price.
     // One idea per line so it stays tidy on narrow phones.
     return '<div class="zop-save"><em>لما تاخد التلاتة 👇</em>' +
-      '<span class="zs-l">البرفيوم الواحد هيكون بـ</span>' +
-      '<span class="zs-p"><b>' + Math.round((sum - free) / 3) + ' ج.م</b><s>بدل ' + Math.max.apply(null, ps) + '</s></span>' +
       '<span class="zs-c"><u>التلاتة بـ ' + (sum - free) + ' بدل ' + sum + '</u></span></div>';
   }
 
@@ -460,12 +462,13 @@
     var pieces = Object.keys(q).reduce(function (n, k) { return n + q[k]; }, 0);
     var n = pieces % 3, sets = Math.floor(pieces / 3);
     var dots = [1, 2, 3].map(function (i) {
-      return '<span class="' + (i === 3 ? 'gift' : '') + (i <= n || (n === 0 && sets) ? ' on' : '') + '">' + (i === 3 ? '🎁' : (i <= n || (n === 0 && sets) ? '✓' : '')) + '</span>';
+      var on = sets || i <= n;
+      return '<span class="' + (i === 3 ? 'gift' : '') + (on ? ' on' : '') + '">' + (on ? '✓' : i) + '</span>';
     }).join('');
-    var text = n === 0 && sets ? 'مبروك! التالتة علينا هدية 🎁<small>كمّل طلبك من السلة</small>'
-      : n === 0 ? 'اختار 2 برفيوم والتالتة هدية 🎁<small>وكمّل طلبك من السلة</small>'
-      : n === 1 ? 'ضفت 1 – ضيف 1 كمان<small>وبعدها التالتة علينا هدية 🎁</small>'
-      : 'فاضل خطوة! ضيف التالتة مجاناً 🎁<small>البرفيوم التالت هدية مننا</small>';
+    var text = sets ? 'عرض العيلة اتفعّل ✓<small>الـ 3 برفيوم بـ 1,650 ج.م، كمّل طلبك من السلة</small>'
+      : n === 0 ? 'اختار 2 برفيوم بـ 1,250 ✨<small>أو 3 برفيوم بـ 1,650 ج.م</small>'
+      : n === 1 ? 'ضفت 1، ضيف كمان ✨<small>والـ 2 برفيوم بـ 1,250 ج.م</small>'
+      : 'فاضل خطوة! ضيف التالت ✨<small>والـ 3 برفيوم بـ 1,650 ج.م</small>';
     var key = pieces + '';
     if (bar && bar.getAttribute('data-k') === key) { place(bar); return; }
     if (!bar) {

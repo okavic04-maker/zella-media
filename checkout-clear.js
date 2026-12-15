@@ -1005,3 +1005,38 @@
   }
   setInterval(run, 300); run();
 })();
+
+// 2026-12-16 new offer: EasyOrders puts the whole «عرض الصحاب / العيلة» discount on ONE line (e.g. 750 -> 150), which reads like
+// a cheap perfume. On /checkout every offer line keeps its 750 (struck price shown plain, the reduced price and the per-line
+// coupon row hidden), and ONE line under the products names the offer. The total, «وفّرت» and the totals rows stay EasyOrders' own.
+(function () {
+  if (window.__zOfl) return; window.__zOfl = 1;
+  var RX = /عرض (الصحاب|العيلة)/;
+  var st = document.createElement('style'); st.id = 'zofl-css';
+  st.textContent = 'li.zck-ofl p.mt-1{display:none!important}'
+    + 'li.zck-ofl .flex-col.items-end>span.line-through{text-decoration:none!important;color:#111827!important;font-weight:600!important}'
+    + 'li.zck-ofl .flex-col.items-end>span.line-through~span{display:none!important}'
+    + '.zofl-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 2px;padding:9px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font-size:13px;font-weight:700}'
+    + '.zofl-line b{color:#f97316;white-space:nowrap}';
+  (document.head || document.documentElement).appendChild(st);
+  function tick() {
+    if (!/^\/checkout/.test(location.pathname)) return;
+    [].forEach.call(document.querySelectorAll('ul'), function (ul) {
+      var lis = ul.querySelectorAll(':scope>li.checkout_cart_item'); if (!lis.length) return;
+      var name = '', off = 0;
+      [].forEach.call(lis, function (li) {
+        var p = li.querySelector('p.mt-1'), t = p ? p.textContent : '';
+        if (!RX.test(t)) { li.classList.remove('zck-ofl'); return; }
+        li.classList.add('zck-ofl');
+        if (!name) { var sp = p.querySelector('span.truncate'); name = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); }
+        var d = p.querySelector('span[dir="ltr"]'); off += d ? (+d.textContent.replace(/[^\d]/g, '') || 0) : 0;
+      });
+      var ln = ul.nextElementSibling && ul.nextElementSibling.classList.contains('zofl-line') ? ul.nextElementSibling : null;
+      if (!name) { if (ln) ln.remove(); return; }
+      var html = '<span>' + name + ' ✓</span>' + (off ? '<b>وفّرت ' + off.toLocaleString('en-US') + ' ج.م</b>' : '');
+      if (!ln) { ln = document.createElement('div'); ln.className = 'zofl-line'; ul.parentNode.insertBefore(ln, ul.nextSibling); }
+      if (ln.innerHTML !== html) ln.innerHTML = html;
+    });
+  }
+  tick(); setInterval(tick, 300);
+})();

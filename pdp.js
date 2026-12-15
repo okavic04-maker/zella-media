@@ -112,9 +112,9 @@
   function one(icon, t, s, note) { return '<div class="zm-d"><i>' + ic(icon, 20) + '</i><div><b>' + t + '</b><p>' + s + '</p>' + (note ? '<span class="zm-n">' + note + '</span>' : '') + '</div></div>'; }
   function row(k, icon, title, body) { return '<details data-k="' + k + '"><summary><i class="zr-i">' + ic(icon, 21) + '</i><span>' + title + '</span>' + DOWN + '</summary><div class="zm-b">' + body + '</div></details>'; }
   function offer() {   // one line, two offers (owner 2026-11-26): 1st at its price -> 2nd 50% (buying 2) «أو» 3rd free (buying 3)
-    return '<div class="zy"><div><span>' + ic(DROP, 22) + '</span><b>الأولى</b><small>بسعرها</small></div><i></i>' +
-      '<div class="h"><span>' + ic(DROP, 22) + '</span><b>التانية</b><small>خصم 50%</small><em>عند شراء قطعتين</em></div><i class="o"><u>أو</u></i>' +
-      '<div class="g"><span>' + ic(GIFT, 22) + '</span><b>التالتة</b><small>مجاناً</small><em>عند شراء 3 قطع</em></div></div>';
+    return '<div class="zy"><div><span>' + ic(DROP, 22) + '</span><b>برفيوم</b><small>750 ج.م</small></div><i></i>' +
+      '<div class="h"><span>' + ic(DROP, 22) + '</span><b>2 برفيوم</b><small>1,250 ج.م</small><em>عرض الصحاب</em></div><i class="o"><u>أو</u></i>' +
+      '<div class="g"><span>' + ic(GIFT, 22) + '</span><b>3 برفيوم</b><small>1,650 ج.م</small><em>عرض العيلة</em></div></div>';
   }
   function miniLine() { return '<div class="zof-m"><b>ميني سايز هدية علي عرض العيلة 🎁</b><span>مع كل 3 قطع من العرض، ضيف أي ميني (ماعدا اللي بـ 350) وهتبقى مجاناً. ولو ضفت أكتر من ميني، الأرخص فيهم هي الهدية.</span></div>'; }
   function miniBody() { return '<div class="zof-m"><b>الميني دي ممكن تبقى هدية 🎁</b><span>اشتري 3 برفيومز من عرض العيلة (اشتري 2 وخد 1، رجالي وحريمي) وضيف الميني دي، هتبقى مجاناً. ولو ضفت أكتر من ميني، الأرخص فيهم هي الهدية.</span><a href="/collections/men?sort=created_at%2Cdesc">رجالي</a><a href="/collections/women?sort=created_at%2Cdesc">حريمي</a></div>'; }
@@ -122,8 +122,8 @@
     return row(0, TRUCK, 'الشحن والتوصيل', one(CAL, 'التوصيل خلال 3 أيام عمل كحد أقصى', 'يتواصل معك المندوب قبل الوصول.', 'التوصيل المتوقع: ' + date.s)) +
       row(1, HAND, 'الدفع عند الاستلام', one(HAND, 'الدفع نقداً عند الاستلام', 'بدون أي دفع إلكتروني مسبق.', 'يمكنك معاينة المنتج قبل الدفع')) +
       row(2, SWAP, 'الاستبدال والاسترجاع', one(SHIELD, 'تقدر تبدّل خلال 48 ساعة من الاستلام', 'يرجع البرفيوم بنفس حالته وقت الاستلام، كامل وفي علبته. جرّبته بخّة أو اتنين؟ مفيش أي مشكلة.', 'وتقدر تعاين طلبك قبل ما تدفع') + '<ul class="zm-x"><li><b>وصلك غلط أو فيه عيب؟</b> نبدّله أو نرجّعه، والمصاريف كلها علينا.</li><li><b>الريحة ما عجبتكش؟</b> تختار بديل بنفس عرض أوردرك، وبتدفع شحن الاستبدال بس وفرق السعر لو البديل أغلى.</li><li><b>في نفس الزيارة:</b> المندوب بيجيب البديل ويستلم منك القطعة.</li></ul>') +
-      (mini ? row(3, GIFT, 'ميني سايز هدية علي عرض العيلة 🎁', miniBody()).replace('<details ', '<details class="zof" ')
-        : bogo ? row(3, GIFT, 'العرض الحالي 🎁', offer() + miniLine()).replace('<details ', '<details class="zof" ').replace('العرض الحالي 🎁</span>', 'العرض الحالي 🎁<small class="zof-s">+ ميني سايز هدية علي عرض العيلة 🎁</small></span>') : '') +
+      (false ? row(3, GIFT, 'ميني سايز هدية علي عرض العيلة 🎁', miniBody()).replace('<details ', '<details class="zof" ')
+        : bogo ? row(3, GIFT, 'العرض الحالي 🎁', offer()).replace('<details ', '<details class="zof" ') : '') +
       '<a class="zm-ask" href="' + askLink(name) + '" target="_blank" rel="noopener"><i class="zr-i">' + ic(Q, 19) + '</i><span>لديك استفسار؟</span><b>' + waIcon(15) + 'تواصل معنا عبر واتساب</b></a>';
   }
   function lineHTML(d) {   // owner 2026-11-27: only «التوصيل المتوقع» (like his Estimated Delivery example) + the folding path (idea 5)
@@ -214,7 +214,7 @@
     fetch('https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug,price,sale_price&limit=5&filter=slug||$in||' + encodeURIComponent(slug))
       .then(function (r) { return r.json(); }).then(function (j) {
         var p = (Array.isArray(j) ? j : (j && j.data) || []).filter(function (x) { return String(x.slug).toLowerCase() === slug.toLowerCase(); })[0];
-        cats[slug] = !!(p && (p.categories || []).some(function (c) { return /^(men|women) collection$/i.test((c.name || '').trim()); }));
+        cats[slug] = !!(p && (p.sale_price || p.price) === 750 && (p.categories || []).some(function (c) { return /^(men|women) collection$/i.test((c.name || '').trim()); }));
         /* 2026-12-13: a Mini Size (not the 350 ones) is the family-offer gift: 'mini' */
         if (p && !cats[slug] && (p.categories || []).some(function (c) { return /^mini/i.test((c.name || '').trim()) || c.slug === 'minisize'; }) && (p.sale_price || p.price) && (p.sale_price || p.price) !== 350) cats[slug] = 'mini';
         run();

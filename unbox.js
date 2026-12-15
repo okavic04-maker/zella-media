@@ -206,7 +206,7 @@
       + '<button type="button" class="zub-x" aria-label="Close">×</button>'
       + '<video src="' + cdn(v) + v.f + '.mp4" poster="' + cdn(v) + v.f + '-card.jpg" playsinline preload="auto"></video>'
       + '<b class="zub-a">‹</b><b class="zub-a r">›</b>'
-      + '<div class="zub-offer">🎁 2nd piece 50% OFF · Buy 2 get 1 FREE</div>'
+      + '<div class="zub-offer" dir="ltr">Any 2 for 1,250 · Any 3 for 1,650 EGP ✨</div>'
       + '<div class="zub-foot"><a href="/products/' + v.s + '">View</a>'
       + (soldOut(p) ? '<button type="button" class="zub-add so" disabled>Out of Stock</button></div>'
         : '<button type="button" class="zub-add">' + (p ? 'Add to Cart · ' + money(priceOf(p)) + ' EGP' : 'Add to Cart') + '</button></div>');

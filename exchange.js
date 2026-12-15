@@ -15,7 +15,15 @@
   var EX_SHIP = 0;   // set from the order's governorate below; paid by the customer when he changed his mind (not our mistake)
   var OFFERS = [{ k: 'bogo', name: 'اشتري 2 وخد التالتة مجاناً', from: '2026-11-01', to: null, cats: /men collection|women collection/i }];
   // EasyOrders' rule: exactly 2 offer pieces = the cheaper at half; 3+ = one free per 3, the cheapest
+  // 2026-12-16 new offer (worker lookup rule 'ladder'): every offer perfume = 750, 2 = 1,250, 3+ = 1,650 once, more at 750.
+  // Order lines of the offer count as 750 (the line that took the discount was paid under 750); replacements only when priced exactly 750.
+  function priceLadder(list) {
+    var n = 0, sum = 0;
+    list.forEach(function (x) { if (x.offer === false) return; if (x.i == null && +x.price !== 750) { sum += +x.price || 0; return; } n++; sum += 750; });
+    return { total: sum - (n >= 3 ? 600 : n === 2 ? 250 : 0), tag: {} };
+  }
   function price(list) {   // EasyOrders BOGO over the offer pieces only (minis / original stay outside)
+    if (ORDER.rule === 'ladder') return priceLadder(list);
     var L = list.map(function (x, i) { return { i: i, p: +x.price || 0, o: x.offer !== false }; }).filter(function (x) { return x.o; }).sort(function (a, b) { return a.p - b.p; });
     var n = L.length, sum = L.reduce(function (a, x) { return a + x.p; }, 0), off = 0, tag = {};
     if (n === 2) { off = L[0].p / 2; tag[L[0].i] = 'half'; }
@@ -162,13 +170,13 @@
     busy = true; draw();
     post('/exchange/lookup', { phone: ph, no: no }).then(function (j) {
       busy = false;
-      if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : waLine('مش لاقيين أوردر من الموقع بالرقم ده. اتأكد منه، أو'); return draw(); }
+      if (!j.ok) { err = j.err === 'rate' ? 'جرّبت كتير، استنى شوية وجرّب تاني.' : j.err === 'offer' ? waLine('الأوردر ده اتطلب بالعرض اللي فات، فاستبداله بيبقى معانا على واتساب.') : waLine('مش لاقيين أوردر من الموقع بالرقم ده. اتأكد منه، أو'); return draw(); }
       if (j.pick) { ORDER.pick = j.pick; return draw(); }
       ORDER.pick = null;
       if (j.transit) { err = 'أوردرك لسه ما وصلكش. الاستبدال بيبدأ بعد ما تستلمه، وبيفضل متاح 48 ساعة.'; return draw(); }
       if (j.late) { err = waLine('عدّت 48 ساعة من استلام الأوردر، فمش هينفع نستبدله من هنا.'); return draw(); }
       if (j.open) { err = waLine(j.open === 'new' ? 'عندك طلب استبدال للأوردر ده لسه بنراجعه.' : 'الأوردر ده اتوافق على استبداله قبل كده.'); return draw(); }
-      ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; EX_SHIP = +j.fee || 0;
+      ORDER.no = j.no; ORDER.name = j.nm; ORDER.gov = j.gov; ORDER.addr = j.addr; ORDER.offer = j.offer; ORDER.rule = j.rule || 'bogo'; EX_SHIP = +j.fee || 0;
       ORDER.items = j.pieces.map(function (x) { return { id: 'o' + x.i, i: x.i, name: x.n, price: +x.p || 0, th: x.th, slug: x.slug, g: x.g, offer: !!x.offer }; });
       if (!ORDER.items.some(function (x) { return x.offer; })) { err = waLine('القطع اللي في الأوردر ده مش داخلة في الاستبدال من الموقع.'); return draw(); }
       picks = {}; reason = {}; repl = {}; step = 1; draw();
@@ -188,7 +196,7 @@
     post('/exchange', { phone: ORDER.phone, no: ORDER.no, reason: r0, ticks: rules.slice(0, 3).map(Boolean), photos: photos, addr: ad, net: netNow(),
       picks: chosen().map(function (k) { return { i: ORDER.items[k].i, slug: repl[k].slug }; }) }).then(function (j) {
       busy = false;
-      if (!j.ok) { err = j.err === 'late' ? 'عدّت 48 ساعة من الاستلام.' : j.err === 'open' ? 'عندك طلب استبدال للأوردر ده وصلنا بالفعل، وبنراجعه ✓' : j.err === 'transit' ? 'أوردرك لسه في الطريق، الاستبدال بعد ما تستلمه.' : j.err === 'rate' ? 'بعت طلبات كتير، جرّب بعد شوية.' : j.err === 'repl' ? 'البديل اللي اخترته خلص دلوقتي، اختار غيره.' : j.err === 'photo' ? 'الصور مش واضحة، صوّرها تاني.' : waLine('حصلت مشكلة ومقدرناش نبعت الطلب.'); return draw(); }
+      if (!j.ok) { err = j.err === 'offer' ? waLine('الأوردر ده اتطلب بالعرض اللي فات، فاستبداله بيبقى معانا على واتساب.') : j.err === 'late' ? 'عدّت 48 ساعة من الاستلام.' : j.err === 'open' ? 'عندك طلب استبدال للأوردر ده وصلنا بالفعل، وبنراجعه ✓' : j.err === 'transit' ? 'أوردرك لسه في الطريق، الاستبدال بعد ما تستلمه.' : j.err === 'rate' ? 'بعت طلبات كتير، جرّب بعد شوية.' : j.err === 'repl' ? 'البديل اللي اخترته خلص دلوقتي، اختار غيره.' : j.err === 'photo' ? 'الصور مش واضحة، صوّرها تاني.' : waLine('حصلت مشكلة ومقدرناش نبعت الطلب.'); return draw(); }
       step = 5; draw();
       try { window.clarity && window.clarity('event', 'exchange_sent'); } catch (x) { }
     }).catch(function () { busy = false; err = 'النت فيه مشكلة، جرّب تاني.'; draw(); });
