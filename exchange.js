@@ -20,7 +20,8 @@
   function priceLadder(list) {
     var n = 0, sum = 0;
     list.forEach(function (x) { if (x.offer === false) return; if (x.i == null && +x.price !== 750) { sum += +x.price || 0; return; } n++; sum += 750; });
-    return { total: sum - (n >= 3 ? 600 : n === 2 ? 250 : 0), tag: {} };
+    // 2026-12-15 the offer repeats: EasyOrders applies the biggest of family 3 (600 each) / friends 2 (250) / packs 5 (850), 8 (1450), 11 (2050)
+    return { total: sum - Math.max(600 * Math.floor(n / 3), n >= 2 ? 250 : 0, 850 * Math.floor(n / 5), n >= 8 ? 1450 : 0, n >= 11 ? 2050 : 0), tag: {} };
   }
   function price(list) {   // EasyOrders BOGO over the offer pieces only (minis / original stay outside)
     if (ORDER.rule === 'ladder') return priceLadder(list);

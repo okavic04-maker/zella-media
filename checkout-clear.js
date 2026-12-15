@@ -1011,7 +1011,7 @@
 // coupon row hidden), and ONE line under the products names the offer. The total, «وفّرت» and the totals rows stay EasyOrders' own.
 (function () {
   if (window.__zOfl) return; window.__zOfl = 1;
-  var RX = /عرض (الصحاب|العيلة)/;
+  var RX = /عرض (الصحاب|العيلة)|\d+ برفيوم بـ/;
   var st = document.createElement('style'); st.id = 'zofl-css';
   st.textContent = 'li.zck-ofl p.mt-1{display:none!important}'
     + 'li.zck-ofl .flex-col.items-end>span.line-through{text-decoration:none!important;color:#111827!important;font-weight:600!important}'
@@ -1023,12 +1023,12 @@
     if (!/^\/checkout/.test(location.pathname)) return;
     [].forEach.call(document.querySelectorAll('ul'), function (ul) {
       var lis = ul.querySelectorAll(':scope>li.checkout_cart_item'); if (!lis.length) return;
-      var name = '', off = 0;
+      var name = '', off = 0, names = {};
       [].forEach.call(lis, function (li) {
         var p = li.querySelector('p.mt-1'), t = p ? p.textContent : '';
         if (!RX.test(t)) { li.classList.remove('zck-ofl'); return; }
         li.classList.add('zck-ofl');
-        if (!name) { var sp = p.querySelector('span.truncate'); name = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); }
+        var sp = p.querySelector('span.truncate'), nm1 = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); names[nm1] = (names[nm1] || 0) + 1; name = Object.keys(names).map(function (k) { return k + (names[k] > 1 ? ' × ' + names[k] : ''); }).join(' + ');
         var d = p.querySelector('span[dir="ltr"]'); off += d ? (+d.textContent.replace(/[^\d]/g, '') || 0) : 0;
       });
       var ln = ul.nextElementSibling && ul.nextElementSibling.classList.contains('zofl-line') ? ul.nextElementSibling : null;

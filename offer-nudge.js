@@ -57,7 +57,9 @@
     return out;
   }
   // EasyOrders: exactly 2 offer pieces -> cheaper one half price; 3+ -> one free per 3 (the cheapest ones)
-  function disc(prices) { var a = prices.slice().sort(function (x, y) { return x - y; }), n = a.length; if (n === 2) return Math.max(0, a[0] + a[1] - 1250); if (n >= 3) return Math.max(0, a[0] + a[1] + a[2] - 1650); return 0; }
+  // 2026-12-15 the offer repeats (EasyOrders: biggest of family 3 / friends 2 / packs 5, 8, 11)
+  function zLadN(n){var o=[600*Math.floor(n/3),n>=2?250:0,850*Math.floor(n/5),n>=8?1450:0,n>=11?2050:0];return Math.max.apply(null,o);}
+  function disc(prices) { return zLadN(prices.length); }
   function extraFor(prices, s) { var sum = prices.reduce(function (t, v) { return t + v; }, 0); return (sum + s - disc(prices.concat([s]))) - (sum - disc(prices)); }
   function modeFor(n) { return n === 1 ? 'half' : n === 2 ? 'free' : ''; }
   function findQC() {
@@ -314,7 +316,7 @@
     }
     function upd() {
       var a = now(), n = a.length, sum = a.reduce(function (t, v) { return t + v; }, 0), off = disc(a);
-      var pt = n === 1 ? 'كمّل بـ <b>عرض الصحاب</b>: 2 برفيوم بـ <b>1,250 ج.م</b> ✨' : n === 2 ? 'كمّل بـ <b>عرض العيلة</b>: 3 برفيوم بـ <b>1,650 ج.م</b> ✨' : '<b>عرض العيلة</b> اتفعّل ✓';
+      var pt = n === 1 ? 'كمّل بـ <b>عرض الصحاب</b>: 2 برفيوم بـ <b>1,250 ج.م</b> ✨' : n === 2 ? 'كمّل بـ <b>عرض العيلة</b>: 3 برفيوم بـ <b>1,650 ج.م</b> ✨' : n === 3 ? '<b>عرض العيلة</b> اتفعّل ✓' : '<b>' + n + ' برفيوم</b> بـ <b>' + money(sum - off) + ' ج.م</b> ✓';
       $('.zbs-pt').innerHTML = pt; $('.zbs-fl').style.width = (n <= 1 ? 0 : n === 2 ? 50 : 100) + '%';
       [].forEach.call(o.querySelectorAll('.zbs-d'), function (d) { var on = n >= +d.dataset.k; if (on && !d.classList.contains('on')) { d.classList.add('on'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } if (!on) d.classList.remove('on'); });
       if (n >= 3 && lastN < 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti(); lastN = n;
@@ -378,11 +380,11 @@
     var list = window.__zNudgeList, byId = {}; list.forEach(function (q) { byId[q.i] = q; });
     var its = []; (sheet.cart || []).forEach(function (x) { var q = byId[x.product_id]; if (!q) return; for (var k = 0; k < (x.quantity || 1); k++) its.push({ q: q, v: price(q), o: 0 }); });
     its.push({ q: p, v: price(p), o: 1, me: 1 });
-    var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), sOff3 = disc(srt.slice(0, 3).map(function (x) { return x.v; }));
-    srt.forEach(function (x, i) { x.f = i < 3 ? x.v - sOff3 / 3 : x.v; });
+    var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), sOff3 = disc(srt.map(function (x) { return x.v; }));
+    srt.forEach(function (x) { x.f = x.v - sOff3 / srt.length; });
     var sum = 0, tot = 0; its.forEach(function (x) { sum += x.v; tot += x.f; });
     var me = its[its.length - 1], extra = me.f === 0 ? 0 : tot - (sum - me.v - disc(its.slice(0, -1).map(function (x) { return x.v; })));
-    var sub = 'هتدفع <b>' + money(extra) + ' ج.م</b> بس زيادة بدل ' + money(me.v) + '، والـ 3 برفيوم بـ 1,650 ج.م ✨';
+    var sub = 'هتدفع <b>' + money(extra) + ' ج.م</b> بس زيادة بدل ' + money(me.v) + '، والـ ' + its.length + ' برفيوم بـ ' + money(tot) + ' ج.م ✨';
     var o = document.createElement('div'); o.id = 'zbs-o';
     o.innerHTML = '<div id="zbs" class="zbs3" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
       '<div class="zbs3-h">بكده <b>عرض العيلة</b> اتفعّل ✓</div><div class="zbs3-s">' + sub + '</div><div class="zbs3-r">' +
