@@ -1,8 +1,8 @@
 
 (function(){var STEP = 3;var OFFER_SECTIONS = ['men', 'women'];var MARQUEE_TEXT = [
-'البرفيوم بـ 750 · 2 برفيوم بـ 1,250 · 3 برفيوم بـ 1,650 🔥','الدفع عند الاستلام 💵','استبدال واسترجاع مضمون 📦'
+'البرفيوم بـ 750 · 2 برفيوم بـ 1,250 · 3 برفيوم بـ 1,650','الدفع عند الاستلام','استبدال واسترجاع مضمون'
 ];var MARQUEE_TEXT_EN = [
-'One 750 EGP · Two 1,250 · Three 1,650 🔥','Cash on Delivery 💵','Guaranteed Returns & Exchanges 📦'
+'One 750 EGP · Two 1,250 · Three 1,650','Cash on Delivery','Guaranteed Returns & Exchanges'
 ];function renderMarquee(){var header = document.querySelector('header.sphinx_header');if (!header||document.getElementById('zella-marquee')) return;var items = '';for (var r = 0; r < 4; r++){MARQUEE_TEXT.forEach(function(t){ items += '<span class="zm-item" dir="rtl">' + t + '</span>'; });MARQUEE_TEXT_EN.forEach(function(t){ items += '<span class="zm-item zm-en" dir="ltr">' + t + '</span>'; });}var bar = document.createElement('div');bar.id = 'zella-marquee';bar.innerHTML = '<div class="zm-track">' + items + items + '</div>';header.insertBefore(bar, header.firstChild);}var sectionCache = {};function isOfferProduct(slug){if (sectionCache[slug]!==undefined) return Promise.resolve(sectionCache[slug]);var build = window.__NEXT_DATA__&&window.__NEXT_DATA__.buildId;if (!build) return Promise.resolve({ offer: true, single: false });sectionCache[slug] = fetch('/_next/data/' + build + '/products/' + encodeURIComponent(slug) + '.json?id=' + encodeURIComponent(slug))
 .then(function(r){ return r.ok ? r.json() : null; })
 .then(function(j){var prod = (j&&j.pageProps&&j.pageProps.product)||{};var cats = prod.categories||[];var info = {offer: cats.some(function(c){ return OFFER_SECTIONS.indexOf(c.slug)!==-1; })&&(prod.sale_price||prod.price)===750,prem: cats.some(function(c){ return OFFER_SECTIONS.indexOf(c.slug)!==-1; })&&(prod.sale_price||prod.price)!==750,single: (prod.variants||[]).length===1,was: cats.some(function(c){ return c.slug==='savingspackagesoffers'; })&&prod.sale_price ? prod.price : 0, made: prod.created_at||'', mini: cats.some(function(c){ return c.slug==='minisize'; })
