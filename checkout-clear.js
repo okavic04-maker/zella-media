@@ -1028,7 +1028,7 @@
         var p = li.querySelector('p.mt-1'), t = p ? p.textContent : '';
         if (!RX.test(t)) { li.classList.remove('zck-ofl'); return; }
         li.classList.add('zck-ofl');
-        var sp = p.querySelector('span.truncate'), nm1 = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); names[nm1] = (names[nm1] || 0) + 1; name = Object.keys(names).map(function (k) { return k + (names[k] > 1 ? ' × ' + names[k] : ''); }).join(' + ');
+        var sp = p.querySelector('span.truncate'), nm1 = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); names[nm1] = (names[nm1] || 0) + 1; name = Object.keys(names).map(function (k) { return k + (names[k] > 1 && !/^\d/.test(k) ? ' × ' + names[k] : ''); }).join(' + ');
         var d = p.querySelector('span[dir="ltr"]'); off += d ? (+d.textContent.replace(/[^\d]/g, '') || 0) : 0;
       });
       var ln = ul.nextElementSibling && ul.nextElementSibling.classList.contains('zofl-line') ? ul.nextElementSibling : null;
