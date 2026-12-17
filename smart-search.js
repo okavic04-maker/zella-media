@@ -131,6 +131,8 @@
     // from empty searches (Clarity, weekly review 2026-12-12)
     'كيالي': 'kayali', 'بولغاري': 'bvlgari', 'بلغاري': 'bvlgari', 'بولقاري': 'bvlgari', 'فلانتينو': 'valentino', 'فالانتينو': 'valentino',
     'كارتير': 'cartier', 'كارتييه': 'cartier', 'كارتيه': 'cartier', 'سبايس بومب': 'spicebomb', 'سبايسبومب': 'spicebomb',
+    'او دو تواليت': 'edt', 'او دي تواليت': 'edt', 'اودو تواليت': 'edt', 'اودي تواليت': 'edt', 'او دو توليت': 'edt', 'تواليت': 'edt', 'توليت': 'edt',
+    'او دو بارفان': 'edp', 'او دي بارفان': 'edp', 'او دو برفان': 'edp', 'او دي برفان': 'edp', 'اودو بارفان': 'edp', 'او دو بارفيوم': 'edp', 'او دي بارفيوم': 'edp', 'او دو برفيوم': 'edp', 'او دي برفيوم': 'edp',
     'سترونج': 'stronger', 'ويز': 'with', 'سجنتشار': 'signature', 'سجنتشر': 'signature', 'سيجنتشر': 'signature', 'سيجنيتشر': 'signature', 'فريزاتشي': 'versace'
   };
   var AR_KEYS = Object.keys(AR).sort(function (a, b) { return b.length - a.length; });
@@ -262,6 +264,9 @@
 
   function search(list, raw, n) {
     var f = filters(raw), qw = f.words;
+    // 2026-12-17: EDT / EDP («او دو تواليت») only help the order, they are never needed to match (Spicebomb has no EDT in its name)
+    var CONC = /^(edt|edp)$/, cw = qw.filter(function (w) { return CONC.test(w); });
+    if (cw.length && cw.length < qw.length) qw = qw.filter(function (w) { return !CONC.test(w); }); else cw = [];
     var onlyFilter = !qw.length && (f.max || f.cheap || f.sex || f.mood);
     if (!qw.length && !onlyFilter) return [];
     var out = [], best = 0;
@@ -273,6 +278,7 @@
       if (!hit || hit < Math.ceil(qw.length / 2)) return;
       s = s / qw.length + (hit === qw.length ? 0.3 : 0) + (p.qty > 0 ? 0.08 : 0);   // available ones a bit higher
       if (qw.length > 1 && p.n.indexOf(qw.join(' ')) > -1) s += 0.4;   // the whole phrase as typed ("ysl y")
+      if (cw.length && cw.some(function (w) { return p.w.indexOf(w) > -1; })) s += 0.2;
       out.push([s, p]);
     });
     if (onlyFilter || f.cheap) {
@@ -556,7 +562,10 @@
     ['ck one|سي كي ون|سي كي وان', 'CK One', '', [77, 318, 75, 170, 82, 63, 109, 14, 116, 59, 105, 4, 41, 33, 39, 54], 'ck one'],
     ['polo blue|بولو بلو', 'Polo Blue', 'm', [126, 172, 82, 119, 52, 21, 4, 54], 'polo blue'],
     ['joop|جوب|جووب', 'Joop! Homme', 'm', [16, 65, 99, 74, 73, 33, 34], 'joop'],
-    ['light blue|لايت بلو|لايت بلوو', 'Light Blue', '', [77, 146, 41, 42, 14, 105, 4, 54], 'light blue']
+    ['light blue|لايت بلو|لايت بلوو', 'Light Blue', '', [77, 146, 41, 42, 14, 105, 4, 54], 'light blue'],
+    ['guess|جيس|جيس سيداكتيف|guess seductive', 'Guess Seductive', '', [75, 91, 63, 52, 21, 127, 41, 4, 73], 'guess'],
+    ['virgin island|virgin island water|فيرجن ايلاند|فيرجين ايلاند|فيرجن ايلاند|فرجن ايلاند', 'Creed Virgin Island Water', '', [78, 138, 201, 62, 75, 82, 187, 14, 200, 4, 24], 'virgin island'],
+    ['sweet tooth|سويت توث|سويت تووث|سويت توس', 'Sweet Tooth', 'w', [183, 138, 200, 74, 454, 4, 236], 'sweet tooth']
   ].map(function (m) { return { re: new RegExp(' (?:' + m[0] + ') '), w: m[0].split('|'), name: m[1], sex: m[2], ids: m[3], key: m[4] }; });
   function missingOf(raw, list) {
     var s = nz(raw), q = stripGlue(s).trim(), V = vocab(list);
