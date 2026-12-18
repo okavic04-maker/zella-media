@@ -713,7 +713,7 @@
   function render(raw, list, waiting) {
     ensureDD();
     if (!list.length) {
-      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج للي اتكتب، جرّب اسم البرفيوم أو اختار من مكونات العطر.</div>' + bestHTML() + chipsHTML();
+      dd.innerHTML = waiting ? '<div class="zdd-wait">بندوّر…</div>' : '<div class="zdd-wait">مفيش نتايج للي اتكتب، جرّب اسم البرفيوم أو اختار من مكونات العطر.</div>' + (function (b) { return b ? '<div id="zss" style="padding:0;border-radius:0">' + b + '</div>' : ''; })(bestHTML()) + chipsHTML();   // 2026-12-18: rows need the #zss wrapper for their style
     } else {
       var q = allQuery(raw, list);
       dd.innerHTML = '<div id="zss" style="padding:0;border-radius:0">' + panelHTML(raw, list) + '</div>' +
