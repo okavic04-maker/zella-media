@@ -133,7 +133,11 @@
     'كارتير': 'cartier', 'كارتييه': 'cartier', 'كارتيه': 'cartier', 'سبايس بومب': 'spicebomb', 'سبايسبومب': 'spicebomb',
     'او دو تواليت': 'edt', 'او دي تواليت': 'edt', 'اودو تواليت': 'edt', 'اودي تواليت': 'edt', 'او دو توليت': 'edt', 'تواليت': 'edt', 'توليت': 'edt',
     'او دو بارفان': 'edp', 'او دي بارفان': 'edp', 'او دو برفان': 'edp', 'او دي برفان': 'edp', 'اودو بارفان': 'edp', 'او دو بارفيوم': 'edp', 'او دي بارفيوم': 'edp', 'او دو برفيوم': 'edp', 'او دي برفيوم': 'edp',
-    'سترونج': 'stronger', 'ويز': 'with', 'سجنتشار': 'signature', 'سجنتشر': 'signature', 'سيجنتشر': 'signature', 'سيجنيتشر': 'signature', 'فريزاتشي': 'versace'
+    'سترونج': 'stronger', 'ويز': 'with', 'سجنتشار': 'signature', 'سجنتشر': 'signature', 'سيجنتشر': 'signature', 'سيجنيتشر': 'signature', 'فريزاتشي': 'versace',
+    // from empty searches (Clarity, weekly review 2026-12-19)
+    'بيربيري': 'burberry', 'بيربيري هير': 'burberry her', 'بيربري هير': 'burberry her', 'بربري هير': 'burberry her',
+    'دولتش': 'dolce', 'دولشي': 'dolce', 'امبريال': 'imperial', 'كايلا': 'kayali', 'كايالا': 'kayali', 'مارشيملو': 'marshmallow', 'مارشملو': 'marshmallow',
+    'ميجامار': 'megamare', 'ميجاماري': 'megamare', 'ميجا ماري': 'megamare', 'ميجا مار': 'megamare', 'هيرش': 'hersh', 'لهب': 'lahab', 'ليتن': 'layton'
   };
   var AR_KEYS = Object.keys(AR).sort(function (a, b) { return b.length - a.length; });
 
@@ -149,7 +153,9 @@
     pual: 'paul', pacora: 'paco', pacorabanne: 'paco rabanne', lv: 'louis vuitton',
     // weekly review 2026-12-12
     dekhon: 'dkhoon', dekhoon: 'dkhoon', dokhon: 'dkhoon', arogat: 'arrogate', arogate: 'arrogate', arrogat: 'arrogate',
-    gentell: 'gentleman', gentelll: 'gentleman', gentlman: 'gentleman', saint: 'ysl', laurent: 'ysl', loran: 'ysl', spicebom: 'spicebomb'
+    gentell: 'gentleman', gentelll: 'gentleman', gentlman: 'gentleman', saint: 'ysl', laurent: 'ysl', loran: 'ysl', spicebom: 'spicebomb',
+    // weekly review 2026-12-19
+    bernery: 'burberry', givich: 'givenchy', givic: 'givenchy', dirlor: 'dior', yve: 'ysl', lanui: 'la nuit', lanuit: 'la nuit', belak: 'black', amberyal: 'imperial'
   };
 
   // line word(s) -> brand word(s) added to that product's search words
@@ -159,7 +165,8 @@
     ['khamrah', 'lattafa'], ['asad', 'lattafa'], ['stronger', 'armani'], ['acqua', 'armani'], ['bleu', 'chanel'],
     ['coco mademoiselle', 'chanel'], ['coco noir', 'chanel'], ['chance', 'chanel'], ['tobacco vanille', 'tom ford'], ['oud wood', 'tom ford'], ['baccarat', 'mfk'],
     ['good girl', 'carolina herrera'], ['le male', 'jpg gaultier jean paul'], ['ultra male', 'jpg gaultier jean paul'], ['scandal', 'jpg gaultier jean paul'], ['le beau', 'jpg gaultier jean paul'],
-    ['wanted', 'azzaro'], ['legend', 'montblanc'], ['explorer', 'montblanc'], ['libre', 'ysl'], ['black opium', 'ysl'], ['si', 'armani']
+    ['wanted', 'azzaro'], ['legend', 'montblanc'], ['explorer', 'montblanc'], ['libre', 'ysl'], ['black opium', 'ysl'], ['si', 'armani'],
+    ['linterdit', 'givenchy'], ['gentleman', 'givenchy']
   ];
 
   // words that only describe the request
@@ -449,7 +456,7 @@
     ['حار|توابل|بهارات|سبايسي|spicy|spice|spices', 'توابل', [65, 63, 91, 158, 55, 62, 59, 61, 321, 213, 1070, 1598], 0, 'فيها توابل'],
     ['فواكه|فاكهه|فاكهي|فروتي|fruity|fruit|fruits', 'فواكه', [132, 182, 146, 170, 117, 174, 169, 184, 261, 175, 194, 320, 319, 726, 179, 193, 161, 171, 176, 297], 0, 'فيها فواكه'],
     ['شرقي|اورينتال|oriental', 'شرقي', [54, 114, 68, 55, 65, 15, 69, 483], 0, 'بطابع شرقي'],
-    ['بودري|بودره|سوسن|ايريس|iris|powdery', 'بودري', [11, 101, 116], 0, 'بنوتات بودري'],
+    ['بيبي بودر|baby powder|بودري|بودره|سوسن|ايريس|iris|powdery', 'بودري', [11, 101, 116], 0, 'بنوتات بودري'],
     ['عسل|honey', 'عسل', [181, 53]],
     ['كراميل|caramel', 'كراميل', [183, 1606, 434]],
     ['كرز|cherry', 'كرز', [176, 297, 298]],
@@ -459,6 +466,7 @@
     ['قرفه|cinnamon', 'قرفة', [65, 868]],
     ['نعناع|منت|mint', 'نعناع', [160]],
     ['اناناس|pineapple', 'أناناس', [170]],
+    ['زنجبيل|جنزبيل|ginger', 'زنجبيل', [62, 739]],
     ['هيل|حبهان|cardamom', 'هيل', [63]],
     ['باتشولي|patchouli', 'باتشولي', [34]],
     ['تونكا|tonka', 'تونكا', [73]]
