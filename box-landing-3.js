@@ -179,6 +179,6 @@ if(location.hash=='#soldout')stockOut('orcblack');
     if(!sent){good=ready()?good+1:0;if(good>=3){var b=[].find.call(document.querySelectorAll('.checkout_button button'),function(x){return /إتمام الطلب/.test(x.textContent)&&!x.disabled});if(b){sent=Date.now();ev('lp_auto_send');b.click()}}
       else if(Date.now()-t0>25000)open('notready');return}
     var t=toasts();if(/التحقق الأمني|خطأ|فشل|حدث|مطلوب|غير صحيح/.test(t)||challenge())return open('check');
-    if(Date.now()-sent>(/جاري/.test(t)?30000:12000))open('slow');
+    if(Date.now()-sent>(/جاري/.test(t)?18000:12000))open('slow');
   },250);
 })();
