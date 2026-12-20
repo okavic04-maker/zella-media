@@ -178,7 +178,8 @@ if(location.hash=='#soldout')stockOut('orcblack');
 
     }catch(e){try{clarity('event','lp_error')}catch(x){}location.replace('/collections/men')}
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  /* 2026-12-20: draw as soon as <body> exists (the file now also comes from an early async tag), not at DOMContentLoaded */
+  (function w(){document.body?run():setTimeout(w,20)})();
 })();
 /* one-tap order: the customer already pressed «إتمام الطلب» on the landing, so /checkout (filled by offer-nudge) is submitted once behind a cover.
    EasyOrders' own button, security check and fake-order blocker do their work unchanged; on any doubt the cover goes and the customer finishes by hand. */
