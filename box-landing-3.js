@@ -29,7 +29,7 @@ function px(e){var c=chosen(),val=PR[c.length],ids=c.map(function(p){return p.id
 var tt;function toast(t){var x=$('#tst');x.textContent=t;x.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){x.classList.remove('on')},2400)}
 
 /* cards are built once, later only classes / texts change (bottle-fx layers stay on the pictures) */
-$('#g3').innerHTML=[0,2,1].map(function(i){var p=P[i];return '<button class="it" data-i="'+i+'" aria-pressed="true"><img src="media/stage'+(i+1)+'.webp" alt="'+p.en+'"><span class="ck">✓</span><span class="nm">'+p.n.replace(' إن روما إنتنس',' إن روما')+'</span><span class="br">'+p.v+'</span><span class="ad"></span></button>'}).join('');
+$('#g3').innerHTML=[0,2,1].map(function(i){var p=P[i];return '<button class="it" data-i="'+i+'" aria-pressed="true"><img src="https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@ddbee9a884aff8f5fa62a4083caa05e2ea956fbb/trio/stage'+(i+1)+'.webp" alt="'+p.en+'"><span class="ck">✓</span><span class="nm">'+p.n.replace(' إن روما إنتنس',' إن روما')+'</span><span class="br">'+p.v+'</span><span class="ad"></span></button>'}).join('');
 var cards=[].slice.call(R.querySelectorAll('#g3 .it')).sort(function(a,b){return a.dataset.i-b.dataset.i}),tiers=[].slice.call(R.querySelectorAll('#mt button'));
 $('#g3').onclick=function(e){var c=e.target.closest('.it');if(!c)return;var i=+c.dataset.i;
   if(sel[i]&&cnt()==1){toast('لازم برفيوم واحد على الأقل');return}
