@@ -9,8 +9,8 @@
   if (zexWanted()) { if (document.body) window.zellaExchange(); else document.addEventListener('DOMContentLoaded', window.zellaExchange); }
   function start() {
   // Bosta «تبديل» price, size small/medium, pickup Cairo, with 14% VAT (business.bosta.co → خطط الأسعار, read 2026-12-08), rounded UP to a whole pound
-  var EX_ZONES = [[108, /القاهر|الجيز/], [114, /الاسكندري|الإسكندري|البحير/], [124, /الدقهلي|القليوبي|الغربي|كفر الشيخ|المنوفي|الشرقي|دمياط|الاسماعيلي|الإسماعيلي|بورسعيد|بور سعيد|السويس/],
-    [141, /الفيوم|بني سويف|بنى سويف|المنيا|اسيوط|أسيوط|سوهاج/], [160, /قنا|الاقصر|الأقصر|اسوان|أسوان|البحر الاحمر|البحر الأحمر|مطروح/], [165, /الساحل/], [181, /سيناء|الوادي الجديد/]];
+  var EX_ZONES = [[75, /القاهر|الجيز/], [80, /الاسكندري|الإسكندري/], [85, /البحير|الدقهلي|القليوبي|الغربي|كفر الشيخ|المنوفي|الشرقي|دمياط|الاسماعيلي|الإسماعيلي|بورسعيد|بور سعيد|السويس/],
+    [90, /الفيوم|بني سويف|بنى سويف|المنيا|اسيوط|أسيوط|سوهاج|قنا|الاقصر|الأقصر|اسوان|أسوان/], [120, /البحر الاحمر|البحر الأحمر/], [125, /مطروح/], [160, /الساحل/], [185, /سيناء|الوادي الجديد/]];
   function zoneFee(g) { for (var i = 0; i < EX_ZONES.length; i++) if (EX_ZONES[i][1].test(g || '')) return EX_ZONES[i][0]; return EX_ZONES[0][0]; }
   var EX_SHIP = 0;   // set from the order's governorate below; paid by the customer when he changed his mind (not our mistake)
   var OFFERS = [{ k: 'bogo', name: 'اشتري 2 وخد التالتة مجاناً', from: '2026-11-01', to: null, cats: /men collection|women collection/i }];
