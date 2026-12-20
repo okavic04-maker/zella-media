@@ -102,7 +102,7 @@ function next(){if(run)return;atc();var f=val(),m=miss(f);if(m){tried=true;ev('l
 $('#cp').onclick=function(){if(run)return;auto=false;ev('lp_coupon');next()};
 $('#next').onclick=$('#go2').onclick=function(){if(run)return;auto=true;next()};
 function busy(b){run=b;$('#cov').classList.toggle('on',b&&auto&&LIVE);['#next','#go2'].forEach(function(s){$(s).disabled=b});if(b)$('#next').textContent=$('#go2').textContent='لحظة واحدة…';else draw()}
-addEventListener('pageshow',function(e){if(e.persisted&&run){$('#oc').classList.remove('open');busy(false)}});
+addEventListener('pageshow',function(e){if(e.persisted){$('#oc').classList.remove('open');busy(false)}});
 function J(r){if(!r.ok)throw 0;return r.json()}
 function gidGet(){try{return JSON.parse(localStorage.getItem('guest-id')).state.guestId}catch(e){return null}}
 function qty(id,q){return fetch(API+'cart-items/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:q})}).then(function(r){if(!r.ok)throw 0})}
