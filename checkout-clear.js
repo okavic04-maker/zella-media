@@ -1103,3 +1103,18 @@
   }, true);
   setInterval(tick, 400);
 })();
+
+// 2026-12-22 (owner picked «هـ»): phones: the checkout logo row = logo centered between two thin turquoise lines, tighter (card 72 -> 50 px from the top)
+(function () {
+  if (window.__zLogoRow) return; window.__zLogoRow = 1;
+  var H = 'html body header.sticky:has(>.checkout_header)';
+  var st = document.createElement('style'); st.id = 'zlogo-css';
+  st.textContent = '@media (max-width:1023px){' +
+    H + '>.checkout_header{justify-content:center!important;align-items:center;gap:10px;padding:6px 14px 0!important}' +
+    H + '>.checkout_header::before,' + H + '>.checkout_header::after{content:"";display:block;flex:1 1 0;min-width:40px;height:1.5px;background:linear-gradient(270deg,transparent,#5eead4)}' +
+    H + '>.checkout_header::after{background:linear-gradient(90deg,transparent,#5eead4)}' +
+    H + '>.checkout_header>a{flex:0 0 auto}' +
+    H + ' img{height:28px!important}' +
+    'html body form.checkout_form{padding-top:8px!important}}';
+  (document.head || document.documentElement).appendChild(st);
+})();
