@@ -212,6 +212,7 @@
   function cartBtn() { return [].slice.call(document.querySelectorAll('header button')).filter(function (x) { return /items in cart/.test(x.innerText); })[0]; }
   var retDone = false;
   function ret() {
+    retDone = true; return;   // 2026-12-22 owner «شيل 8»: the «سلتك مستنياك» card is off (shown 110 times in 7 days, opened 4)
     if (retDone || /^\/(checkout|thanks)/.test(location.pathname)) return;
     try { if (sessionStorage.getItem('zcap-ret') && !window.__zcapRetForce) { retDone = true; return; } } catch (e) { }
     var b = cartBtn(), m = b && b.innerText.match(/(\d+)/), n = m ? +m[1] : 0;
