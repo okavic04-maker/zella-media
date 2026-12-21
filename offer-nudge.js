@@ -228,7 +228,12 @@
   function curProduct(list) { var m = location.pathname.match(/^\/products\/([^/?#]+)/); if (!m) return null; var s = decodeURIComponent(m[1]).toLowerCase(); return list.filter(function (p) { return p.s.toLowerCase() === s; })[0] || null; }
   function prefetch() { if (!/^\/products\//.test(location.pathname)) return; loadList(); loadNotes(); getCart().then(function (c) { sheet.cart = c; setTimeout(warm, 300); }); }
   function closeSheet() { var o = document.getElementById('zbs-o'); if (!o) return; o.classList.remove('in'); setTimeout(function () { o.remove(); }, 220); document.documentElement.style.overflow = ''; }
-  function go(btn) { closeSheet(); sheet.pass = true; try { btn.click(); } finally { setTimeout(function () { sheet.pass = false; }, 0); } }
+  // 2026-12-21 (owner): «اضغط هنا للشراء» on a perfume ALREADY in the cart = open the checkout with the same quantity (the theme's buy-now added one more = 2 of the same)
+  function pid() { var e = document.getElementById('product-id'); var v = e && e.getAttribute('data-product-id'); if (v) return v; var p = window.__zNudgeList && curProduct(window.__zNudgeList); return p ? p.i : ''; }
+  function has(c) { var id = pid(); return !!id && (c || []).some(function (x) { return x.product_id === id && +x.quantity > 0; }); }
+  function toCk() { closeSheet(); clarity('buy_in_cart'); try { if (window.next && window.next.router) { window.next.router.push('/checkout'); return; } } catch (er) {} location.href = '/checkout'; }
+  function rawGo(btn) { closeSheet(); sheet.pass = true; try { btn.click(); } finally { setTimeout(function () { sheet.pass = false; }, 0); } }
+  function go(btn, c) { if (c) { sheet.cart = c; return has(c) ? toCk() : rawGo(btn); } var done = false; var f = function (c2) { if (done) return; done = true; if (c2) sheet.cart = c2; if (c2 && has(c2)) toCk(); else rawGo(btn); }; getCart().then(f, function () { f(null); }); setTimeout(function () { f(null); }, 2500); }
   document.addEventListener('click', function (e) {
     if (sheet.pass) return;
     var btn = e.target.closest && e.target.closest('button'); if (!btn || !/اضغط هنا للشراء/.test(btn.textContent)) return;
@@ -236,7 +241,8 @@
     var slug = (location.pathname.match(/^\/products\/([^/?#]+)/) || [])[1] || '';
     // 2026-12-07 (owner: Hug Scent went straight to checkout): once per PERFUME per visit (was once per visit for all),
     // and when the list / cart are not loaded yet the tap waits for them (max 2.5 s) instead of skipping the sheet
-    try { if (sessionStorage.getItem('zbs-no-' + slug.toLowerCase())) return; } catch (er) {}
+    var no = false; try { no = !!sessionStorage.getItem('zbs-no-' + slug.toLowerCase()); } catch (er) {}
+    if (no) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (!btn.dataset.zwait) { btn.dataset.zwait = '1'; go(btn); setTimeout(function () { delete btn.dataset.zwait; }, 2600); } return; }
     function decide() {
       var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
       var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
@@ -245,17 +251,12 @@
       var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return null;
       return [p, mode, after, c];
     }
-    if (sheet.cart && window.__zNudgeList) {
-      var d = decide(); if (!d) return;
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      openAny(btn, d); return;
-    }
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (btn.dataset.zwait) return; btn.dataset.zwait = '1';
-    var gone = false, t0 = Date.now();
-    var fin = function (open) { if (gone) return; gone = true; delete btn.dataset.zwait; var d = open && decide(); if (d) openAny(btn, d); else go(btn); };
-    Promise.all([loadList().then(function (l) { window.__zNudgeList = window.__zNudgeList || l; }), loadNotes().then(function (n) { window.__zNudgeNotes = window.__zNudgeNotes || n; }), getCart().then(function (c) { sheet.cart = c; })])
-      .then(function () { fin(Date.now() - t0 < 2500); }, function () { fin(false); });
+    var gone = false, t0 = Date.now(), fresh = null;
+    var fin = function (open) { if (gone) return; gone = true; delete btn.dataset.zwait; var d = open && decide(); if (d) openAny(btn, d); else go(btn, fresh); };
+    Promise.all([loadList().then(function (l) { window.__zNudgeList = window.__zNudgeList || l; }), loadNotes().then(function (n) { window.__zNudgeNotes = window.__zNudgeNotes || n; }), getCart().then(function (c) { sheet.cart = c; fresh = c; })])
+      .then(function () { if (fresh && has(fresh)) { if (!gone) { gone = true; delete btn.dataset.zwait; toCk(); } return; } fin(Date.now() - t0 < 2500); }, function () { fin(false); });
     setTimeout(function () { fin(false); }, 2500);
   }, true);
   // owner 2026-12-07 («ابنيها»): the sheet is about FINISHING the order. Top = his perfume ✓, offer steps bar (طلبك ← التانية بنص التمن ← التالتة مجاناً),
