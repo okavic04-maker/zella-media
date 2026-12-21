@@ -36,7 +36,10 @@
   var C7976f57 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
   var C0cb4be0 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
   var C76438de = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@d651924c62e9623c46450fb9abf19a34eb549f5d/bottles/';
+  var Ca8f2001 = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@a8f2001ad170697c9ae7136fade56bf3f05fd23a/bottles/';
   var B = {
+    "chery1": { id: '1797864281046869956', b: Ca8f2001 + 'chery1-bottle.webp', bg: Ca8f2001 + 'chery1-bg.webp', s: Ca8f2001 + 'chery1-bottle-s.webp', x: 379 / 1080, y: 176 / 1080, w: 322 / 1080, h: 630 / 1080 },
+    "scand10": { id: '1797864295066184720', b: Ca8f2001 + 'scand10-bottle.webp', bg: Ca8f2001 + 'scand10-bg.webp', s: Ca8f2001 + 'scand10-bottle-s.webp', x: 240 / 1080, y: 268 / 1080, w: 600 / 1080, h: 538 / 1080 },
     "laFolie": { id: '1797175341082403009', b: C76438de + 'laFolie-bottle.webp', bg: C76438de + 'laFolie-bg.webp', s: C76438de + 'laFolie-bottle-s.webp', x: 240 / 1080, y: 456 / 1080, w: 600 / 1080, h: 350 / 1080 },
     "olypmeaparfum": { id: '1797175354539832606', b: C76438de + 'olypmeaparfum-bottle.webp', bg: C76438de + 'olypmeaparfum-bg.webp', s: C76438de + 'olypmeaparfum-bottle-s.webp', x: 240 / 1080, y: 424 / 1080, w: 600 / 1080, h: 382 / 1080 },
     "Decadence": { id: '1797175368588381698', b: C76438de + 'Decadence-bottle.webp', bg: C76438de + 'Decadence-bg.webp', s: C76438de + 'Decadence-bottle-s.webp', x: 250 / 1080, y: 382 / 1080, w: 608 / 1080, h: 304 / 1080 },
