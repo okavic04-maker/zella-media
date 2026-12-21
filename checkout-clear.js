@@ -311,7 +311,8 @@
       });
     });
     if (tg) {
-      var cntN = document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item').length, stk = tg.querySelector('span.relative'), cb = stk && stk.querySelector('.zsm-c');
+      var cntN = 0; [].forEach.call(document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item'), function (li) { var b = li.querySelector('a>span.absolute'); cntN += b ? (zNum(b.textContent) || 1) : 1; });   // 2026-12-22: pieces (qty badges), was the number of products (2 of one perfume showed «1»)
+      var stk = tg.querySelector('span.relative'), cb = stk && stk.querySelector('.zsm-c');
       if (stk && cntN) { if (!cb) { cb = document.createElement('span'); cb.className = 'zsm-c'; stk.appendChild(cb); } if (cb.textContent !== String(cntN)) cb.textContent = cntN; }
       var svd = tg.querySelector('[data-invoice=checkout-mobile-total-savings]'); if (svd) { var sn = 'وفّرت ' + (svd.textContent.replace(/[^\d]/g, '') || 0) + ' ج.م'; if (svd.dataset.zs !== sn) svd.dataset.zs = sn; }
       if (!tg.querySelector('.zsm-d')) { var dl2 = document.createElement('span'); dl2.className = 'zsm-d'; dl2.innerHTML = 'عرض المنتجات <i>⌄</i>'; tg.appendChild(dl2); }
