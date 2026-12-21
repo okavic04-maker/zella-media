@@ -1040,3 +1040,66 @@
   }
   tick(); setInterval(tick, 300);
 })();
+
+// 2026-12-21 (owner «آه جهّزه»): checkout first screen on phones = the order card (picture + total) right under the delivery card,
+// above the form, so the customer sees what he is buying first; formal heading -> «بياناتك علشان نوصّلك الطلب». CSS only (no redraw, no jump).
+(function () {
+  if (window.__zFirst) return; window.__zFirst = 1;
+  var P = '.max-w-lg:has(>.checkout_mobile_bottom_summary)';
+  var st = document.createElement('style'); st.id = 'zfirst-css';
+  st.textContent = '@media (max-width:1023px){' + P + '{display:flex!important;flex-direction:column}' +
+    P + '>.checkout_mobile_bottom_summary{order:1;margin-top:10px!important;margin-bottom:4px!important;min-height:162px}' +
+    P + '>.contact-info-heading{order:2}' +
+    '.contact-info-heading h2.text-lg{font-size:0!important}' +
+    '.contact-info-heading h2.text-lg::after{content:"بياناتك علشان نوصّلك الطلب";font-size:18px;line-height:28px}}';
+  (document.head || document.documentElement).appendChild(st);
+})();
+
+// 2026-12-22 (owner picked idea 2 «شريط صور»): the open «ملخص طلبك» on phones = one row of small pictures with the price under each
+// (sideways scroll for many pieces) instead of one big row per perfume; coupon box folded behind a small link «عندك كود خصم؟»;
+// tighter totals. With 3 pieces the open card is ~380 px instead of ~670. CSS + one link, theme rows are only restyled.
+(function () {
+  if (window.__zStrip) return; window.__zStrip = 1;
+  var C = '#checkout-mobile-order-summary-content', H = document.documentElement;
+  var st = document.createElement('style'); st.id = 'zstrip-css';
+  st.textContent = '@media (max-width:1023px){' +
+    C + ' ul.checkout_mobile_cart_items_container{display:flex!important;gap:12px;overflow-x:auto;padding:6px 2px 4px!important;border:0!important;scrollbar-width:none}' +
+    C + ' ul.checkout_mobile_cart_items_container::-webkit-scrollbar{display:none}' +
+    C + ' ul.checkout_mobile_cart_items_container>li{flex:0 0 auto;flex-direction:column!important;align-items:center!important;gap:4px!important;padding:0!important;border:0!important;width:62px}' +
+    C + ' ul>li>a{width:56px!important;height:56px!important;border-radius:12px;overflow:visible}' +
+    C + ' ul>li>a>div{border-radius:12px}' +
+    C + ' ul>li .min-w-0.flex-1>div>div.min-w-0.flex-1{display:none!important}' +
+    C + ' ul>li .min-w-0.flex-1{width:100%;text-align:center}' +
+    C + ' ul>li .min-w-0.flex-1>div{justify-content:center!important}' +
+    C + ' ul>li .min-w-0.flex-1>div>div:last-child{align-items:center!important;font-size:12px;font-weight:700}' +
+    C + ' .zofl-line{margin-top:6px!important}' +
+    C + ' dl.border-t{padding-top:10px!important;padding-bottom:6px!important}' +
+    C + ' dl.space-y-4>*+*{margin-top:8px!important}' +
+    C + ' dl>div.border-t.pt-6{padding-top:10px!important}' +
+    'html:not(.zcp-on) ' + C + ' #checkout-mobile-discount-section{display:none!important}' +
+    C + ' #checkout-mobile-discount-section{margin-bottom:10px!important}' +
+    '#zcp-lnk{display:block;background:none;border:0;padding:2px 0 6px;color:#0d9488;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
+    'html.zcp-on #zcp-lnk{display:none}}' +
+    '@media (min-width:1024px){#zcp-lnk{display:none}}';
+  (document.head || document.documentElement).appendChild(st);
+  function tick() {
+    if (!/^\/checkout/.test(location.pathname)) { H.classList.remove('zcp-on'); return; }
+    var c = document.querySelector(C), dl = c && c.querySelector('dl'); if (!dl) return;
+    // a coupon already typed / applied (or an error under it) keeps the box open
+    var ds = c.querySelector('#checkout-mobile-discount-section'), inp = ds && ds.querySelector('input');
+    if (inp && inp.value) H.classList.add('zcp-on');
+    if (document.getElementById('zcp-lnk') && dl.contains(document.getElementById('zcp-lnk'))) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'zcp-lnk'; b.textContent = 'عندك كود خصم؟';
+    b.addEventListener('click', function () {
+      H.classList.add('zcp-on'); try { if (window.clarity) window.clarity('event', 'coupon_open'); } catch (e) {}
+      setTimeout(function () { var i = c.querySelector('#checkout-mobile-discount-section input'); if (i) i.focus(); }, 50);
+    });
+    dl.insertBefore(b, dl.firstChild);
+  }
+  // the theme's own «إضافة خصم» link (closed card) opens the summary at the coupon: keep the box open then
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('button,a,span,div'); if (!t || t.id === 'zcp-lnk') return;
+    if (/إضافة خصم/.test(t.textContent || '') && (t.textContent || '').length < 30) H.classList.add('zcp-on');
+  }, true);
+  setInterval(tick, 400);
+})();
