@@ -191,9 +191,9 @@ if(location.hash=='#soldout')stockOut('orcblack');
   var done=0,iv=0,t0=Date.now(),sent=0,good=0;if(!F||Date.now()-F.t>90000){H.classList.remove('zgo');return}
   function val(id){var e=document.getElementById(id);return e?e.value:''}
   function ready(){var s=document.getElementById('shipping-region'),o=s&&s.options[s.selectedIndex],b=document.querySelector('.checkout_mobile_total_toggle');
-    if(!b||H.classList.contains('zck-tw'))return false;
+    if(!b||(!F.box&&H.classList.contains('zck-tw')))return false;
     var nums=(b.innerText||b.textContent).replace(/,/g,'').match(/\d+/g)||[];
-    return val('shipping-name').replace(/\s+/g,' ').trim()===F.n&&val('shipping-tel').replace(/\D/g,'')===F.p&&o&&o.textContent.trim()===F.g&&val('shipping-address').replace(/\s+/g,' ').trim()===F.a&&nums.indexOf(String(F.total))>-1}
+    return val('shipping-name').replace(/\s+/g,' ').trim()===F.n&&val('shipping-tel').replace(/\D/g,'')===F.p&&o&&o.textContent.trim()===F.g&&val('shipping-address').replace(/\s+/g,' ').trim()===F.a&&(F.box||nums.indexOf(String(F.total))>-1)}
   function toasts(){return [].map.call(document.querySelectorAll('[role=status]'),function(x){return x.textContent}).join(' ')}
   function challenge(){return [].some.call(document.querySelectorAll('iframe[src*="turnstile"]'),function(f){var r=f.getBoundingClientRect();return r.width>100&&r.height>40&&getComputedStyle(f).visibility!=='hidden'&&getComputedStyle(f).opacity!=='0'})}
   iv=setInterval(function(){
