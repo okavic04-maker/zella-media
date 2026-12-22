@@ -207,7 +207,7 @@
     'button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child{font-size:0!important}button.checkout_mobile_total_toggle>span:first-child>span.min-w-0>span:first-child:after{content:"إجمالي طلبك";font-size:15px;font-weight:800;color:#0f172a}' +
     'button.checkout_mobile_total_toggle>span.flex-col svg{display:none!important}' +
     'button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]{margin-top:4px;padding:2px 8px;border-radius:10px;background:#fff1e6;color:#ea580c!important;font-size:0!important;font-weight:800!important}' +
-    'button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]>*{display:none!important}button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings][data-zs]:after{content:attr(data-zs);font-size:11px}' +
+    'button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]>*{display:none!important}button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings][data-zs]:after{content:attr(data-zn);font-size:11px}button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings][data-zs]:not([data-zn]){display:none!important}' +
     '.zsm-d{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px dashed #e5e7eb;padding-top:8px;font-size:12px;font-weight:700;color:#0d9488}' +
     '.zsm-d i{font-style:normal;display:inline-block;transition:transform .2s}button.checkout_mobile_total_toggle[aria-expanded=true] .zsm-d i{transform:rotate(180deg)}';
   var ZF = [['shipping-name', 'اسمك بالكامل'], ['shipping-tel', 'رقم الموبايل'], ['shipping-region', 'المحافظة'], ['shipping-address', 'العنوان']];
@@ -314,7 +314,7 @@
       var cntN = 0; [].forEach.call(document.querySelectorAll('#checkout-mobile-order-summary-content li.checkout_cart_item'), function (li) { var b = li.querySelector('a>span.absolute'); cntN += b ? (zNum(b.textContent) || 1) : 1; });   // 2026-12-22: pieces (qty badges), was the number of products (2 of one perfume showed «1»)
       var stk = tg.querySelector('span.relative'), cb = stk && stk.querySelector('.zsm-c');
       if (stk && cntN) { if (!cb) { cb = document.createElement('span'); cb.className = 'zsm-c'; stk.appendChild(cb); } if (cb.textContent !== String(cntN)) cb.textContent = cntN; }
-      var svd = tg.querySelector('[data-invoice=checkout-mobile-total-savings]'); if (svd) { var sn = 'وفّرت ' + (svd.textContent.replace(/[^\d]/g, '') || 0) + ' ج.م'; if (svd.dataset.zs !== sn) svd.dataset.zs = sn; }
+      var svd = tg.querySelector('[data-invoice=checkout-mobile-total-savings]'); if (svd) { var sn = 'وفّرت ' + (svd.textContent.replace(/[^\d]/g, '') || 0) + ' ج.م'; if (svd.dataset.zs !== sn) svd.dataset.zs = sn; var zn = window.__zOfferName ? window.__zOfferName + ' ✓' : ''; if (zn) { if (svd.dataset.zn !== zn) svd.dataset.zn = zn; } else if (svd.dataset.zn) delete svd.dataset.zn; }
       if (!tg.querySelector('.zsm-d')) { var dl2 = document.createElement('span'); dl2.className = 'zsm-d'; dl2.innerHTML = 'عرض المنتجات <i>⌄</i>'; tg.appendChild(dl2); }
     }
     // product name in the closed summary row («+ N كمان» when more items)
@@ -1033,13 +1033,19 @@
         var d = p.querySelector('span[dir="ltr"]'); off += d ? (+d.textContent.replace(/[^\d]/g, '') || 0) : 0;
       });
       var ln = ul.nextElementSibling && ul.nextElementSibling.classList.contains('zofl-line') ? ul.nextElementSibling : null;
-      if (!name) { if (ln) ln.remove(); return; }
-      var html = '<span>' + name + ' ✓</span>' + (off ? '<b>وفّرت ' + off.toLocaleString('en-US') + ' ج.م</b>' : '');
+      if (!name) { if (ln) ln.remove(); window.__zOfferName = ''; return; }
+      var html = '<span>' + name + ' ✓</span>';   // 2026-12-22 owner: no «وفّرت X» at checkout, the offer name only
+      var n1 = name.split(' + ')[0]; window.__zOfferName = (n1.indexOf(':') > 0 ? n1.split(':')[0] : n1.split('(')[0]).trim();
       if (!ln) { ln = document.createElement('div'); ln.className = 'zofl-line'; ul.parentNode.insertBefore(ln, ul.nextSibling); }
       if (ln.innerHTML !== html) ln.innerHTML = html;
     });
   }
-  tick(); setInterval(tick, 300);
+  function pill() {   // 2026-12-22: the closed card's pill = offer name (set here too: the summary code can run before the name is known)
+    var svd = document.querySelector('button.checkout_mobile_total_toggle [data-invoice=checkout-mobile-total-savings]'); if (!svd) return;
+    var zn = window.__zOfferName ? window.__zOfferName + ' ✓' : '';
+    if (zn) { if (svd.dataset.zn !== zn) svd.dataset.zn = zn; } else if (svd.dataset.zn) delete svd.dataset.zn;
+  }
+  tick(); pill(); setInterval(function () { tick(); pill(); }, 300);
 })();
 
 // 2026-12-21 (owner «آه جهّزه»): checkout first screen on phones = the order card (picture + total) right under the delivery card,
@@ -1117,5 +1123,14 @@
     H + '>.checkout_header>a{flex:0 0 auto}' +
     H + ' img{height:28px!important}' +
     'html body form.checkout_form{padding-top:8px!important}}';
+  (document.head || document.documentElement).appendChild(st);
+})();
+
+// 2026-12-22 (owner «شيل وفّرت وحط اسم العرض»): no saved-amount lines at checkout: «وفّرت مع العرض X» rows and the per-item «وفّرت X» are hidden;
+// the closed card's orange pill now says the offer's name («عرض العيلة ✓»), the offer line inside says only «<offer> ✓».
+(function () {
+  if (window.__zNoSave) return; window.__zNoSave = 1;
+  var st = document.createElement('style'); st.id = 'znosave-css';
+  st.textContent = 'div:has(>.zck-gift):not([data-invoice=checkout-mobile-total-savings]),.zck-dsave{display:none!important}';
   (document.head || document.documentElement).appendChild(st);
 })();
