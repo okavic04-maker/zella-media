@@ -138,6 +138,7 @@
   var trapped = false, shown = false;
   function seen() { try { return sessionStorage.getItem('zck-back') === '1'; } catch (e) { return shown; } }
   function trapBack() {
+    return;   // 2026-12-22 owner: the Back sheet «عندك سؤال قبل ما تطلب؟» is off, Back leaves checkout at once
     if (trapped || seen()) return;
     trapped = true;
     history.pushState({ zck: 1 }, '', location.href);
