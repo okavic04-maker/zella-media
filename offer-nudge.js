@@ -157,7 +157,14 @@
     '#zbs .zbs-qr{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:220px;overflow:auto}#zbs .zbs-qm{font-size:12px;color:#64748b;text-align:center;padding:6px}' +
     '#zbs .zbs-c.zbs-qi{display:flex;align-items:center;gap:8px;text-align:right;padding:6px 8px;opacity:1;transform:none;transition-delay:0s!important}#zbs .zbs-c.zbs-qi .zbs-im{width:46px;min-width:46px;height:46px;aspect-ratio:auto}' +
     '#zbs .zbs-qt{flex:1;min-width:0}#zbs .zbs-qi .zbs-n{text-align:right}#zbs .zbs-qi .zbs-nt{-webkit-line-clamp:1}#zbs .zbs-qi .zbs-p{white-space:nowrap;font-size:13px}#zbs .zbs-qi .zbs-add{width:auto;padding:0 10px;margin:0;flex:none}' +
-    '#zbs.zfull .zbs-q{display:none}';
+    '#zbs.zfull .zbs-q{display:none}' +
+    '#zbs .zbs-q,#zbs .zbs-sv{display:none!important}' +
+    '#zbs.zstep1 .zbs-pr,#zbs.zstep1 .zbs-uh,#zbs.zstep1 .zbs-r,#zbs.zstep1 .zbs-tt,#zbs.zstep1 .zbs-buy,#zbs.zstep1 .zbs-alt{display:none!important}#zbs:not(.zstep1) .zbs-c1{display:none}' +
+    '#zbs .zbs-c1{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}' +
+    '#zbs .zbs-1me{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border:0;border-radius:16px;background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;font:800 17px Almarai,inherit;box-shadow:0 8px 22px rgba(13,148,136,.28)}' +
+    '#zbs .zbs-1me i{font-style:normal;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-size:14px}' +
+    '#zbs .zbs-1more{height:52px;border:1.5px solid #fdba74;border-radius:16px;background:#fff7ed;color:#c2410c;font:800 16px Almarai,inherit}' +
+    '#zbs .zbs-1alt{height:36px;border:0;background:none;color:#64748b;font:700 14px Almarai,inherit;text-decoration:underline;text-underline-offset:3px}';
   function css() { if (!document.getElementById('znudge-css2')) { var s2 = document.createElement('style'); s2.id = 'znudge-css2'; s2.textContent = CSS2; document.head.appendChild(s2); } if (document.getElementById('znudge-css')) return; var s = document.createElement('style'); s.id = 'znudge-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   function formEls() { return [].slice.call(document.querySelectorAll('[id^="shipping-"], textarea.zckf-ta')).filter(function (e) { return /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && e.type !== 'hidden'; }).map(function (e) { if (!e.id && !e.name) e.dataset.zk = 'zckf-ta'; return e; }); }
@@ -241,7 +248,7 @@
     var slug = (location.pathname.match(/^\/products\/([^/?#]+)/) || [])[1] || '';
     // 2026-12-07 (owner: Hug Scent went straight to checkout): once per PERFUME per visit (was once per visit for all),
     // and when the list / cart are not loaded yet the tap waits for them (max 2.5 s) instead of skipping the sheet
-    var no = false; try { no = !!sessionStorage.getItem('zbs-no-' + slug.toLowerCase()); } catch (er) {}
+    var no = false; try { no = !!sessionStorage.getItem('zbs-no-all') || !!sessionStorage.getItem('zbs-no-' + slug.toLowerCase()); } catch (er) {}   // 2026-12-22 owner: the sheet once per VISIT
     if (no) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (!btn.dataset.zwait) { btn.dataset.zwait = '1'; go(btn); setTimeout(function () { delete btn.dataset.zwait; }, 2600); } return; }
     function decide() {
       var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
@@ -271,7 +278,7 @@
     preload([p].concat(picks(p, list, skip, window.__zNudgeNotes, 3)));
   }
   function openSheet(btn, p, mode, after, c) {
-    css(); clarity('sheet_show_' + mode); ctag('sheet_seen'); ctag('sheet_mode', mode); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); } catch (er) {}   // once per perfume per visit
+    css(); clarity('sheet_show_' + mode); ctag('sheet_seen'); ctag('sheet_mode', mode); try { sessionStorage.setItem('zbs-no-' + String(p.s).toLowerCase(), '1'); sessionStorage.setItem('zbs-no-all', '1'); } catch (er) {}   // once per visit (2026-12-22)
     var o = document.createElement('div'); o.id = 'zbs-o';
     var base = after.slice(), added = {}, lastN = after.length;
     o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
@@ -284,6 +291,24 @@
       '<div class="zbs-tt"><div>الإجمالي <b class="zbs-tv">0</b> ج.م</div><span class="zbs-sv"></span></div>' +
       '<button type="button" class="zbs-buy">إتمام الطلب <i class="zbs-cn"></i></button><button type="button" class="zbs-alt">استمر في التسوق</button></div>';
     document.body.appendChild(o);
+    // 2026-12-22 (owner picked idea 1): the sheet opens on ONE question: «اطلب ده بس» (one tap = checkout as before) or «ضيف التاني بـ 500 بس»
+    // (shows the 3 close perfumes, total and «إتمام الطلب»). Search box and «وفّرت» line removed (owner).
+    (function () {
+      var z = o.querySelector('#zbs'), one = after.length === 1, nxt = money(extraFor(after, 750));
+      var tot0 = after.reduce(function (t, v) { return t + v; }, 0) - disc(after);
+      z.classList.add('zstep1');
+      var q = document.createElement('div'); q.className = 'zbs-c1';
+      q.innerHTML = '<button type="button" class="zbs-1me">' + (one ? 'اطلب ده بس' : 'كمّل طلبك') + ' <i>' + money(tot0) + ' ج.م</i></button>' +
+        '<button type="button" class="zbs-1more">' + (one ? 'ضيف التاني بـ ' : 'ضيف التالت بـ ') + nxt + ' بس 🎁</button>' +
+        '<button type="button" class="zbs-1alt">استمر في التسوق</button>';
+      z.insertBefore(q, z.querySelector('.zbs-me').nextSibling);
+      q.addEventListener('click', function (ev) {
+        var t = ev.target.closest('button'); if (!t) return;
+        if (t.classList.contains('zbs-1me')) { clarity('sheet_one'); z.querySelector('.zbs-buy').click(); }
+        else if (t.classList.contains('zbs-1more')) { clarity('sheet_more'); ctag('sheet_more', 'yes'); z.classList.remove('zstep1'); }
+        else if (t.classList.contains('zbs-1alt')) { z.querySelector('.zbs-alt').click(); }
+      });
+    })();
     (function () {   // (2026-12-07 owner «انشر») idea 2: search inside the sheet (smart-search's own searchAll = names + notes like the header search, owner: «فانليا» found nothing; only offer perfumes that are in stock and not in the cart)
       var inp = o.querySelector('.zbs-q input'), box = o.querySelector('.zbs-qr'), tm = 0, seq = 0, pref = null;
       function rows(list, msg) {
