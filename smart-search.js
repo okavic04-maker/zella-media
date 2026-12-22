@@ -11,7 +11,7 @@
   window.__zellaSmart = 1;
 
   var API = 'https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug,name,thumb,price,sale_price,quantity,track_stock,disable_orders_for_no_stock,hidden&limit=200&page=';
-  var KEY = 'zss-cat-v5', TTL = 6 * 3600 * 1000;
+  var KEY = 'zss-cat-v6', TTL = 6 * 3600 * 1000;
 
   // ---------- badge (same rules as search-badge.js) ----------
   function badgeOf(cats) {

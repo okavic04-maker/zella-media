@@ -86,7 +86,7 @@
 
   // 2-3) the offer bar
   var lastFree = null, lastShip = null, lastSaved = null, counting = null;
-  function freeCount() { var m = (document.querySelector('#zella-bogo-bar .zb-next') || {}).textContent; return /عرض العيلة/.test(m||'') ? 2 : /عرض الصحاب/.test(m||'') ? 1 : 0; }
+  function freeCount() { var m = (document.querySelector('#zella-bogo-bar .zb-next') || {}).textContent; m = m && m.match(/\((\d+) مجاناً\)/); return m ? +m[1] : 0; }
   function sparkle(bar) {
     if (RM) return;
     var r = bar.getBoundingClientRect(), cols = ['#14b8a6', '#f97316', '#facc15', '#22c55e'];

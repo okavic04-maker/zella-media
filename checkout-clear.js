@@ -1013,7 +1013,9 @@
 // coupon row hidden), and ONE line under the products names the offer. The total, «وفّرت» and the totals rows stay EasyOrders' own.
 (function () {
   if (window.__zOfl) return; window.__zOfl = 1;
-  var RX = /عرض (الصحاب|العيلة)|\d+ برفيوم بـ/;
+  // 2026-12-22 BOGO is back: only the offer NAME is shown; the half / free piece keeps its own reduced price
+  var RX = /خصم 50%|احصل على 1 مجان/;
+  function nm(t) { return /خصم 50%/.test(t) ? 'التانية بنص التمن' : 'التالتة مجاناً'; }
   var st = document.createElement('style'); st.id = 'zofl-css';
   st.textContent = 'li.zck-ofl p.mt-1{display:none!important}'
     + 'li.zck-ofl .flex-col.items-end>span.line-through{text-decoration:none!important;color:#111827!important;font-weight:600!important}'
@@ -1029,8 +1031,7 @@
       [].forEach.call(lis, function (li) {
         var p = li.querySelector('p.mt-1'), t = p ? p.textContent : '';
         if (!RX.test(t)) { li.classList.remove('zck-ofl'); return; }
-        li.classList.add('zck-ofl');
-        var sp = p.querySelector('span.truncate'), nm1 = (sp ? sp.textContent : t.replace(/وفّرت.*$/, '')).trim(); names[nm1] = (names[nm1] || 0) + 1; name = Object.keys(names).map(function (k) { return k + (names[k] > 1 && !/^\d/.test(k) ? ' × ' + names[k] : ''); }).join(' + ');
+        var sp = p.querySelector('span.truncate'), nm1 = nm(t); names[nm1] = (names[nm1] || 0) + 1; name = Object.keys(names).map(function (k) { return k + (''); }).join(' + ');
         var d = p.querySelector('span[dir="ltr"]'); off += d ? (+d.textContent.replace(/[^\d]/g, '') || 0) : 0;
       });
       var ln = ul.nextElementSibling && ul.nextElementSibling.classList.contains('zofl-line') ? ul.nextElementSibling : null;

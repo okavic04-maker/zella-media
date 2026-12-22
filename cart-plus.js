@@ -60,9 +60,8 @@
       var tag = l.li.querySelector('.zb-tag'); if (!tag) return;
       var src = tag.firstElementChild; if (!src) return;
       var cls = src.className, t = src.textContent.replace(/[🎁🏷️]/gu, '').replace(/️/g, '').trim(), want;
-      if (cls === 'zb-tag-free' && /عرض/.test(t)) want = t;
-      else if (cls === 'zb-tag-free') { var m = t.match(/^(\d+) من (\d+) مجاناً$/); want = (m && m[1] === m[2] ? (m[1] === '2' ? 'الاتنين' : 'الـ' + m[1]) + ' مجاناً' : t) + ' 🎁'; }
-      else if (cls === 'zb-tag-offer') want = t;
+      if (cls === 'zb-tag-free') { var m = t.match(/^(\d+) من (\d+) مجاناً$/); want = (m && m[1] === m[2] ? (m[1] === '2' ? 'الاتنين' : 'الـ' + m[1]) + ' مجاناً' : t) + ' 🎁'; }
+      else if (cls === 'zb-tag-offer') want = anyFree ? 'في العرض ✓' : t + ' 🏷️';
       else if (cls === 'zb-tag-half') want = t + ' 🏷️';
       else if (cls === 'zb-tag-gift' || cls === 'zb-tag-mini') want = t + ' 🎁';
       else want = t;
@@ -238,7 +237,9 @@
       }).catch(function () { });
   }
   function showRet(q) {
-    var t = q === 1 ? 'سلتك مستنياك: معاك برفيوم، <b>اختار التاني والـ 2 بـ 1,250 ج.م</b><small>أو 3 برفيوم بـ 1,650 ج.م ✨</small>' : q === 2 ? 'سلتك مستنياك: معاك 2 برفيوم، <b>اختار التالت والـ 3 بـ 1,650 ج.م</b><small>عرض العيلة ✨</small>' : 'سلتك مستنياك: معاك ' + q + ' قطع<small>كمّل طلبك، العرض محسوب ✓</small>';
+    var t = q === 1 ? 'سلتك مستنياك: معاك برفيوم <b>والتاني بنص التمن</b><small>ضيف برفيوم كمان بنص التمن 🏷️</small>'
+      : q % 3 === 2 ? 'سلتك مستنياك: معاك ' + (q === 2 ? 'قطعتين' : q + ' قطع') + ' <b>والجاية مجاناً</b><small>ضيف برفيوم كمان مجاناً 🎁</small>'
+        : 'سلتك مستنياك: معاك ' + q + ' قطع<small>كمّل طلبك، العرض محسوب ✓</small>';
     var d = document.createElement('div'); d.id = 'zcap-ret';
     d.innerHTML = '<span class="ic">🛍️</span><div class="tx">' + t + '</div><span class="go">افتح السلة</span><button type="button" class="x" aria-label="إغلاق">×</button>';
     d.addEventListener('click', function (e) { var x = e.target.closest('.x'); d.remove(); if (!x) { var cb = cartBtn(); if (cb) cb.click(); } try { if (window.clarity) window.clarity('event', x ? 'cart_return_close' : 'cart_return_open'); } catch (er) { } });

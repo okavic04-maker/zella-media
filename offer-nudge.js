@@ -23,12 +23,12 @@
   function hdr(g) { return { 'Content-Type': 'application/json', 'Accept': 'application/json, text/plain, */*', 'currencyId': g.currencyId, 'Currency-Id': g.currencyId }; }
   function loadList() {
     if (listP) return listP;
-    try { var lc = JSON.parse(localStorage.getItem('zella-all-products-ls4') || 'null'); if (lc && lc.l && lc.l.length && Date.now() - lc.t < 1800000) return (listP = Promise.resolve(lc.l.filter(function (p) { return p.g === 'mw' && price(p) === 750; }))); } catch (e) {}
+    try { var lc = JSON.parse(localStorage.getItem('zella-all-products-ls5') || 'null'); if (lc && lc.l && lc.l.length && Date.now() - lc.t < 1800000) return (listP = Promise.resolve(lc.l.filter(function (p) { return p.g === 'mw'; }))); } catch (e) {}
     listP = Promise.all(GROUPS.map(function (g) {
       return fetch(API + 'products?limit=500&page=1&fields=id,name,slug,thumb,price,sale_price,hidden,quantity,track_stock,disable_orders_for_no_stock&category_id=' + g[0])
         .then(function (r) { return r.json(); })
         .then(function (j) { return (j.data || []).filter(function (p) { return !p.hidden; }).map(function (p) { return { i: p.id, n: p.name.trim(), s: p.slug, t: p.thumb, p: p.price, sp: p.sale_price, g: 'mw', x: g[1], out: p.track_stock && p.disable_orders_for_no_stock && p.quantity <= 0 ? 1 : 0 }; }); });
-    })).then(function (ls) { var seen = {}, out = []; ls.forEach(function (l) { l.forEach(function (p) { if (!seen[p.s]) { seen[p.s] = p; out.push(p); } else if (seen[p.s].x.indexOf(p.x) < 0) seen[p.s].x += p.x; }); }); return out.filter(function (p) { return price(p) === 750; }); })
+    })).then(function (ls) { var seen = {}, out = []; ls.forEach(function (l) { l.forEach(function (p) { if (!seen[p.s]) { seen[p.s] = p; out.push(p); } else if (seen[p.s].x.indexOf(p.x) < 0) seen[p.s].x += p.x; }); }); return out; })
       .catch(function () { listP = null; return []; });
     return listP;
   }
@@ -57,11 +57,9 @@
     return out;
   }
   // EasyOrders: exactly 2 offer pieces -> cheaper one half price; 3+ -> one free per 3 (the cheapest ones)
-  // 2026-12-15 the offer repeats (EasyOrders: biggest of family 3 / friends 2 / packs 5, 8, 11)
-  function zLadN(n){var o=[600*Math.floor(n/3),n>=2?250:0,850*Math.floor(n/5),n>=8?1450:0,n>=11?2050:0];return Math.max.apply(null,o);}
-  function disc(prices) { return zLadN(prices.length); }
+  function disc(prices) { var a = prices.slice().sort(function (x, y) { return x - y; }), n = a.length; if (n === 2) return a[0] / 2; var d = 0; for (var i = 0; i < Math.floor(n / 3); i++) d += a[i]; return d; }
   function extraFor(prices, s) { var sum = prices.reduce(function (t, v) { return t + v; }, 0); return (sum + s - disc(prices.concat([s]))) - (sum - disc(prices)); }
-  function modeFor(n) { return n === 1 ? 'half' : n === 2 ? 'free' : ''; }
+  function modeFor(n) { return n === 1 ? 'half' : n % 3 === 2 ? 'free' : ''; }
   function findQC() {
     if (qc) return qc;
     var root = document.getElementById('__next'); if (!root) return null;
@@ -203,7 +201,7 @@
       if (mode === 'half') { var cheap = c.filter(function (p) { return price(p) <= price(st.base); })[0]; if (cheap) c = [cheap]; }
       var p = c[0], ex = extraFor(st.prices, price(p));
       if (ex >= price(p)) { if (el) el.remove(); return; }
-      var why = mode === 'half' ? 'الـ 2 بـ 1,250' : 'الـ 3 بـ 1,650';
+      var why = mode === 'half' ? 'التانية بنص التمن' : 'التالتة مجاناً';
       if (!el) clarity('bump_show_' + mode);
       draw(el, btn, p, false, 'ضيف <span class="zb-nm">' + esc(p.n) + '</span> بـ <b>' + money(ex) + ' ج.م</b> بس 🎁<small>بدل <s>' + money(price(p)) + '</s> · ' + why + '</small>');
     }).catch(function () { bump.busy = false; });
@@ -253,7 +251,7 @@
     function decide() {
       var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
       var st = offerState(sheet.cart, list), after = st.prices.concat([price(p)]), mode = modeFor(after.length);
-      if (!mode) { if (after.length === 3 && !st.inCart[p.i]) return [p, 'done', after, null]; return null; }
+      if (!mode) { if (after.length >= 3 && after.length % 3 === 0 && !st.inCart[p.i]) return [p, 'done', after, null]; return null; }
       var skip = {}; Object.keys(st.inCart).forEach(function (k) { skip[k] = 1; }); skip[p.i] = 1;
       var c = picks(p, list, skip, window.__zNudgeNotes, 3); if (!c.length) return null;
       return [p, mode, after, c];
@@ -284,7 +282,7 @@
     o.innerHTML = '<div id="zbs" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
       '<div class="zbs-me"><div class="zbs-im">' + pic(p) + '<span class="zbs-ok">✓</span></div><div><div class="zbs-mn">' + esc(p.n) + '</div><div class="zbs-ms">في طلبك</div></div><div class="zbs-mp">' + money(price(p)) + ' ج.م</div></div>' +
       '<div class="zbs-pr"><div class="zbs-pt"></div><div class="zbs-st"><div class="zbs-ln"></div><div class="zbs-fl"></div><div class="zbs-d" data-k="1">1</div><div class="zbs-d" data-k="2">2</div><div class="zbs-d gift" data-k="3">🎁</div></div>' +
-      '<div class="zbs-lb"><span>طلبك</span><span>2 برفيوم بـ 1,250</span><span>3 برفيوم بـ 1,650</span></div></div>' +
+      '<div class="zbs-lb"><span>طلبك</span><span>التانية بنص التمن</span><span>التالتة مجاناً</span></div></div>' +
       '<div class="zbs-uh"><div>ضيف من دول</div><small>اختياري</small></div><div class="zbs-r">' +
       c.map(function (q, i) { return '<div class="zbs-c" data-i="' + i + '"><div class="zbs-im">' + pic(q) + '</div><div class="zbs-n" dir="auto">' + esc(q.n) + '</div>' + ntLine(q, p) + '<div class="zbs-p">' + money(extraFor(after, price(q))) + ' <s>' + money(price(q)) + '</s></div><button type="button" class="zbs-add" aria-label="أضف ' + esc(q.n) + '"></button></div>'; }).join('') +
       '</div><div class="zbs-q"><div class="zbs-qb"><span class="zbs-qi-ic">⌕</span><input type="search" enterkeyhint="search" autocomplete="off" dir="rtl" placeholder="أو دوّر على برفيوم تاني بالاسم…"></div><div class="zbs-qr"></div></div>' +
@@ -342,7 +340,7 @@
     }
     function upd() {
       var a = now(), n = a.length, sum = a.reduce(function (t, v) { return t + v; }, 0), off = disc(a);
-      var pt = n === 1 ? 'كمّل بـ <b>عرض الصحاب</b>: 2 برفيوم بـ <b>1,250 ج.م</b> ✨' : n === 2 ? 'كمّل بـ <b>عرض العيلة</b>: 3 برفيوم بـ <b>1,650 ج.م</b> ✨' : n === 3 ? '<b>عرض العيلة</b> اتفعّل ✓' : '<b>' + n + ' برفيوم</b> بـ <b>' + money(sum - off) + ' ج.م</b> ✓';
+      var pt = n === 1 ? 'ضيف قطعة كمان و<b>التانية بنص التمن</b>' : n === 2 ? 'ضيف تالتة و<b>تاخدها مجاناً</b> 🎁' : n % 3 === 0 ? '<b>التالتة مجاناً</b> اتفعّلت ✓' : n % 3 === 2 ? 'ضيف قطعة كمان و<b>تاخدها مجاناً</b> 🎁' : 'ضيف قطعتين و<b>التالتة مجاناً</b> 🎁';
       $('.zbs-pt').innerHTML = pt; $('.zbs-fl').style.width = (n <= 1 ? 0 : n === 2 ? 50 : 100) + '%';
       [].forEach.call(o.querySelectorAll('.zbs-d'), function (d) { var on = n >= +d.dataset.k; if (on && !d.classList.contains('on')) { d.classList.add('on'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } if (!on) d.classList.remove('on'); });
       if (n >= 3 && lastN < 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti(); lastN = n;
@@ -351,7 +349,7 @@
       var b = $('.zbs-buy'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
       // the price on each card not yet added = what it would add NOW (after the others), so the 3rd shows as free
       // 2026-12-07 (owner): once the 3 pieces are in (offer complete) a card not added would cost its FULL price (900) — it is greyed out instead
-      var full = n >= 3; $('#zbs').classList.toggle('zfull', full);
+      var full = n % 3 === 0; $('#zbs').classList.toggle('zfull', full);
       $('.zbs-uh').innerHTML = full ? '<div>العرض اكتمل ✓</div><small>كمّل طلبك</small>' : '<div>ضيف من دول</div><small>اختياري</small>';
       // 2026-12-07 (owner): show each piece at what EasyOrders really charges for it: 2 pieces = the cheaper one at half,
       // 3+ = one free per 3 (the cheapest) -> «مجاناً» with the old price struck, so the cards + his row add up to the total and «وفّرت»
@@ -359,8 +357,8 @@
       Object.keys(added).forEach(function (k) { its.push({ k: 'a' + k, v: price(c[k]), o: 0 }); });
       var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), fin = {};
       its.forEach(function (x) { fin[x.k] = x.v; });
-      var sN = srt.length >= 3 ? 3 : srt.length === 2 ? 2 : 0, sOff = disc(srt.slice(0, sN).map(function (x) { return x.v; })); for (var fi = 0; fi < sN; fi++) fin[srt[fi].k] = srt[fi].v - sOff / sN;
-      var fmt = function (f, v, cur) { return f < v && f === 0 ? (f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(f) + (cur ? ' ج.م' : '')) + ' <s>' + money(v) + '</s>' : money(v) + (cur ? ' ج.م' : ''); };
+      if (srt.length === 2) fin[srt[0].k] = srt[0].v / 2; else for (var fi = 0; fi < Math.floor(srt.length / 3); fi++) fin[srt[fi].k] = 0;
+      var fmt = function (f, v, cur) { return f < v ? (f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(f) + (cur ? ' ج.م' : '')) + ' <s>' + money(v) + '</s>' : money(v) + (cur ? ' ج.م' : ''); };
       var mp = $('.zbs-mp'), mh = fmt(fin.me, price(p), 1); if (mp.innerHTML !== mh) mp.innerHTML = mh;
       [].forEach.call(o.querySelectorAll('.zbs-c'), function (cd) { var i = cd.dataset.i; cd.classList.toggle('full', full && !added[i]); if (added[i]) { cd.querySelector('.zbs-p').innerHTML = fmt(fin['a' + i], price(c[i])); return; } var ex = extraFor(a, price(c[i])); cd.querySelector('.zbs-p').innerHTML = full ? '&nbsp;' : ex < price(c[i]) ? money(ex) + ' <s>' + money(price(c[i])) + '</s>' : money(price(c[i])); });
     }
@@ -406,15 +404,15 @@
     var list = window.__zNudgeList, byId = {}; list.forEach(function (q) { byId[q.i] = q; });
     var its = []; (sheet.cart || []).forEach(function (x) { var q = byId[x.product_id]; if (!q) return; for (var k = 0; k < (x.quantity || 1); k++) its.push({ q: q, v: price(q), o: 0 }); });
     its.push({ q: p, v: price(p), o: 1, me: 1 });
-    var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), sOff3 = disc(srt.map(function (x) { return x.v; }));
-    srt.forEach(function (x) { x.f = x.v - sOff3 / srt.length; });
+    var srt = its.slice().sort(function (x, y) { return x.v - y.v || x.o - y.o; }), nf = Math.floor(its.length / 3);
+    srt.forEach(function (x, i) { x.f = i < nf ? 0 : x.v; });
     var sum = 0, tot = 0; its.forEach(function (x) { sum += x.v; tot += x.f; });
     var me = its[its.length - 1], extra = me.f === 0 ? 0 : tot - (sum - me.v - disc(its.slice(0, -1).map(function (x) { return x.v; })));
-    var sub = 'هتدفع <b>' + money(extra) + ' ج.م</b> بس زيادة بدل ' + money(me.v) + '، والـ ' + its.length + ' برفيوم بـ ' + money(tot) + ' ج.م ✨';
+    var sub = me.f === 0 ? 'البرفيوم ده هو الأرخص، فهيبقى <b>مجاناً</b> 🎁' : 'هتدفع <b>' + money(extra) + ' ج.م</b> بس زيادة بدل ' + money(me.v) + '، والأرخص في الطلب بقى مجاناً 🎁';
     var o = document.createElement('div'); o.id = 'zbs-o';
     o.innerHTML = '<div id="zbs" class="zbs3" role="dialog" aria-modal="true"><div class="zbs-g"></div>' +
-      '<div class="zbs3-h">بكده <b>عرض العيلة</b> اتفعّل ✓</div><div class="zbs3-s">' + sub + '</div><div class="zbs3-r">' +
-      its.map(function (x) { return '<div class="zbs3-i' + (x.me ? ' me' : '') + '"><div class="zbs-im">' + pic(x.q) + (x.me ? '<span class="zbs3-new">ده</span>' : '') + '</div><div class="zbs-n" dir="auto">' + esc(x.q.n) + '</div><div class="zbs-p">' + (x.f < x.v && x.f === 0 ? (x.f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(x.f)) + ' <s>' + money(x.v) + '</s>' : money(x.v)) + '</div></div>'; }).join('') +
+      '<div class="zbs3-h">بكده <b>التالتة مجاناً</b> اتفعّلت ✓</div><div class="zbs3-s">' + sub + '</div><div class="zbs3-r">' +
+      its.map(function (x) { return '<div class="zbs3-i' + (x.me ? ' me' : '') + '"><div class="zbs-im">' + pic(x.q) + (x.me ? '<span class="zbs3-new">ده</span>' : '') + '</div><div class="zbs-n" dir="auto">' + esc(x.q.n) + '</div><div class="zbs-p">' + (x.f < x.v ? (x.f === 0 ? '<b class="zbs-free">مجاناً</b>' : money(x.f)) + ' <s>' + money(x.v) + '</s>' : money(x.v)) + '</div></div>'; }).join('') +
       '</div><div class="zbs-tt"><div>الإجمالي <b>' + money(tot) + '</b> ج.م</div><span class="zbs-sv on">وفّرت ' + money(sum - tot) + ' ج.م</span></div>' +
       '<button type="button" class="zbs-buy">إتمام الطلب <i>' + its.length + ' قطع</i></button><button type="button" class="zbs-alt">استمر في التسوق</button></div>';
     document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(function () { o.classList.add('in'); });
