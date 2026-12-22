@@ -17,7 +17,7 @@ var skip = {};
 ((r[0]&&r[0].data)||[]).forEach(function(p){ skip[p.id] = 1; });
 return ((r[1]&&r[1].data)||[]).filter(function(p){
 p.out = p.track_stock&&p.disable_orders_for_no_stock&&p.quantity <= 0;
-return !p.hidden&&!skip[p.id];
+return !p.hidden&&!skip[p.id]&&!/^farha(-box)?$/.test(p.slug); // بوكس الفرحة: باللينك بس
 });
 }).catch(function(){ list = null; return []; });
 return list;
