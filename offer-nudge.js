@@ -248,7 +248,7 @@
     var slug = (location.pathname.match(/^\/products\/([^/?#]+)/) || [])[1] || '';
     // 2026-12-07 (owner: Hug Scent went straight to checkout): once per PERFUME per visit (was once per visit for all),
     // and when the list / cart are not loaded yet the tap waits for them (max 2.5 s) instead of skipping the sheet
-    var no = false; try { no = !!sessionStorage.getItem('zbs-no-all') || !!sessionStorage.getItem('zbs-no-' + slug.toLowerCase()); } catch (er) {}   // 2026-12-22 owner: the sheet once per VISIT
+    var no = true;   // 2026-12-22 later (owner «امسح الموضوع دا»): the buy sheet is OFF; «اضغط هنا للشراء» = straight to checkout (go(): a perfume already in the cart is not added again)
     if (no) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (!btn.dataset.zwait) { btn.dataset.zwait = '1'; go(btn); setTimeout(function () { delete btn.dataset.zwait; }, 2600); } return; }
     function decide() {
       var list = window.__zNudgeList, p = curProduct(list); if (!p || p.out) return null;
