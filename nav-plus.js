@@ -112,3 +112,33 @@
     if (p.classList.contains('zgl-open')) try { window.clarity && window.clarity('event', 'grey_more'); } catch (x) { }
   });
 })();
+
+// 2026-12-22 (owner «ابنيه»): «تحميل المزيد» on collections / search: the 20 new cards arrived ~1 s after the tap and pushed the button
+// and footer down at once (CLS 0.52 per press, slow phone). On the tap we add the room of the next 20 cards as bottom padding on the
+// cards grid right away (inside the tap's input window, so it is not counted); while the cards come in the padding shrinks by what they
+// take, so nothing under the grid moves; then it is removed (or after 10 s).
+(function () {
+  if (window.__zLoadMore) return; window.__zLoadMore = 1;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('main button');
+    if (!b || !/تحميل المزيد|Load more/i.test(b.textContent || '')) return;
+    var main = document.querySelector('main'); if (!main) return;
+    var cards = main.querySelectorAll('.home_grid_section_card'); if (!cards.length) return;
+    var n0 = cards.length, c0 = cards[0].getBoundingClientRect(), last = cards[n0 - 1].getBoundingClientRect();
+    var cols = 0; for (var i = 0; i < n0 && i < 6; i++) { if (Math.abs(cards[i].getBoundingClientRect().top - c0.top) < 4) cols++; }
+    cols = Math.max(1, cols);
+    var rows = Math.ceil(n0 / cols), rowH = rows > 1 ? (last.top - c0.top) / (rows - 1) : c0.height + 16;
+    var grid = cards[0].parentElement; while (grid && grid !== main && !grid.contains(cards[n0 - 1])) grid = grid.parentElement; if (!grid) return;
+    var pad0 = parseFloat(getComputedStyle(grid).paddingBottom) || 0;
+    var target = grid.getBoundingClientRect().height + Math.ceil(20 / cols) * rowH;   // grid height we keep until the cards are in
+    var t0 = Date.now(), seen = n0, stable = 0, done = false;
+    function fit() { var inner = grid.getBoundingClientRect().height - (parseFloat(grid.style.paddingBottom) || pad0); grid.style.paddingBottom = Math.max(pad0, Math.round(target - inner)) + 'px'; }
+    fit();
+    (function loop() { if (done) return; fit(); requestAnimationFrame(loop); })();
+    var iv = setInterval(function () {
+      var n = main.querySelectorAll('.home_grid_section_card').length;
+      if (n > n0) { if (n === seen) stable++; else { seen = n; stable = 0; } }
+      if ((n > n0 && stable >= 3) || Date.now() - t0 > 10000) { clearInterval(iv); done = true; grid.style.paddingBottom = ''; }
+    }, 150);
+  }, true);
+})();
