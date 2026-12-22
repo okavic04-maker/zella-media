@@ -199,7 +199,7 @@ if(location.hash=='#soldout')stockOut('orcblack');
   iv=setInterval(function(){
     if(/^\/thanks/.test(location.pathname))return setTimeout(function(){open('ok')},500);
     if(!/^\/checkout/.test(location.pathname))return open('left');
-    if(!sent){good=ready()?good+1:0;if(good>=3){var b=[].find.call(document.querySelectorAll('.checkout_button button'),function(x){return /إتمام الطلب/.test(x.textContent)&&!x.disabled});if(b){sent=Date.now();ev('lp_auto_send');b.click()}}
+    if(!sent){good=ready()?good+1:0;if(good>=2){var b=[].find.call(document.querySelectorAll('.checkout_button button'),function(x){return /إتمام الطلب/.test(x.textContent)&&!x.disabled});if(b){sent=Date.now();ev('lp_auto_send');b.click()}}
       else if(Date.now()-t0>25000)open('notready');return}
     var t=toasts();if(/التحقق الأمني|خطأ|فشل|حدث|مطلوب|غير صحيح/.test(t)||challenge())return open('check');
     if(Date.now()-sent>(/جاري/.test(t)?45000:12000))open('slow');
