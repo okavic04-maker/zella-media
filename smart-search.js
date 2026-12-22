@@ -11,7 +11,7 @@
   window.__zellaSmart = 1;
 
   var API = 'https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug,name,thumb,price,sale_price,quantity,track_stock,disable_orders_for_no_stock,hidden&limit=200&page=';
-  var KEY = 'zss-cat-v7', TTL = 6 * 3600 * 1000;
+  var KEY = 'zss-cat-v8', TTL = 6 * 3600 * 1000;
 
   // ---------- badge (same rules as search-badge.js) ----------
   function badgeOf(cats) {
@@ -45,7 +45,7 @@
     catP = page(1).then(function (list) {
       var seen = {}, d = [];
       list.forEach(function (p) {
-        if (!p || p.hidden || seen[p.id]) return;
+        if (!p || p.hidden || seen[p.id] || /^farha(-box)?$/.test(p.slug)) return; // Farha box: by link only
         seen[p.id] = 1;
         // index 5 = 1 if it can be ordered. Same rule as the theme's "نفذ المخزون": orders blocked without stock and quantity 0
         // (the theme ignores track_stock).
@@ -735,7 +735,7 @@
     if (apiCache[raw]) return Promise.resolve(apiCache[raw]);
     return fetch('https://api.easy-orders.net/api/v1/products?join=categories&fields=id,slug,name,thumb,price,sale_price,quantity,disable_orders_for_no_stock,hidden&limit=6&filter=name||cont||' +
       encodeURIComponent(raw)).then(function (r) { return r.json(); }).then(function (j) {
-      var L = (Array.isArray(j) ? j : (j && j.data) || []).filter(function (p) { return !p.hidden; }).map(function (p) {
+      var L = (Array.isArray(j) ? j : (j && j.data) || []).filter(function (p) { return !p.hidden && !/^farha(-box)?$/.test(p.slug); }).map(function (p) {
         return [p.name || '', p.slug, p.thumb || '', +p.price || 0, +p.sale_price || 0, p.disable_orders_for_no_stock && +p.quantity <= 0 ? 0 : 1,
           badgeOf((p.categories || []).map(function (c) { return c.name || ''; }))];
       });
@@ -862,12 +862,12 @@
     var main = document.querySelector('main');
     if (!raw || !main) return;
     var zs = nz(raw), special = isAr(raw) || filterTitle(raw) || !!scentQuery(raw, catalog) || GIFT.test(zs) || MISSING.some(function (m) { return m.re.test(zs); });
-    if (!special && main.querySelector('a[href^="/products/"]:not(.zss-r)')) { if (old) old.remove(); return; }
+    if (!special && main.querySelector('a[href^="/products/"]:not(.zss-r):not([href^="/products/farha"])')) { if (old) old.remove(); return; }
     if (old && old.dataset.q === raw) return;
     if (pageQ === raw) return;
     pageQ = raw;
     setTimeout(function () {
-      var themeHas = !!main.querySelector('a[href^="/products/"]:not(.zss-r)');
+      var themeHas = !!main.querySelector('a[href^="/products/"]:not(.zss-r):not([href^="/products/farha"])');
       if (themeHas && !special) { pageQ = ''; return; }
       Promise.all([getCatalog(), withTimeout(getNotes(), 2500)]).then(function (a) {
         var list = a[0], res = searchAll(list, raw, special ? 8 : 6, a[1]);
@@ -876,7 +876,7 @@
         // 2026-12-13: on a slow phone the theme empties its grid for a moment while it redraws, and this box
         // (674 px) was added above the results, then removed 0.1 s later (CLS 1.2). For ordinary words it now
         // shows only when the theme itself says «لم يتم العثور» and has no product cards right now.
-        if (!special && (main.querySelector('a[href^="/products/"]:not(.zss-r)') || !Array.prototype.some.call(main.querySelectorAll('p,span,div,h2,h3'), function (e) {
+        if (!special && (main.querySelector('a[href^="/products/"]:not(.zss-r):not([href^="/products/farha"])') || !Array.prototype.some.call(main.querySelectorAll('p,span,div,h2,h3'), function (e) {
           return e.children.length === 0 && /لم يتم العثور/.test(e.textContent);
         }))) { pageQ = ''; return; }
         var best = res.length ? '' : bestHTML();
@@ -892,7 +892,7 @@
           })[0];
           var blk = empty;
           while (blk && blk.parentElement && blk.parentElement !== main && blk.parentElement.children.length < 3) blk = blk.parentElement;
-          var tl = main.querySelector('a[href^="/products/"]:not(.zss-r)'), grid = null;
+          var tl = main.querySelector('a[href^="/products/"]:not(.zss-r):not([href^="/products/farha"])'), grid = null;
           if (!blk && tl && res.length) {   // 2026-12-13: theme list shown (e.g. Arabic bundle offers for «ديور»): our box takes ITS place instead of pushing it down (CLS 0.63)
             grid = tl; while (grid.parentElement && grid.parentElement !== main && !grid.parentElement.querySelector(':scope > [data-search="container"]')) grid = grid.parentElement;
             if (!grid.parentElement || !grid.parentElement.querySelector(':scope > [data-search="container"]')) grid = null;
