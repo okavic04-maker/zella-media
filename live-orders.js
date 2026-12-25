@@ -9,7 +9,8 @@
   var FEED = 'https://zella-cost-sync.amrxvv.workers.dev/recent';
   function go(list) {
     if (window.__zLive) return; window.__zLive = 1;
-    var L = (list || []).filter(function (o) { return Date.now() - new Date(o.t) < 7 * 864e5 && o.pn && o.fn; });
+    var ONLY = /^(farha(-box)?|trio|box-video(-2)?|ig)$/;   // link-only pages (owner 2026-12-25): an order of theirs is never shown here, a tap would open the page
+    var L = (list || []).filter(function (o) { return Date.now() - new Date(o.t) < 7 * 864e5 && o.pn && o.fn && !ONLY.test(o.slug || ''); });
     if (!L.length) return;
     var FIRST = window.__zLiveFirst || 0, EVERY = 25000, OPEN = 5000, MAX = 3;
     var BOT = 'https://cdn.jsdelivr.net/gh/okavic04-maker/zella-bottles@main/bottles/';
