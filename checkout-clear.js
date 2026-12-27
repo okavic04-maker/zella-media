@@ -40,7 +40,7 @@
     'font-size:13px!important;color:#6b7280!important;text-decoration:underline!important;min-height:0!important}' +
     '.zck-coupon svg{display:none}' +
     '#zck-ph{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}' +
-    '#zck-ph.ok{color:#15803d}' +
+    '#zck-ph.ok{color:#15803d}#zck-ph.w{color:#6b7280}' +
     '#zck-nh{display:block;margin:6px 4px 0;font-size:13px;color:#b45309}#zck-nh:empty{display:none}' +
     '.zck-gift:after{content:" 🎁"}' +
     // 2026-12-01 (owner «صلّح 1 و2»): phones: the theme's grey «ملخص طلبك» bar at the top repeated our «إجمالي طلبك» card -> hidden;
@@ -104,7 +104,7 @@
     if (!v) { hint.textContent = ''; hint.className = ''; return; }
     if (/^01[0125]\d{8}$/.test(v)) { hint.textContent = ''; hint.className = ''; } // bogo.js already shows "✓ رقم صحيح"
     else if (!/^0/.test(v)) { hint.textContent = 'الرقم لازم يبدأ بـ 01'; hint.className = ''; }
-    else if (v.length < 11) { var left = 11 - v.length; hint.textContent = left === 1 ? 'فاضل رقم واحد' : left === 2 ? 'فاضل رقمين' : 'فاضل ' + left + ' أرقام'; hint.className = ''; }
+    else if (v.length < 11) { var left = 11 - v.length; hint.textContent = left === 1 ? 'فاضل رقم واحد' : left === 2 ? 'فاضل رقمين' : 'فاضل ' + left + ' أرقام'; hint.className = document.activeElement === inp && !inp.dataset.zckBad ? 'w' : ''; }
     else { hint.textContent = 'الرقم المصري 11 رقم بيبدأ بـ 010 أو 011 أو 012 أو 015'; hint.className = ''; }
   }
   // 2026-12-01: a name with digits (phone typed in the name field) got a ✓: no ✓, and a hint under the field
@@ -126,6 +126,8 @@
     if (!inp || inp.dataset.zck) return;
     inp.dataset.zck = '1';
     inp.setAttribute('inputmode', 'numeric');
+    ['focus', 'blur'].forEach(function (n) { inp.addEventListener(n, function () { setTimeout(function () { phoneHint(inp); }, 0); }); });
+    inp.addEventListener('input', function () { delete inp.dataset.zckBad; }, true);
     inp.addEventListener('input', function () {
       var c = cleanPhone(inp.value);
       if (c !== inp.value) setNative(inp, c);
@@ -446,11 +448,20 @@
       // was really seen open, so a URL-bar resize right after the focus does nothing).
       var vv = window.visualViewport;
       if (vv) {
-        var maxH = vv.height, kb = 0;
+        var maxH = vv.height, kb = 0, seeT;
         vv.addEventListener('resize', function () {
           if (vv.height > maxH) maxH = vv.height;
           if (!document.body.classList.contains('zck-typing')) { kb = 0; return; }
-          if (vv.height < maxH - 150) { kb = 1; return; }
+          if (vv.height < maxH - 150) {
+            kb = 1; clearTimeout(seeT);
+            seeT = setTimeout(function () {
+              var a = document.activeElement; if (!a || !form.contains(a) || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+              var r = a.getBoundingClientRect(), b = vv.offsetTop + vv.height;
+              if (r.bottom > b - 26) window.scrollBy(0, r.bottom - b + 40);
+              else if (r.top < vv.offsetTop + 4) window.scrollBy(0, r.top - vv.offsetTop - 60);
+            }, 180);
+            return;
+          }
           if (kb && vv.height > maxH - 80) {
             kb = 0; var a = document.activeElement;
             if (a && form.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
@@ -750,7 +761,16 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'zgov-btn'; b.setAttribute('aria-label', 'اختار المحافظة'); b.onclick = open; w.appendChild(b);
     function lab() { ch.textContent = sel.value ? 'تغيير' : 'اختار'; } lab(); sel.addEventListener('change', lab);
     // 2026-12-01: the phone keyboard's «next» key after the phone field lands on the hidden select: open our sheet instead
-    sel.addEventListener('focus', function () { if (box && box.classList.contains('on')) return; sel.blur(); open(); });
+    sel.addEventListener('focus', function (e) {
+      if (box && box.classList.contains('on')) return;
+      var t = document.querySelector('input[name="phone"]');
+      if (t && e.relatedTarget === t && !/^01\d{9}$/.test(t.value)) {
+        t.dataset.zckBad = '1'; t.focus();
+        if (typeof window.clarity === 'function') window.clarity('event', 'next_early');
+        return;
+      }
+      sel.blur(); open();
+    });
   }
   wire(); setInterval(wire, 600);
   window.__zGovOpen = open;
@@ -895,7 +915,7 @@
     var a = addrBox(); if (!a) return;
     var w = wrapOf(a);
     if (w && !w.querySelector('.zad-tag')) { var t = document.createElement('span'); t.className = 'zad-tag'; t.textContent = 'مطلوب'; w.appendChild(t); }
-    var need = !addrVal() && val(el('shipping-name')) && val(el('shipping-tel'));
+    var need = !addrVal() && val(el('shipping-name')) && /^01\d{9}$/.test(val(el('shipping-tel')));
     if (w) w.classList.toggle('zad-need', !!need);
     if (need && !shown) { shown = 1; clar('addr_need_show'); }
     var msg = el('zad-msg');
