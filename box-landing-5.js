@@ -6,11 +6,11 @@
   if(window.__zsx)return;window.__zsx=1;
   var ic='<svg viewBox="0 0 34 34"><path d="M17 5a12 12 0 0 0-10.300 18.100L5 29l6.100-1.600A12 12 0 1 0 17 5z" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M13 11.500c0 5.300 4 9.300 9.300 9.300l1.400-2.700-3.200-1.600-1.400 1.200a8 8 0 0 1-3-3l1.200-1.400-1.600-3.200z" fill="#fff"/></svg>';
   function ev(n){try{clarity('event',n)}catch(e){}}
-  var WA=0;
+  var WA=1;
   function num(e){try{var k=e&&Object.keys(e).find(function(x){return /^__reactFiber/.test(x)}),f=k&&e[k],d=0,o;while(f&&d++<8){o=f.memoizedProps&&f.memoizedProps.order;if(o&&/^\d+$/.test(o.short_id)&&location.search.indexOf(o.id)>-1)return String(o.short_id);f=f.return}}catch(x){}return ''}
   function go(){
-    var g;try{g=JSON.parse(sessionStorage.getItem('zbx-season')||'null')}catch(e){}
-    if(!g||!g.at||Date.now()-g.at>2*3600e3)return;
+    var g,o;try{g=JSON.parse(sessionStorage.getItem('zbx-season')||'null');o=JSON.parse(sessionStorage.getItem('zbx-farha')||'null')}catch(e){}
+    if(!g||!g.at||(o&&o.at>g.at)||Date.now()-g.at>2*3600e3)return;
     var n=0,H=document.documentElement,iv=setInterval(function(){
       if(++n>9000)return clearInterval(iv);
       var on=/^\/thanks/.test(location.pathname)&&/[?&]order_id=[^&]/.test(location.search);H.classList.toggle('zsxp',on);if(!on)return;
