@@ -24,7 +24,7 @@
         c.__nm=nm;var a=c.querySelector('a');a.onclick=function(){ev('lp_wa_confirm')};
         var te=document.getElementById('zmp-te');box.insertBefore(c,te&&te.parentNode===box?te:null);ev('lp_thanks')}
       /* the cashier only takes this text with the order number in it («بأكّد طلبي رقم N … / 1», agreed 2026-12-27): no number = no button, the old line stays */
-      var z=document.getElementById('zsx'),no=WA&&z&&!z.classList.contains('w')&&num(inv);
+      var z=document.getElementById('zsx'),no=(WA||g.ad=='owner')&&z&&!z.classList.contains('w')&&num(inv);
       if(no){z.querySelector('a').href='https://wa.me/6285659440745?text='+encodeURIComponent('بأكّد طلبي رقم '+no+' من Zella Store'+(z.__nm?'، باسم '+z.__nm:'')+'\n1');z.classList.add('w');ev('lp_wa_ready')}
       if(inv&&!document.getElementById('zsx-d')){var d=document.createElement('button');d.id='zsx-d';d.type='button';d.textContent='تفاصيل الطلب';d.onclick=function(){d.classList.toggle('on');H.classList.toggle('zsxo');ev('lp_thx_details')};inv.parentNode.insertBefore(d,inv)}
       if(inv&&!inv.__z){var w=document.createTreeWalker(inv,4),t,k=0;while(t=w.nextNode()){if(/سعر القطعة/.test(t.data)){t.data=t.data.replace('سعر القطعة','سعر البوكس');k=1}if(/عدد القطع/.test(t.data)){var p=t.parentNode,m=document.createTreeWalker(p,4),q;while(q=m.nextNode()){if(/(^|\D)1\s*$/.test(q.data)){q.data=q.data.replace(/1\s*$/,'3');k=1;break}}}}if(k)inv.__z=1}
