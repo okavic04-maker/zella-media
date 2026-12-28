@@ -129,7 +129,7 @@ function J(r){if(!r.ok)throw 0;return r.json()}
 function gidGet(){try{return JSON.parse(localStorage.getItem('guest-id')).state.guestId}catch(e){return null}}
 function qty(id,q){return fetch(API+'cart-items/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:q})}).then(function(r){if(!r.ok)throw 0})}
 /* order only what this page shows: his other pieces are set aside (not lost) and box-landing-3.js puts them back after the order or on any other page. Boxes that a landing added by itself are just dropped. */
-var OWN=['734087d9-85fc-43db-89b4-cdef16ab6da9','bfc78ab2-4a0b-470e-a8fe-8662eb4f92b5','09394ad8-f909-4d28-a9de-ee205795696c','5a9ade66-fdbc-42fa-b44a-ffdd863a174e'];
+var OWN=['734087d9-85fc-43db-89b4-cdef16ab6da9','bfc78ab2-4a0b-470e-a8fe-8662eb4f92b5','09394ad8-f909-4d28-a9de-ee205795696c','5a9ade66-fdbc-42fa-b44a-ffdd863a174e','297f18c5-dc7e-41f0-93ff-51c5104ecfb3'];
 function aside(l,d){var ok=d.map(function(y){return y.id}),k=l.filter(function(x){return ok.indexOf(x.product_id)>-1}),s=k.filter(function(x){return OWN.indexOf(x.product_id)<0}).map(function(x){return {product_id:x.product_id,variant_id:x.variant_id||null,quantity:x.quantity,metadata:x.metadata||null}});
   if(s.length)try{var o=JSON.parse(localStorage.getItem('zbx-aside')||'null');localStorage.setItem('zbx-aside',JSON.stringify({t:Date.now(),l:(o&&o.l||[]).filter(function(y){return !s.some(function(x){return x.product_id==y.product_id&&x.variant_id==y.variant_id})}).concat(s)}))}catch(e){}
   ev('lp_cart_aside');return Promise.all(k.map(function(x){return qty(x.id,0)}))}
