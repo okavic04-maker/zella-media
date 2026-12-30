@@ -209,10 +209,12 @@ var can=false;function save(){if(can)try{localStorage.setItem('zbox-trio',JSON.s
 var BK=false;try{BK=performance.getEntriesByType('navigation')[0].type=='back_forward'}catch(e){}
 (function(){var S;try{S=JSON.parse(localStorage.getItem('zbox-trio'))}catch(e){}if(S&&Date.now()-S.t<7*864e5){if(S.s&&S.s.length==3&&S.s.some(Boolean)&&Date.now()-S.t<216e5&&BK)sel=S.s;$('#nm').value=S.n||'';$('#ph').value=S.p||'';if(S.g&&GOVID[S.g])$('#gv').value=$('#gvb').value=S.g;$('#ad').value=S.a||'';if(S.n||S.p)ev('lp_restored')}else try{$('#nm').value=localStorage.getItem('zwa-name')||'';$('#ph').value=localStorage.getItem('zwa-phone')||''}catch(e){}})();
 shown=TT();$('#now').textContent=fmt(shown);can=true;intro();ev('lp_view');draw();
+/* the way back: auto.js shows a thin strip on the site while this is there (this tab only) */
+function ret(){try{sessionStorage.setItem('zbx-ret',P.some(function(p){return OUT[p.s]})?'-':fmt(PR[3]))}catch(e){}}ret();
 /* stock: a sold-out perfume leaves the offer and the price follows what is left */
 function stock(){return fetch(API+'products?fields=slug,quantity,disable_orders_for_no_stock&limit=10&filter=slug||$in||'+P.map(function(p){return p.s}).join(',')).then(J).then(function(j){(j.data||j).forEach(function(p){if(p.disable_orders_for_no_stock&&p.quantity<=0)stockOut(p.slug)})}).catch(function(){})}
 stock();
-function stockOut(s){if(OUT[s])return;var i=P.findIndex(function(p){return p.s==s});introEnd();OUT[s]=1;sel[i]=0;if(!cnt()){var k=P.findIndex(function(p){return !OUT[p.s]});if(k>-1)sel[k]=1}ev('lp_out_'+s);if(cnt())draw()}
+function stockOut(s){if(OUT[s])return;var i=P.findIndex(function(p){return p.s==s});introEnd();OUT[s]=1;ret();sel[i]=0;if(!cnt()){var k=P.findIndex(function(p){return !OUT[p.s]});if(k>-1)sel[k]=1}ev('lp_out_'+s);if(cnt())draw()}
 if(location.hash=='#soldout')stockOut('orcblack');
 /* bottom bar: hidden while the hero button or the summary button is on screen */
 (function(){var a={g:1,s:0};if(!('IntersectionObserver' in window)){$('#bar').classList.remove('hid');return}function u(){$('#bar').classList.toggle('hid',!!(a.g||a.s))}new IntersectionObserver(function(e){a.g=e[e.length-1].isIntersecting;u()}).observe($('#go1'));new IntersectionObserver(function(e){a.s=e[e.length-1].isIntersecting;u()}).observe($('#go2'))})();
@@ -270,6 +272,31 @@ if(location.hash=='#soldout')stockOut('orcblack');
   try{sessionStorage.removeItem('zbx-carry')}catch(e){}if(Date.now()-o.t>6e5)return;
   var n=0;(function w(){if(!document.querySelector('header')||!document.body)return n++<60?setTimeout(w,250):0;
     var d=document.createElement('button');d.id='zcarry';d.dir='rtl';d.textContent=(o.n==1?'اللي اخترته في السلة ✓':'اللي اخترتهم في السلة ✓')+(o.r?'':o.n==1?'\nضيف التاني، والأقل سعرًا بنص التمن':'\nضيف التالت، والأقل سعرًا هدية');
-    d.style.cssText='position:fixed;z-index:60;top:104px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#0f766e;color:#fff;border:0;border-radius:14px;padding:11px 16px;font:700 13.5px/1.6 Almarai,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .3s';
+    d.style.cssText='position:fixed;z-index:60;top:142px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#0f766e;color:#fff;border:0;border-radius:14px;padding:11px 16px;font:700 13.5px/1.6 Almarai,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .3s';
     document.body.appendChild(d);requestAnimationFrame(function(){d.style.opacity=1});function x(){d.style.opacity=0;setTimeout(function(){d.remove()},350)}d.onclick=x;setTimeout(x,7000);try{clarity('event','carry_note')}catch(e){}})();
+})();
+/* the way back to the trio page (owner 2026-12-30): only in a tab that opened that page. Its 34 px are kept free from the first paint (html.zret-on), so nothing jumps;
+   away at 3 products in the cart, under the search list, on product pages (the buy button must stay high), landings and checkout, for good after an order or by its own x. */
+(function(){
+  function v(){try{return sessionStorage.getItem('zbx-ret')}catch(e){return null}}function off(){try{sessionStorage.removeItem('zbx-ret')}catch(e){}}
+  var H=document.documentElement,st;function list(p){return p=='/'||/^\/(collections|search)/.test(p)}
+  function last(n){try{if(n==null)return +sessionStorage.getItem('zbx-retn')||0;sessionStorage.setItem('zbx-retn',n)}catch(e){return 0}}
+  if(v()){st=document.createElement('style');st.textContent='html.zret-on main{padding-top:34px}';(document.head||H).appendChild(st);if(list(location.pathname)&&last()<3)H.classList.add('zret-on')}
+  var iv=setInterval(function(){
+    var p=location.pathname,d=document.getElementById('zret'),o=v();
+    if(o&&/^\/thanks/.test(p)&&/order_id=/.test(location.search)){off();o=null}
+    if(!o){if(d)d.remove();H.classList.remove('zret-on');if(!/^\/products\/trio/.test(p))clearInterval(iv);return}
+    var h=document.querySelector('header'),fib=h&&Object.keys(h).some(function(k){return /^__reactFiber/.test(k)}),
+      bad=!list(p)||document.documentElement.classList.contains('zboxlp')||!h||!fib;
+    if(!list(p))H.classList.remove('zret-on');if(bad){if(d)d.style.display='none';return}
+    if(!d||d.parentNode!=h){if(d)d.remove();d=document.createElement('div');d.id='zret';d.dir='rtl';
+      d.style.cssText='position:absolute;top:100%;left:0;right:0;height:34px;display:none;align-items:center;justify-content:center;background:#fff3e6;border-bottom:1px solid #f6d9bd;font:700 13px/1 Almarai,sans-serif;color:#7c2d12;z-index:5';
+      d.innerHTML='<button type="button" style="flex:1;height:100%;background:none;border:0;font:inherit;color:inherit;padding:0 36px 0 0">'+'غيّرت رأيك؟ <span style="color:#0f766e;text-decoration:underline;text-underline-offset:4px">ارجع للتلاتة'+(o=='-'?'':' بـ '+o+' ج.م')+'</span></button><button type="button" aria-label="إخفاء" style="width:36px;height:100%;background:none;border:0;font-size:19px;color:#9a6b4f">×</button>';
+      d.firstChild.onclick=function(){try{clarity('event','ret_back')}catch(e){}location.href='/products/trio'};
+      d.lastChild.onclick=function(){off();d.remove();H.classList.remove('zret-on');try{clarity('event','ret_close')}catch(e){}};
+      if(getComputedStyle(h).position=='static')h.style.position='relative';h.appendChild(d)}
+    var b=[].find.call(h.querySelectorAll('button'),function(x){return /items in cart/.test(x.textContent+(x.getAttribute('aria-label')||''))}),n=b?+((b.textContent.match(/\d+/)||[0])[0]):0,
+      z=document.getElementById('zdd'),s=z&&z.getClientRects().length,show=n<3&&!s;
+    if(show&&d.style.display=='none'&&!d._s){d._s=1;try{clarity('event','ret_show')}catch(e){}}
+    last(n);if(n<3)H.classList.add('zret-on');d.style.display=show?'flex':'none'},150);
 })();
