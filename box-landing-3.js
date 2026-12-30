@@ -151,8 +151,10 @@ $('#ed').onclick=function(){ev('lp_edit');$('#s2').scrollIntoView({behavior:'smo
 function leave(p){location.href=(LIVE?'':'https://zella-store.com')+p}
 /* swap (owner 2026-12-30): with the three chosen it asks which one he wants to change, the others go in his cart first, then the site opens.
    Never holds him here: whatever happens to the cart, the site opens after 6 s at most. */
-var wP='',wB=false;
-function other(p){if(wB)return;wP=p;if(cnt()<3)return carry(sel.slice());$('#swl').innerHTML=P.map(function(x,i){return '<button data-i="'+i+'"><img src="https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@ddbee9a884aff8f5fa62a4083caa05e2ea956fbb/trio/stage'+(i+1)+'.webp" alt=""><span>'+x.n.replace(' إن روما إنتنس',' إن روما')+'</span></button>'}).join('');$('#sw').classList.add('open');ev('lp_swap_open')}
+var wP='',wB=false,wT=0;
+/* a quick second tap on the button that opened the question must neither close it nor pick a perfume */
+$('#sw').addEventListener('click',function(e){if(Date.now()-wT<450){e.stopPropagation();e.preventDefault()}},true);
+function other(p){if(wB)return;wP=p;if(cnt()<3)return carry(sel.slice());$('#swl').innerHTML=P.map(function(x,i){return '<button data-i="'+i+'"><img src="https://cdn.jsdelivr.net/gh/okavic04-maker/zella-media@ddbee9a884aff8f5fa62a4083caa05e2ea956fbb/trio/stage'+(i+1)+'.webp" alt=""><span>'+x.n.replace(' إن روما إنتنس',' إن روما')+'</span></button>'}).join('');$('#sw').classList.add('open');wT=Date.now();ev('lp_swap_open')}
 $('#swl').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i,k=sel.slice();k[i]=0;ev('lp_swap_'+P[i].s);carry(k)};
 $('#swa').onclick=function(){ev('lp_swap_all');carry([0,0,0])};
 function swB(b){wB=b;$('#sw').classList.toggle('wt',b);['#osf button','#oth .oc button:first-child','#oth .oc button:last-child'].forEach(function(q){$(q).disabled=b})}
