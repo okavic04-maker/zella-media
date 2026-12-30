@@ -235,7 +235,7 @@ if(location.hash=='#soldout')stockOut('orcblack');
   function open(why){if(done)return;done=1;clearInterval(iv);H.classList.remove('zgo');ev('lp_auto_'+why)}
   var done=0,iv=0,t0=Date.now(),sent=0,good=0;if(!F||Date.now()-F.t>90000){H.classList.remove('zgo');return}
   function val(id){var e=document.getElementById(id);return e?e.value:''}
-  function ready(){var s=document.getElementById('shipping-region'),o=s&&s.options[s.selectedIndex],b=document.querySelector('.checkout_mobile_total_toggle');
+  function ready(){var s=document.getElementById('shipping-region'),o=s&&s.options&&s.options[s.selectedIndex],b=document.querySelector('.checkout_mobile_total_toggle');
     if(!b||H.classList.contains('zck-tw'))return false;
     var nums=(b.innerText||b.textContent).replace(/,/g,'').match(/\d+/g)||[];
     return val('shipping-name').replace(/\s+/g,' ').trim()===F.n&&val('shipping-tel').replace(/\D/g,'')===F.p&&o&&o.textContent.trim()===F.g&&val('shipping-address').replace(/\s+/g,' ').trim()===F.a&&nums.indexOf(String(F.total))>-1}
