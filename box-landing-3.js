@@ -84,7 +84,7 @@ function draw(ch){var k=cnt(),T=TT(),sum=LS().reduce(function(x,y){return x+y},0
   var C=chosen();$('#th').innerHTML=C.map(function(p){return '<img src="'+img(p.t)+'" alt="">'}).join('')+'<span>'+(k==3?'3 برفيوم':C.map(function(p){return p.n}).join(' + '))+'<small>100 مل'+(k>1?' لكل واحد':'')+'</small></span>';
   $('#sum').innerHTML='<div class="ln"><span>'+(k==1?'السعر':'سعر الـ'+k)+'</span><span>'+(k>1&&sum>T?'<s>'+fmt(sum)+'</s>':'')+'<bdi>'+fmt(T)+' ج.م</bdi></span></div><div class="ln"><span>الشحن</span><span>'+(SH?SH+' ج.م':'من 75 ج.م حسب المحافظة')+'</span></div><div class="ln tt"><span>'+(SH?'الإجمالي<small>كاش عند الاستلام، بعد المعاينة</small>':'الإجمالي قبل الشحن')+'</span><span>'+fmt(T+SH)+' ج.م</span></div>';
   var to=$('#to'),l1=[f.n?f.nv:'',f.p?$('#ph').value:''].filter(Boolean).join(' · '),l2=[f.gv,f.a?f.av:''].filter(Boolean).join('، ');to.textContent='';[l1,l2].filter(Boolean).forEach(function(t,i){if(i)to.appendChild(document.createElement('br'));to.appendChild(document.createTextNode(t))});if(!l1&&!l2)to.textContent='اكتب بياناتك فوق، وهتظهر هنا تراجعها';$('#ed').style.display=l1||l2?'':'none';
-  var nt={name:'اكتب اسمك',phone:'اكتب رقم موبايلك',gov:'اختار المحافظة',addr:'اكتب العنوان'}[m];
+  var nt=/^(name|phone|gov|addr)$/.test(m||'')?(f.nv||f.pv||f.gv||f.av?'كمّل بيانات الشحن':'أدخل بيانات الشحن'):'';
   $('#next').textContent=$('#go2').textContent=nt||'إتمام الطلب';
   $('#bq').textContent=fmt(T+SH)+' ج.م';$('#bs').textContent=(k==1?'برفيوم واحد':k+' برفيوم')+(SH?' بالشحن':'');
   if(!m&&!wasReady)ev('lp_ready');wasReady=!m;tag('lp_pieces',k);tag('lp_step',m||'ready');
