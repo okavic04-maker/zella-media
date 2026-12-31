@@ -21,7 +21,7 @@
     var p = phone(ph.value); if (!p) return;
     if (land) {
       it = [].map.call(land.querySelectorAll('[aria-pressed="true"] img[alt]'), function (b) { return b.alt.trim(); }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' + ');
-      t = { season: 1000, girls: 1200, farha: 999, box1: 999, box2: 999 }[g] || 0;
+      t = { season: 1000, girls: 1200, farha: 1000, box1: 999, box2: 999 }[g] || 0;
     }
     cur = { p: p, n: String(nm && nm.value || '').trim().slice(0, 40), pg: g, it: it.slice(0, 120), t: t, hp: '' };
     clearTimeout(idle); idle = setTimeout(send, 12e4);
