@@ -79,7 +79,7 @@ function draw(){var f=val(),SH=SHIPP[f.gv]||0,m=miss(f),T=BOX.price;
   [].forEach.call(R.querySelectorAll('#ch button'),function(b){b.classList.toggle('on',b.textContent==f.gv)});
   $('#sum').innerHTML='<div class="ln"><span>البوكس (3 برفيوم)</span><span><s>'+fmt(BOX.old)+'</s><bdi>'+fmt(T)+' ج.م</bdi></span></div><div class="ln"><span>الشحن</span><span>'+(SH?SH+' ج.م':'من 75 ج.م حسب المحافظة')+'</span></div><div class="ln tt"><span>'+(SH?'الإجمالي<small>كاش عند الاستلام، بعد المعاينة</small>':'الإجمالي قبل الشحن')+'</span><span>'+fmt(T+SH)+' ج.م</span></div>';
   var to=$('#to'),l1=[f.n?f.nv:'',f.p?$('#ph').value:''].filter(Boolean).join(' · '),l2=[f.gv,f.a?f.av:''].filter(Boolean).join('، ');to.textContent='';[l1,l2].filter(Boolean).forEach(function(t,i){if(i)to.appendChild(document.createElement('br'));to.appendChild(document.createTextNode(t))});if(!l1&&!l2)to.textContent='اكتب بياناتك فوق، وهتظهر هنا تراجعها';$('#ed').style.display=l1||l2?'':'none';
-  var nt={name:'اكتب اسمك',phone:'اكتب رقم موبايلك',gov:'اختار المحافظة',addr:'اكتب العنوان'}[m];
+  var nt=/^(name|phone|gov|addr)$/.test(m||'')?(f.nv||f.pv||f.gv||f.av?'كمّل بيانات الشحن':'أدخل بيانات الشحن'):'';
   $('#next').textContent=$('#go2').textContent=nt||'إتمام الطلب';
   $('#bq').innerHTML=fmt(T+SH)+' ج.م'+(SH?' <small>بالشحن</small>':'');$('#bs').innerHTML='<i class="sv">وفّرت '+fmt(BOX.old-T)+' ج.م</i>';
   if(!m&&!wasReady)ev('lp_ready');wasReady=!m;tag('lp_step',m||'ready');
@@ -127,7 +127,9 @@ function busy(b){run=b;$('#cov').classList.toggle('on',b&&auto&&LIVE);['#next','
 addEventListener('pageshow',function(e){if(e.persisted){busy(false)}});
 function J(r){if(!r.ok)throw 0;return r.json()}
 function gidGet(){try{return JSON.parse(localStorage.getItem('guest-id')).state.guestId}catch(e){return null}}
-function qty(id,q){return fetch(API+'cart-items/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:q})}).then(function(r){if(!r.ok)throw 0})}
+/* EasyOrders answers 409 CART_BUSY when two cart writes of one visitor overlap (found 2026-12-31): one at a time, and again when busy */
+function cq(u,o){var n=0;function t(){return fetch(u,o).then(function(r){return r.status==409&&n++<8?new Promise(function(k){setTimeout(k,200+100*n)}).then(t):r})}var p=cq.q?cq.q.then(t,t):t();cq.q=p;return p}
+function qty(id,q){return cq(API+'cart-items/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:q})}).then(function(r){if(!r.ok)throw 0})}
 /* order only what this page shows: his other pieces are set aside (not lost) and box-landing-3.js puts them back after the order or on any other page. Boxes that a landing added by itself are just dropped. */
 var OWN=['734087d9-85fc-43db-89b4-cdef16ab6da9','bfc78ab2-4a0b-470e-a8fe-8662eb4f92b5','09394ad8-f909-4d28-a9de-ee205795696c','5a9ade66-fdbc-42fa-b44a-ffdd863a174e','297f18c5-dc7e-41f0-93ff-51c5104ecfb3'];
 function aside(l,d){var ok=d.map(function(y){return y.id}),k=l.filter(function(x){return ok.indexOf(x.product_id)>-1}),s=k.filter(function(x){return OWN.indexOf(x.product_id)<0}).map(function(x){return {product_id:x.product_id,variant_id:x.variant_id||null,quantity:x.quantity,metadata:x.metadata||null}});
@@ -141,7 +143,7 @@ function prep(){if(!LIVE)return Promise.resolve({o:[],d:[]});if(PREP)return PREP
   try{if(!document.getElementById('zck-pf')){var l=document.createElement('link');l.id='zck-pf';l.rel='prefetch';l.href='/checkout';document.head.appendChild(l)}}catch(e){}
   PREP=gidWait().then(function(g){return fetch(API+'cart-items/guest?guest_id='+g,{cache:'no-store'}).then(J).then(function(c){var it=(c.data||c||[]).filter(function(x){return x.quantity>0}),jobs=[],r=it.filter(function(x){return x.product_id==BOX.id}),o=it.filter(function(x){return x.product_id!=BOX.id});
     r.forEach(function(x,j){var q=j?0:1;if(x.quantity!=q)jobs.push(qty(x.id,q))});
-    if(!r.length)jobs.push(fetch(API+'cart-items/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:BOX.id,quantity:1,guest_id:g})}).then(function(r){if(!r.ok)throw 0}));
+    if(!r.length)jobs.push(cq(API+'cart-items/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:BOX.id,quantity:1,guest_id:g})}).then(function(r){if(!r.ok)throw 0}));
     return Promise.all(jobs).then(function(){if(!o.length)return {o:o,d:[]};return fetch(API+'products?fields=id,name&limit=50&filter=id||$in||'+o.map(function(x){return x.product_id}).join(',')).then(J).then(function(j){return {o:o,d:j.data||j||[]}})})})}).then(function(x){tag('lp_prep_ms',Date.now()-t0);return x},function(e){PREP=null;throw e});
   return PREP}
 function order(){if(!LIVE){setTimeout(function(){busy(false);$('#dnb').innerHTML='الأوردر هيتسجل على طول ويشوف صفحة الشكر، وفيه: <b>بوكس صفقة الموسم</b> والعنوان آخره «البوكس: '+names()+'»، والإجمالي <b>'+$('#bq').textContent+'</b>.';$('#dn').classList.add('open')},500);return}
