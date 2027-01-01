@@ -9,9 +9,9 @@
 var $=function(s){return R.querySelector(s)};
 /* the three perfumes of the reel, in the reel's order; each 750 alone, all in the live offer */
 var P=[
- {s:'intensely',id:'13d4b5db-7495-4531-8762-da8badecc3ff',n:'سترونجر إنتنسلي',b:'أرماني',en:'Stronger With You Intensely',t:'1796553438146057835',v:'دافي وحلو',d:'فانيليا وقرفة وعنبر',w:'للمساء والمناسبات'},
- {s:'borninroma',id:'91596b13-3fef-4e69-a1e6-ae0e8c67dff3',n:'بورن إن روما إنتنس',b:'فالنتينو',en:'Valentino Uomo Born In Roma Intense',t:'1797003006922603026',v:'ناعم وجذاب',d:'فانيليا ولافندر وفيتيفر',w:'من الصبح لآخر السهرة'},
- {s:'orcblack',id:'0f3cee58-474d-4657-8827-b373d5349a3a',n:'بلاك أوركيد',b:'توم فورد',en:'Tom Ford Black Orchid',t:'1797003944903965424',v:'تقيل وفخم',d:'أوركيد وشوكولاتة داكنة وباتشولي',w:'للسهرات'}];
+ {s:'intensely',id:'13d4b5db-7495-4531-8762-da8badecc3ff',n:'سترونجر إنتنسلي',b:'أرماني',en:'Stronger With You Intensely',t:'1798824589758440060',v:'دافي وحلو',d:'فانيليا وقرفة وعنبر',w:'للمساء والمناسبات'},
+ {s:'borninroma',id:'91596b13-3fef-4e69-a1e6-ae0e8c67dff3',n:'بورن إن روما إنتنس',b:'فالنتينو',en:'Valentino Uomo Born In Roma Intense',t:'1798827682368406925',v:'ناعم وجذاب',d:'فانيليا ولافندر وفيتيفر',w:'من الصبح لآخر السهرة'},
+ {s:'orcblack',id:'0f3cee58-474d-4657-8827-b373d5349a3a',n:'بلاك أوركيد',b:'توم فورد',en:'Tom Ford Black Orchid',t:'1798824468025464988',v:'تقيل وفخم',d:'أوركيد وشوكولاتة داكنة وباتشولي',w:'للسهرات'}];
 var PR=[0,850,1275,1800],sel=[1,1,1],OUT={};
 /* 2026-12-22 BOGO is back: 2 = the cheaper at half price, 3 = the cheapest free (same as EasyOrders). A price change is made here too. */
 var PX={intensely:850,borninroma:850,orcblack:950};
