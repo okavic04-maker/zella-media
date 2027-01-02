@@ -137,7 +137,10 @@
     // from empty searches (Clarity, weekly review 2026-12-19)
     'بيربيري': 'burberry', 'بيربيري هير': 'burberry her', 'بيربري هير': 'burberry her', 'بربري هير': 'burberry her',
     'دولتش': 'dolce', 'دولشي': 'dolce', 'امبريال': 'imperial', 'كايلا': 'kayali', 'كايالا': 'kayali', 'مارشيملو': 'marshmallow', 'مارشملو': 'marshmallow',
-    'ميجامار': 'megamare', 'ميجاماري': 'megamare', 'ميجا ماري': 'megamare', 'ميجا مار': 'megamare', 'هيرش': 'hersh', 'لهب': 'lahab', 'ليتن': 'layton'
+    'ميجامار': 'megamare', 'ميجاماري': 'megamare', 'ميجا ماري': 'megamare', 'ميجا مار': 'megamare', 'هيرش': 'hersh', 'لهب': 'lahab', 'ليتن': 'layton',
+    // from empty searches (Clarity, weekly review 2027-01-02)
+    'سفاج': 'sauvage', 'استرونجز': 'stronger', 'ستورنجر': 'stronger', 'ستورنج': 'stronger', 'ميجامير': 'megamare', 'نيشان': 'nishane', 'هيشفات': 'hacivat', 'هيشفان': 'hacivat', 'توبامو': 'tobacco', 'رويال': 'royal', 'بومب': 'bomb', 'لادور': 'lador', 'لادور بخور': 'lador bakhur', 'لافرن': 'laverne', 'مانسير': 'mancera', 'بيانكو': 'bianco', 'بيامكو': 'bianco', 'خمرع': 'khamrah', 'لو بارفان': 'le parfum', 'لو برفان': 'le parfum', 'ياارت': 'yara', 'هواس': 'hawas', 'حواس': 'hawas',
+    'ديلينا': 'delina', 'بوتلد': 'bottled', 'جوب': 'joop', 'جووب': 'joop', 'كلوب دي نوي': 'club de nuit', 'كلوب دو نوي': 'club de nuit', 'كلوب دي نويت': 'club de nuit'
   };
   var AR_KEYS = Object.keys(AR).sort(function (a, b) { return b.length - a.length; });
 
@@ -155,7 +158,9 @@
     dekhon: 'dkhoon', dekhoon: 'dkhoon', dokhon: 'dkhoon', arogat: 'arrogate', arogate: 'arrogate', arrogat: 'arrogate',
     gentell: 'gentleman', gentelll: 'gentleman', gentlman: 'gentleman', saint: 'ysl', laurent: 'ysl', loran: 'ysl', spicebom: 'spicebomb',
     // weekly review 2026-12-19
-    bernery: 'burberry', givich: 'givenchy', givic: 'givenchy', dirlor: 'dior', yve: 'ysl', lanui: 'la nuit', lanuit: 'la nuit', belak: 'black', amberyal: 'imperial'
+    bernery: 'burberry', givich: 'givenchy', givic: 'givenchy', dirlor: 'dior', yve: 'ysl', lanui: 'la nuit', lanuit: 'la nuit', belak: 'black', amberyal: 'imperial',
+    // weekly review 2027-01-02
+    sufag: 'sauvage', sufage: 'sauvage', blgar: 'bvlgari', blgari: 'bvlgari', demarl: 'de marly', demarly: 'de marly', lenuit: 'la nuit', lenui: 'la nuit', p9: '9pm', lataf: 'lattafa', eyve: 'ysl', eyves: 'ysl', yslle: 'ysl', scandalgan: 'scandal', ganbo: 'jean paul', ganbol: 'jean paul', ganebo: 'jean paul', ganebol: 'jean paul', ganeboul: 'jean paul', janepal: 'jean paul', janepale: 'jean paul', jeanpu: 'jean paul', jeanpuel: 'jean paul', '1milon': '1million', '1milion': '1million', '1millon': '1million'
   };
 
   // line word(s) -> brand word(s) added to that product's search words
